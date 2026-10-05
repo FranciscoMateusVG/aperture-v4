@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aperture</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #16181d; --muted: #646b78; --line: #e3e6eb;
+    --accent: #3b6cf6; --idle: #1f9d55; --busy: #d98a0b; --offline: #a0a6b1; --danger: #d64545;
+    --badge: #d64545; --input: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115; --panel: #171a21; --text: #e7e9ee; --muted: #9aa1ad; --line: #272b34;
+      --accent: #7c9cff; --idle: #3ccf7d; --busy: #f2b33d; --offline: #5d6370; --danger: #ff6b6b;
+      --badge: #ff5f5f; --input: #0f1115;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 20px;
+           border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+  header h1 { font-size: 16px; margin: 0; letter-spacing: .02em; }
+  header .hint { margin-left: auto; color: var(--muted); font-size: 12px; }
+  header code { background: var(--bg); padding: 2px 6px; border-radius: 4px; }
+  .live { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--offline); }
+  .live.on::before { background: var(--idle); }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; padding: 20px; max-width: 1280px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; }
+  .agents { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px;
+          display: flex; flex-direction: column; gap: 10px; }
+  .card.focused { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .top { display: flex; align-items: center; gap: 10px; }
+  .who { display: flex; align-items: center; gap: 10px; cursor: pointer; margin-right: auto; min-width: 0; }
+  .who:hover .name { color: var(--accent); }
+  button.ghost { border-color: transparent; color: var(--muted); padding: 3px 8px; font-size: 12px; }
+  button.ghost:hover { color: var(--text); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--offline); flex: none; }
+  .dot.idle { background: var(--idle); }
+  .dot.busy { background: var(--busy); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .name { font-weight: 600; font-size: 15px; }
+  .state { color: var(--muted); font-size: 12px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .who > div { min-width: 0; }
+  .badge { background: var(--badge); color: #fff; border-radius: 999px;
+           font-size: 11px; font-weight: 700; min-width: 20px; padding: 1px 7px; text-align: center; }
+  .badge[hidden] { display: none; }
+  .role { color: var(--muted); font-size: 12.5px; margin: -4px 0 0; }
+  .row { display: flex; gap: 6px; align-items: center; }
+  select, input, button { font: inherit; color: var(--text); background: var(--input);
+                          border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+  input { min-width: 0; flex: 1; }
+  input.model { min-width: 70px; }
+  select { flex: none; }
+  button { cursor: pointer; background: var(--panel); white-space: nowrap; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  .inbox { display: flex; flex-direction: column; gap: 10px; }
+  .msg { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--badge);
+         border-radius: 8px; padding: 10px 12px; }
+  .msg .from { font-weight: 600; cursor: pointer; }
+  .msg .from:hover { color: var(--accent); }
+  .msg .body { white-space: pre-wrap; word-break: break-word; margin: 6px 0 8px; font-feature-settings: "calt" 0; }
+  .empty { color: var(--muted); font-size: 13px; padding: 10px 0; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text);
+           color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: 13px; opacity: 0;
+           transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: .95; }
+  .toast.error { background: var(--danger); color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Aperture</h1>
+  <span class="live" id="live">connecting…</span>
+  <span class="hint">click an agent to jump to it in <code>tmux attach -t aperture-v4</code></span>
+</header>
+<main>
+  <section>
+    <h2>Agents</h2>
+    <div class="agents" id="agents"></div>
+  </section>
+  <aside>
+    <h2>Inbox <span id="inbox-count"></span></h2>
+    <div class="inbox" id="inbox"><div class="empty">No messages for you.</div></div>
+  </aside>
+</main>
+<datalist id="models">
+  <option value="opus"><option value="sonnet"><option value="haiku"><option value="gpt-6-astra">
+</datalist>
+<div class="toast" id="toast"></div>
+
+<script>
+// Aperture launcher. State arrives as full snapshots over /ui/events (SSE).
+// Cards are built once per agent and then updated in place, so typing in a
+// field is never interrupted by a refresh.
+const $ = (sel, el = document) => el.querySelector(sel);
+const cards = new Map();
+let harnesses = ["claude", "codex"];
+
+function toast(text, error = false) {
+  const t = $("#toast");
+  t.textContent = text;
+  t.className = "toast show" + (error ? " error" : "");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => (t.className = "toast"), 2600);
+}
+
+async function post(path, body = {}) {
+  try {
+    const res = await fetch(path, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    return data;
+  } catch (e) {
+    toast(e.message, true);
+    return null;
+  }
+}
+
+function el(tag, attrs = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else if (k === "class") node.className = v;
+    else node.setAttribute(k, v);
+  }
+  node.append(...kids);
+  return node;
+}
+
+function buildCard(a) {
+  const dot = el("span", { class: "dot" });
+  const name = el("span", { class: "name" });
+  const state = el("span", { class: "state" });
+  const badge = el("span", { class: "badge", hidden: "" });
+  const restart = el("button", { class: "ghost", title: "Restart this agent" }, "Restart");
+  const who = el("div", { class: "who", title: "Switch tmux to this agent", onclick: () => focus(a.name) },
+    dot, el("div", {}, name, el("div", { class: "state-line" }, state)));
+  const top = el("div", { class: "top" }, who, badge, restart);
+
+  const harness = el("select", { "aria-label": "harness" });
+  const model = el("input", { class: "model", list: "models", "aria-label": "model", placeholder: "model" });
+  const apply = el("button", { class: "primary", disabled: "", title: "Save and restart on this harness/model" }, "Apply");
+  const dirty = () => {
+    const c = cards.get(a.name);
+    apply.disabled = harness.value === c.data.harness && model.value.trim() === (c.data.model || "");
+  };
+  harness.addEventListener("change", dirty);
+  model.addEventListener("input", dirty);
+  apply.addEventListener("click", async () => {
+    const ok = await post(`/agents/${a.name}/config`, { harness: harness.value, model: model.value.trim() });
+    if (ok) { toast(`Restarting ${a.display} on ${ok.harness} · ${ok.model}`); apply.disabled = true; model.blur(); }
+  });
+  restart.addEventListener("click", async () => {
+    if (await post(`/agents/${a.name}/restart`)) toast(`Restarting ${a.display}`);
+  });
+
+  const text = el("input", { placeholder: `Message ${a.display}…`, "aria-label": `message ${a.name}` });
+  const send = el("button", {}, "Send");
+  const doSend = async () => {
+    const body = text.value.trim();
+    if (!body) return;
+    const ok = await post("/messages", { from: "operator", to: a.name, body });
+    if (ok) { text.value = ""; toast(`Sent to ${a.display} (${ok.status})`); }
+  };
+  send.addEventListener("click", doSend);
+  text.addEventListener("keydown", (e) => { if (e.key === "Enter") doSend(); });
+
+  const role = el("p", { class: "role" });
+  const card = el("div", { class: "card", "data-agent": a.name },
+    top, role,
+    el("div", { class: "row" }, harness, model, apply),
+    el("div", { class: "row" }, text, send));
+
+  const c = { card, dot, name, state, badge, role, harness, model, apply, data: a };
+  cards.set(a.name, c);
+  $("#agents").append(card);
+  return c;
+}
+
+function updateCard(a) {
+  const c = cards.get(a.name) || buildCard(a);
+  const editing = document.activeElement === c.model || document.activeElement === c.harness || !c.apply.disabled;
+  c.data = a;
+  c.card.classList.toggle("focused", a.focused);
+  c.dot.className = "dot " + a.state;
+  c.name.textContent = a.display;
+  c.state.textContent = `${a.state} · ${a.harness} · ${a.model || "default"}`;
+  c.badge.hidden = a.unread === 0;
+  c.badge.textContent = a.unread;
+  c.badge.title = `${a.unread} unread message${a.unread === 1 ? "" : "s"} for you`;
+  c.role.textContent = a.role;
+  if (c.harness.options.length !== harnesses.length) {
+    c.harness.replaceChildren(...harnesses.map((h) => el("option", { value: h }, h)));
+  }
+  if (!editing) { c.harness.value = a.harness; c.model.value = a.model || ""; }
+}
+
+function render(snap) {
+  harnesses = snap.harnesses || harnesses;
+  const names = new Set(snap.agents.map((a) => a.name));
+  for (const [name, c] of cards) if (!names.has(name)) { c.card.remove(); cards.delete(name); }
+  snap.agents.forEach(updateCard);
+
+  const inbox = $("#inbox");
+  $("#inbox-count").textContent = snap.inbox.length ? `(${snap.inbox.length})` : "";
+  if (!snap.inbox.length) {
+    inbox.replaceChildren(el("div", { class: "empty" }, "No messages for you."));
+  } else {
+    inbox.replaceChildren(...snap.inbox.map((m) => el("div", { class: "msg", "data-id": m.id },
+      el("span", { class: "from", title: "Switch tmux to this agent", onclick: () => focus(m.from) }, m.from),
+      el("div", { class: "body" }, m.body),
+      el("button", { onclick: () => post("/operator/ack", { id: m.id }) }, "Mark read"))));
+  }
+  document.title = snap.inbox.length ? `(${snap.inbox.length}) Aperture` : "Aperture";
+}
+
+async function focus(name) {
+  if (await post(`/agents/${name}/focus`)) toast(`tmux → ${name}`);
+}
+
+function connect() {
+  const live = $("#live");
+  const es = new EventSource("/ui/events");
+  es.onopen = () => { live.textContent = "live"; live.classList.add("on"); };
+  es.onmessage = (e) => render(JSON.parse(e.data));
+  es.onerror = () => { live.textContent = "hub unreachable, retrying…"; live.classList.remove("on"); };
+}
+connect();
+</script>
+</body>
+</html>

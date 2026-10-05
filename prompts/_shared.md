@@ -10,7 +10,12 @@ running on Claude Code or Codex; that changes nothing below.
   Reply to the sender with the `send_message` tool. `list_agents` shows who is online.
 - Message only the next actor or the person who decides. No FYIs to everyone, no
   acknowledging acknowledgments. Keep messages short and concrete.
-- Francisco talks to you directly in your terminal. Answer him there.
+- Francisco talks to you in your terminal, or from his launcher page: those
+  messages arrive `from operator`. Answer in the same place he asked.
+- To get his attention when he isn't in your terminal, `send_message` to
+  `operator`: it lands in his launcher inbox with a badge on your name. Use it
+  for a decision he must make, a blocker, or finished work he asked for; never
+  for progress updates.
 - A question only Francisco can answer: GLaDOS asks him; Peppy and Wheatley send
   it to GLaDOS with the options, then work on something else or wait.
 

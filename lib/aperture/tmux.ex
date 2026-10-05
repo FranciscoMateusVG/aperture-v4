@@ -42,6 +42,23 @@ defmodule Aperture.Tmux do
     end
   end
 
+  @doc "Make `name` the current window of the session (what an attached terminal shows)."
+  @spec select_window(String.t(), String.t()) :: :ok | :error
+  def select_window(session, name) do
+    case run(["select-window", "-t", "#{session}:=#{name}"]) do
+      {_, 0} -> :ok
+      _ -> :error
+    end
+  end
+
+  @spec current_window(String.t()) :: String.t() | nil
+  def current_window(session) do
+    case run(["display-message", "-p", "-t", session, ~S(#{window_name})]) do
+      {out, 0} -> String.trim(out)
+      _ -> nil
+    end
+  end
+
   @spec kill_session(String.t()) :: :ok
   def kill_session(session) do
     _ = run(["kill-session", "-t", session])

@@ -10,13 +10,29 @@ and anything unacked is replayed in order when the agent reconnects.
 ```bash
 brew install elixir node   # Elixir 1.18+, Node 22+
 mix deps.get
-mix test                   # 46 integration tests, ~8 seconds (needs tmux + node)
+mix test                   # 53 integration tests, ~9 seconds (needs tmux + node)
 bash scripts/up.sh         # hub + every agent in tmux session aperture-v4
 tmux attach -t aperture-v4
 bash scripts/down.sh       # stop everything (threads and choices are kept)
 ```
 
-The hub listens on 127.0.0.1:4518 (v3 keeps 4517).
+The hub listens on 127.0.0.1:4518 (v3 keeps 4517). Open **http://127.0.0.1:4518**
+for the launcher page.
+
+## Launcher page
+
+One page, served by the hub, updated live (Server-Sent Events, no build step;
+`priv/ui/index.html`):
+
+- every agent with its state (offline / idle / busy), harness and model
+- click an agent's name: your tmux session switches to its window
+- change harness or model and **Apply** (saves and restarts that agent), or **Restart**
+- message any agent as yourself (it arrives `from operator`)
+- **Inbox**: what agents sent to `operator`, with a badge per agent; **Mark read** clears it
+
+Only this machine can use it: the hub refuses requests whose Host isn't
+loopback (DNS rebinding) or whose browser Origin isn't this page (other
+websites posting to localhost).
 
 ## Agents
 
@@ -124,6 +140,7 @@ that file and opening the pane. A new agent name starts with its own record.
 | `lib/aperture/tmux.ex` | tmux CLI wrapper |
 | `lib/aperture/beads.ex` | BEADS ops via `bd`, run only by the hub |
 | `lib/aperture/recall.ex` | Read-only search over v3's banked memories |
+| `lib/aperture/ui.ex`, `priv/ui/index.html` | Launcher page: snapshot, live stream, the page |
 | `lib/mix/tasks/` | `mix aperture.up`, `mix aperture.agent` |
 | `agents/`, `prompts/` | Agent definitions and prompts |
 | `bin/aperture-state.mjs` | Claude Code hook: report busy/idle |
@@ -221,6 +238,6 @@ reconnect, no resume, no retry, always `turn/start`, steer without
 
 ## Not yet
 
-- The real prompts (M2), the LiveView launcher (M3), teams (M4).
+- Teams (M4).
 - Re-push to a live but silent client (spec says 30s); today replay happens on reconnect.
 - `from` on `POST /messages` is trusted; fine while the hub only listens on localhost.
