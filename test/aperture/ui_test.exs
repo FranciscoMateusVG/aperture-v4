@@ -59,6 +59,40 @@ defmodule Aperture.UITest do
     _ = FakeAgent.start(name)
     assert %{"state" => "idle"} = agent(state(), name)
     assert state()["harnesses"] == ["claude", "codex"]
+    assert %{"claude" => ["opus" | _], "codex" => ["gpt-6-astra" | _]} = state()["models"]
+  end
+
+  test "Stop and Start take an agent offline and bring it back" do
+    name = AgentFixtures.define(AgentFixtures.unique("t"))
+    session = Application.fetch_env!(:aperture, :tmux_session)
+
+    assert {202, _} = request("POST", "/agents/#{name}/start")
+
+    FakeAgent.wait_until(
+      fn -> agent(state(), name)["state"] != "offline" end,
+      "never online",
+      8_000
+    )
+
+    assert {202, _} = request("POST", "/agents/#{name}/stop")
+
+    FakeAgent.wait_until(
+      fn -> agent(state(), name)["state"] == "offline" end,
+      "still online",
+      8_000
+    )
+
+    refute name in Tmux.windows(session)
+
+    assert {202, _} = request("POST", "/agents/#{name}/start")
+
+    FakeAgent.wait_until(
+      fn -> agent(state(), name)["state"] != "offline" end,
+      "never back",
+      8_000
+    )
+
+    assert {404, _} = request("POST", "/agents/nobody/stop")
   end
 
   test "messages to the operator land in the inbox with a badge, until marked read" do

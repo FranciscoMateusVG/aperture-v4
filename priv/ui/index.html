@@ -56,8 +56,16 @@
   select, input, button { font: inherit; color: var(--text); background: var(--input);
                           border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
   input { min-width: 0; flex: 1; }
-  input.model { min-width: 70px; }
   select { flex: none; }
+  .fields { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; align-items: center; }
+  .fields label { color: var(--muted); font-size: 12px; }
+  .fields select, .fields input { width: 100%; }
+  .fields [hidden] { display: none; }
+  .actions { display: flex; gap: 6px; }
+  .actions .spacer { flex: 1; }
+  button.danger { color: var(--danger); }
+  button.danger:hover:not(:disabled) { border-color: var(--danger); }
+  button.danger.armed { background: var(--danger); border-color: var(--danger); color: #fff; }
   button { cursor: pointer; background: var(--panel); white-space: nowrap; }
   button:hover:not(:disabled) { border-color: var(--accent); }
   button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -92,9 +100,6 @@
     <div class="inbox" id="inbox"><div class="empty">No messages for you.</div></div>
   </aside>
 </main>
-<datalist id="models">
-  <option value="opus"><option value="sonnet"><option value="haiku"><option value="gpt-6-astra">
-</datalist>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -104,6 +109,8 @@
 const $ = (sel, el = document) => el.querySelector(sel);
 const cards = new Map();
 let harnesses = ["claude", "codex"];
+let models = {};
+const OTHER = "__other__";
 
 function toast(text, error = false) {
   const t = $("#toast");
@@ -145,26 +152,60 @@ function buildCard(a) {
   const name = el("span", { class: "name" });
   const state = el("span", { class: "state" });
   const badge = el("span", { class: "badge", hidden: "" });
-  const restart = el("button", { class: "ghost", title: "Restart this agent" }, "Restart");
   const who = el("div", { class: "who", title: "Switch tmux to this agent", onclick: () => focus(a.name) },
     dot, el("div", {}, name, el("div", { class: "state-line" }, state)));
-  const top = el("div", { class: "top" }, who, badge, restart);
+  const top = el("div", { class: "top" }, who, badge);
+  const restart = el("button", { title: "Kill and relaunch this agent" }, "Restart");
+  const power = el("button", { class: "danger" }, "Stop");
 
   const harness = el("select", { "aria-label": "harness" });
-  const model = el("input", { class: "model", list: "models", "aria-label": "model", placeholder: "model" });
+  // Model: a select of the harness's known models, plus "Other…" which swaps
+  // in a text field for any id (Esc goes back to the list).
+  const model = el("select", { class: "model", "aria-label": "model" });
+  const custom = el("input", { class: "model", hidden: "", "aria-label": "custom model id", placeholder: "model id (Esc: list)" });
   const apply = el("button", { class: "primary", disabled: "", title: "Save and restart on this harness/model" }, "Apply");
+  const c = { model, custom, apply };
   const dirty = () => {
-    const c = cards.get(a.name);
-    apply.disabled = harness.value === c.data.harness && model.value.trim() === (c.data.model || "");
+    const d = cards.get(a.name).data;
+    apply.disabled = harness.value === d.harness && modelValue(c) === (d.model || "");
   };
-  harness.addEventListener("change", dirty);
-  model.addEventListener("input", dirty);
+  harness.addEventListener("change", () => {
+    const d = cards.get(a.name).data;
+    fillModels(c, harness.value, d, harness.value === d.harness ? d.model || "" : null);
+    dirty();
+  });
+  model.addEventListener("change", () => {
+    if (model.value === OTHER) { showCustom(c, true); custom.focus(); }
+    dirty();
+  });
+  custom.addEventListener("input", dirty);
+  custom.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { const d = cards.get(a.name).data; showCustom(c, false); fillModels(c, harness.value, d, harness.value === d.harness ? d.model || "" : null); dirty(); }
+    if (e.key === "Enter" && !apply.disabled) apply.click();
+  });
   apply.addEventListener("click", async () => {
-    const ok = await post(`/agents/${a.name}/config`, { harness: harness.value, model: model.value.trim() });
-    if (ok) { toast(`Restarting ${a.display} on ${ok.harness} · ${ok.model}`); apply.disabled = true; model.blur(); }
+    const ok = await post(`/agents/${a.name}/config`, { harness: harness.value, model: modelValue(c) });
+    if (ok) { toast(`Restarting ${a.display} on ${ok.harness} · ${ok.model}`); apply.disabled = true; document.activeElement.blur(); }
   });
   restart.addEventListener("click", async () => {
     if (await post(`/agents/${a.name}/restart`)) toast(`Restarting ${a.display}`);
+  });
+  // Stop needs a second click within 3s (it kills the agent mid-turn);
+  // an offline agent shows Start instead.
+  power.addEventListener("click", async () => {
+    const d = cards.get(a.name).data;
+    if (d.state === "offline") {
+      if (await post(`/agents/${a.name}/start`)) toast(`Starting ${a.display}`);
+    } else if (!power.classList.contains("armed")) {
+      power.classList.add("armed");
+      power.textContent = "Confirm stop";
+      clearTimeout(power.timer);
+      power.timer = setTimeout(() => { power.classList.remove("armed"); updateCard(cards.get(a.name).data); }, 3000);
+    } else {
+      clearTimeout(power.timer);
+      power.classList.remove("armed");
+      if (await post(`/agents/${a.name}/stop`)) toast(`Stopping ${a.display}`);
+    }
   });
 
   const text = el("input", { placeholder: `Message ${a.display}…`, "aria-label": `message ${a.name}` });
@@ -181,10 +222,13 @@ function buildCard(a) {
   const role = el("p", { class: "role" });
   const card = el("div", { class: "card", "data-agent": a.name },
     top, role,
-    el("div", { class: "row" }, harness, model, apply),
+    el("div", { class: "fields" },
+      el("label", {}, "Harness"), harness,
+      el("label", {}, "Model"), el("div", {}, model, custom)),
+    el("div", { class: "actions" }, apply, el("span", { class: "spacer" }), restart, power),
     el("div", { class: "row" }, text, send));
 
-  const c = { card, dot, name, state, badge, role, harness, model, apply, data: a };
+  Object.assign(c, { card, dot, name, state, badge, role, harness, power, data: a });
   cards.set(a.name, c);
   $("#agents").append(card);
   return c;
@@ -192,7 +236,8 @@ function buildCard(a) {
 
 function updateCard(a) {
   const c = cards.get(a.name) || buildCard(a);
-  const editing = document.activeElement === c.model || document.activeElement === c.harness || !c.apply.disabled;
+  const active = document.activeElement;
+  const editing = active === c.model || active === c.custom || active === c.harness || !c.apply.disabled;
   c.data = a;
   c.card.classList.toggle("focused", a.focused);
   c.dot.className = "dot " + a.state;
@@ -202,14 +247,48 @@ function updateCard(a) {
   c.badge.textContent = a.unread;
   c.badge.title = `${a.unread} unread message${a.unread === 1 ? "" : "s"} for you`;
   c.role.textContent = a.role;
+  if (!c.power.classList.contains("armed")) {
+    const off = a.state === "offline";
+    c.power.textContent = off ? "Start" : "Stop";
+    c.power.className = off ? "" : "danger";
+    c.power.title = off ? "Launch this agent" : "Stop this agent (kills its session)";
+  }
   if (c.harness.options.length !== harnesses.length) {
     c.harness.replaceChildren(...harnesses.map((h) => el("option", { value: h }, h)));
   }
-  if (!editing) { c.harness.value = a.harness; c.model.value = a.model || ""; }
+  if (!editing) {
+    c.harness.value = a.harness;
+    showCustom(c, false);
+    fillModels(c, a.harness, a, a.model || "");
+  }
+}
+
+function modelValue(c) {
+  return c.custom.hidden ? c.model.value : c.custom.value.trim();
+}
+
+function showCustom(c, on) {
+  c.custom.hidden = !on;
+  c.model.hidden = on;
+  if (on) c.custom.value = "";
+}
+
+// Options for `harness`: its known models, the agent's current model if it
+// isn't one of them (only on its own harness), then "Other…". Selects `pick`
+// when given, else the first model.
+function fillModels(c, harness, a, pick) {
+  const list = [...(models[harness] || [])];
+  if (harness === a.harness && a.model && !list.includes(a.model)) list.unshift(a.model);
+  if (harness === a.harness && !a.model) list.unshift("");
+  const opts = list.map((m) => el("option", { value: m }, m || "default"));
+  opts.push(el("option", { value: OTHER }, "Other…"));
+  c.model.replaceChildren(...opts);
+  c.model.value = pick !== null && list.includes(pick) ? pick : (list[0] ?? OTHER);
 }
 
 function render(snap) {
   harnesses = snap.harnesses || harnesses;
+  models = snap.models || models;
   const names = new Set(snap.agents.map((a) => a.name));
   for (const [name, c] of cards) if (!names.has(name)) { c.card.remove(); cards.delete(name); }
   snap.agents.forEach(updateCard);

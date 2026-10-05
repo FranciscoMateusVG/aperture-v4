@@ -28,6 +28,10 @@ defmodule Aperture.AgentsTest do
       Application.fetch_env!(:aperture, :agent_overrides) |> File.read!() |> JSON.decode!()
 
     assert overrides[name] == %{"harness" => "codex", "model" => "o4"}
+
+    # Claude Code's 1M-context aliases
+    assert {:ok, %{model: "sonnet[1m]"}} =
+             Agents.set(name, harness: "claude", model: "sonnet[1m]")
   end
 
   test "unknown agents, harnesses and unsafe models are refused" do

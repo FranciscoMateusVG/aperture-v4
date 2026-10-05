@@ -35,6 +35,13 @@ defmodule Aperture.Agents do
   @spec harnesses() :: [String.t()]
   def harnesses, do: @harnesses
 
+  @doc "Known models per harness, from config `:models` (for the launcher's picker)."
+  @spec models() :: %{String.t() => [String.t()]}
+  def models do
+    configured = Application.get_env(:aperture, :models, %{})
+    Map.new(@harnesses, &{&1, Map.get(configured, &1, [])})
+  end
+
   @spec list() :: [Agent.t()]
   def list do
     overrides = read_overrides()
@@ -84,7 +91,7 @@ defmodule Aperture.Agents do
   defp put_if(map, key, value), do: Map.put(map, key, value)
 
   defp valid_model?(model),
-    do: is_binary(model) and model =~ ~r/^[A-Za-z0-9][A-Za-z0-9._:\/-]{0,63}$/
+    do: is_binary(model) and model =~ ~r/^[A-Za-z0-9][A-Za-z0-9._:\/\[\]-]{0,63}$/
 
   defp load(path, overrides) do
     with {:ok, body} <- File.read(path),

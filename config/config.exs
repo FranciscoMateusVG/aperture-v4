@@ -22,6 +22,12 @@ config :aperture,
   bd_bin: System.find_executable("bd") || "/opt/homebrew/bin/bd",
   # v3's recall memory (BEADS memory bank, redacted + indexed by v3), read-only
   memory_index: Path.expand("~/.aperture/run/memory-index.json"),
+  # models offered per harness in the launcher (any other id still works
+  # via "Other…"; an agent's current model is always listed)
+  models: %{
+    "claude" => ["opus", "opus[1m]", "sonnet", "sonnet[1m]", "haiku", "opusplan"],
+    "codex" => ["gpt-6-astra", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "gpt-5.3-codex"]
+  },
   # extra environment for launched agents (tests use it)
   launch_env: %{}
 

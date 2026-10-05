@@ -11,7 +11,7 @@ defmodule Aperture.Hub.Endpoint do
     * `GET  /presence` every defined agent: harness, model, offline/idle/busy
     * `POST /presence/:agent` `{"state": "busy"|"idle"}` (Claude Code hooks)
     * `POST /agents/:name/config` `{"harness"?, "model"?}` saves and restarts that agent
-    * `POST /agents/:name/restart`
+    * `POST /agents/:name/restart` | `/stop` | `/start` (async, 202)
     * `POST /beads/:op` `{"from", ...}` BEADS task ops (create, list, show, claim, update, close)
     * `POST /recall` `{"query", "k"?}` and `POST /recall/full` `{"key"}`: v3's recall memory, read-only
     * `POST /codex/bridges` `{"agent", "socket"}` starts a Codex bridge
@@ -140,12 +140,15 @@ defmodule Aperture.Hub.Endpoint do
   end
 
   post "/agents/:name/restart" do
-    if Aperture.Agents.get(name) do
-      Task.start(fn -> Aperture.Launcher.restart_agent(name) end)
-      json(conn, 202, %{agent: name, status: "restarting"})
-    else
-      json(conn, 404, %{error: "unknown agent"})
-    end
+    lifecycle(conn, name, &Aperture.Launcher.restart_agent/1, "restarting")
+  end
+
+  post "/agents/:name/stop" do
+    lifecycle(conn, name, &Aperture.Launcher.stop_agent/1, "stopping")
+  end
+
+  post "/agents/:name/start" do
+    lifecycle(conn, name, &Aperture.Launcher.start_agent/1, "starting")
   end
 
   post "/beads/:op" do
@@ -217,6 +220,17 @@ defmodule Aperture.Hub.Endpoint do
       conn
     else
       conn |> send_resp(403, "forbidden") |> halt()
+    end
+  end
+
+  # launches and kills take seconds (tmux, Codex app-server), so the page
+  # gets 202 right away and watches presence for the result
+  defp lifecycle(conn, name, fun, status) do
+    if Aperture.Agents.get(name) do
+      Task.start(fn -> fun.(name) end)
+      json(conn, 202, %{agent: name, status: status})
+    else
+      json(conn, 404, %{error: "unknown agent"})
     end
   end
 

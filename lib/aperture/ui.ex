@@ -37,7 +37,12 @@ defmodule Aperture.UI do
         }
       end
 
-    %{agents: agents, inbox: inbox, harnesses: Aperture.Agents.harnesses()}
+    %{
+      agents: agents,
+      inbox: inbox,
+      harnesses: Aperture.Agents.harnesses(),
+      models: Aperture.Agents.models()
+    }
   end
 
   @spec stream(Plug.Conn.t()) :: Plug.Conn.t()
