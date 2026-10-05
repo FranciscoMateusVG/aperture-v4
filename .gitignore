@@ -3,3 +3,4 @@
 /data/
 erl_crash.dump
 *.ez
+/claude-outputs/

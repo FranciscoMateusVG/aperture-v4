@@ -206,14 +206,14 @@ Full DR commands and gotchas in `pocketsoftware-terraform/AGENTS.md § 8. Secret
 > **Injection is still NOT implemented.** This reads metadata. It cannot deliver a secret to
 > any runtime. Bead: `aperture-a4ph5`.
 
-**What exists.** `scripts/infisical-metadata.mjs` in the aperture repo — a fixed-purpose,
+**What exists.** `scripts/infisical-metadata.mjs` in `~/projects/pocketsoftware-terraform` — a fixed-purpose,
 single-action helper that authenticates with the Universal Auth credentials held in the
 protected file and emits ONLY project / environment / secret-KEY-NAME metadata as one
 bounded JSON receipt. (The credentials are *labelled* `peppy-admin`; the server does not
 attest that, so do not describe a run as "authenticated as peppy-admin".) Invocation is exactly:
 
 ```bash
-node scripts/infisical-metadata.mjs list-metadata
+node "$HOME/projects/pocketsoftware-terraform/scripts/infisical-metadata.mjs" list-metadata
 ```
 
 No other action exists. There is no `inject`, no path/URL/query argument, no shell
