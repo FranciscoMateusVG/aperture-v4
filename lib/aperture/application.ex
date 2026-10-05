@@ -11,6 +11,7 @@ defmodule Aperture.Application do
       {DynamicSupervisor, name: Aperture.Codex.Supervisor, strategy: :one_for_one},
       Aperture.Presence,
       Aperture.Launcher,
+      Aperture.Teams,
       Supervisor.child_spec(
         {Bandit,
          plug: Aperture.Hub.Endpoint,

@@ -33,7 +33,8 @@ defmodule Aperture.UI do
           model: a.model,
           state: Aperture.Presence.state(a.name),
           unread: Map.get(unread, a.name, 0),
-          focused: current == a.name
+          focused: current == a.name,
+          team: a.team
         }
       end
 
@@ -41,7 +42,16 @@ defmodule Aperture.UI do
       agents: agents,
       inbox: inbox,
       harnesses: Aperture.Agents.harnesses(),
-      models: Aperture.Agents.models()
+      models: Aperture.Agents.models(),
+      teams:
+        for t <- Aperture.Teams.list() do
+          %{
+            name: t["name"],
+            lead: t["lead"],
+            project: t["project"],
+            members: Enum.map(t["members"], & &1["name"])
+          }
+        end
     }
   end
 

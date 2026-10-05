@@ -70,6 +70,11 @@
   button:hover:not(:disabled) { border-color: var(--accent); }
   button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   button:disabled { opacity: .45; cursor: default; }
+  .team { margin-top: 26px; }
+  .team-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+  .team-head h2 { margin: 0; }
+  .team-head .project { color: var(--muted); font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+                        overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; margin-right: auto; }
   .inbox { display: flex; flex-direction: column; gap: 10px; }
   .msg { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--badge);
          border-radius: 8px; padding: 10px 12px; }
@@ -94,6 +99,7 @@
   <section>
     <h2>Agents</h2>
     <div class="agents" id="agents"></div>
+    <div id="teams"></div>
   </section>
   <aside>
     <h2>Inbox <span id="inbox-count"></span></h2>
@@ -112,12 +118,12 @@ let harnesses = ["claude", "codex"];
 let models = {};
 const OTHER = "__other__";
 
-function toast(text, error = false) {
+function toast(text, error = false, ms = 2600) {
   const t = $("#toast");
   t.textContent = text;
   t.className = "toast show" + (error ? " error" : "");
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => (t.className = "toast"), 2600);
+  toast.timer = setTimeout(() => (t.className = "toast"), ms);
 }
 
 async function post(path, body = {}) {
@@ -230,7 +236,7 @@ function buildCard(a) {
 
   Object.assign(c, { card, dot, name, state, badge, role, harness, power, data: a });
   cards.set(a.name, c);
-  $("#agents").append(card);
+  (a.team ? teamSection(a.team).grid : $("#agents")).append(card);
   return c;
 }
 
@@ -286,11 +292,55 @@ function fillModels(c, harness, a, pick) {
   c.model.value = pick !== null && list.includes(pick) ? pick : (list[0] ?? OTHER);
 }
 
+// One section per live team: header with its project and a Dissolve button
+// (two clicks, like Stop), and a grid its members' cards go into.
+const teams = new Map();
+
+function teamSection(name) {
+  if (teams.has(name)) return teams.get(name);
+  const project = el("span", { class: "project" });
+  const dissolve = el("button", { class: "danger", title: "Stop the members; clean worktrees are removed, branches kept" }, "Dissolve");
+  dissolve.addEventListener("click", async () => {
+    if (!dissolve.classList.contains("armed")) {
+      dissolve.classList.add("armed");
+      dissolve.textContent = "Confirm dissolve";
+      clearTimeout(dissolve.timer);
+      dissolve.timer = setTimeout(() => { dissolve.classList.remove("armed"); dissolve.textContent = "Dissolve"; }, 3000);
+      return;
+    }
+    clearTimeout(dissolve.timer);
+    dissolve.disabled = true;
+    dissolve.textContent = "Dissolving…";
+    const ok = await post(`/teams/${name}/dissolve`, { from: "operator" });
+    dissolve.disabled = false;
+    dissolve.classList.remove("armed");
+    dissolve.textContent = "Dissolve";
+    if (!ok) return;
+    const kept = ok.result.members.filter((m) => (m.worktree || "").startsWith("kept"));
+    if (kept.length) toast(`Team ${name} dissolved. Kept: ${kept.map((m) => m.worktree.replace("kept (uncommitted changes): ", "")).join(", ")}`, false, 9000);
+    else toast(`Team ${name} dissolved; branches kept`);
+  });
+  const grid = el("div", { class: "agents" });
+  const section = el("section", { class: "team", "data-team": name },
+    el("div", { class: "team-head" }, el("h2", {}, `Team ${name}`), project, dissolve), grid);
+  $("#teams").append(section);
+  const t = { section, grid, project };
+  teams.set(name, t);
+  return t;
+}
+
 function render(snap) {
   harnesses = snap.harnesses || harnesses;
   models = snap.models || models;
   const names = new Set(snap.agents.map((a) => a.name));
   for (const [name, c] of cards) if (!names.has(name)) { c.card.remove(); cards.delete(name); }
+  const live = new Set((snap.teams || []).map((t) => t.name));
+  for (const [name, t] of teams) if (!live.has(name)) { t.section.remove(); teams.delete(name); }
+  for (const t of snap.teams || []) {
+    const sec = teamSection(t.name);
+    sec.project.textContent = t.project;
+    sec.project.title = `${t.project} · lead ${t.lead}`;
+  }
   snap.agents.forEach(updateCard);
 
   const inbox = $("#inbox");

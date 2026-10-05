@@ -22,6 +22,8 @@ config :aperture,
   beads_dir: Path.join(System.tmp_dir!(), "aperture-test-beads"),
   memory_index:
     Path.join(System.tmp_dir!(), "aperture-test-memory-index-#{System.os_time()}.json"),
+  teams_path: Path.join(System.tmp_dir!(), "aperture-test-teams-#{System.os_time()}.json"),
+  worktrees_dir: Path.join(System.tmp_dir!(), "aperture-test-wt-#{System.os_time()}"),
   bd_bin: Path.expand("../test/support/bin/fake-bd", __DIR__)
 
 config :logger, level: :warning

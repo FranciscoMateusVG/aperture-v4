@@ -61,10 +61,12 @@ defmodule Aperture.ClientsTest do
       8_000
     )
 
-    FakeAgent.wait_until(fn -> FakeAgent.welcomes(fa) >= 2 end, "A did not reconnect")
+    FakeAgent.wait_until(fn -> FakeAgent.welcomes(fa) >= 2 end, "A did not reconnect", 10_000)
 
+    # the inbox may still be backing off (it can see the old registration
+    # above before it drops); the message waits in the store until it's back
     FakeAgent.send_message(fa, b, "after restart")
-    assert NodeClient.wait_line(inbox_b, &String.ends_with?(&1, ": after restart"))
+    assert NodeClient.wait_line(inbox_b, &String.ends_with?(&1, ": after restart"), 10_000)
   end
 
   test "inbox acks: a restarted inbox does not reprint old messages", %{a: a, b: b, ws: ws} do

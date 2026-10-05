@@ -28,6 +28,14 @@ config :aperture,
     "claude" => ["opus", "opus[1m]", "sonnet", "sonnet[1m]", "haiku", "opusplan"],
     "codex" => ["gpt-6-astra", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "gpt-5.3-codex"]
   },
+  # teams: who may create them, how big, where they live; coders' worktrees
+  # go under worktrees_dir. Claude members run with this permission mode
+  # (nil = Claude's default, which stops to ask), like Codex's "never".
+  team_leads: ["glados"],
+  team_max_members: 6,
+  teams_path: Path.expand("../data/teams.json", __DIR__),
+  worktrees_dir: Path.expand("../data/worktrees", __DIR__),
+  team_claude_permission_mode: "bypassPermissions",
   # extra environment for launched agents (tests use it)
   launch_env: %{}
 

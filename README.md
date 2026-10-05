@@ -72,6 +72,28 @@ running `codex resume <thread> --remote`. All Codex agents share your `~/.codex`
 login. Restarting only the hub reattaches running Codex agents without
 relaunching them.
 
+## Teams
+
+GLaDOS (any agent in `team_leads`) creates a team for one piece of work with
+the `create_team` tool: a name, the project's absolute path and 1–6 members,
+each with a role, a brief, a harness and a model (she always picks both).
+Members are agents named `<team>-<role>`, launched in parallel, shown in their
+own section on the launcher page and as tmux windows.
+
+- `worktree: true` members (coders) get a git worktree under `data/worktrees/`
+  on a new branch `team/<team>/<role>` (`-2`, `-3`… if taken); the rest work in
+  the project directory. Claude members run with `--permission-mode
+  bypassPermissions` (`team_claude_permission_mode`), Codex members with
+  approval `never`, so nobody stalls on a prompt.
+- Their prompt is `prompts/_team.md` filled with the brief, the roster and the
+  workspace. They report to the lead; a message from a member to `operator`
+  is refused.
+- `dissolve_team` (or Dissolve on the page) stops the members, removes clean
+  worktrees, keeps any worktree with uncommitted or untracked work, and never
+  deletes a branch.
+
+Teams live in `data/teams.json`, so `scripts/up.sh` brings running teams back.
+
 ## Tasks (BEADS)
 
 Agents get `create_task`, `list_tasks` (summaries; `ready: true` for open,
@@ -139,13 +161,14 @@ that file and opening the pane. A new agent name starts with its own record.
 | `lib/aperture/presence.ex` | Busy/idle per agent |
 | `lib/aperture/tmux.ex` | tmux CLI wrapper |
 | `lib/aperture/beads.ex` | BEADS ops via `bd`, run only by the hub |
+| `lib/aperture/teams.ex`, `lib/aperture/team_prompt.ex` | Teams: create (worktrees, parallel launch), dissolve, member prompt |
 | `lib/aperture/recall.ex` | Read-only search over v3's banked memories |
 | `lib/aperture/ui.ex`, `priv/ui/index.html` | Launcher page: snapshot, live stream, the page |
 | `lib/mix/tasks/` | `mix aperture.up`, `mix aperture.agent` |
 | `agents/`, `prompts/` | Agent definitions and prompts |
 | `bin/aperture-state.mjs` | Claude Code hook: report busy/idle |
 | `bin/aperture-inbox.mjs` | Receive side for Claude's Monitor: one stdout line per message; reconnects forever |
-| `bin/aperture-mcp.mjs` | Stdio MCP server: messaging, BEADS tasks, recall |
+| `bin/aperture-mcp.mjs` | Stdio MCP server: messaging, BEADS tasks, recall; team tools for the lead |
 | `scripts/up.sh`, `scripts/down.sh` | Start / stop everything |
 | `scripts/smoke-*.sh` | M1 smoke scripts (superseded by `up.sh`) |
 | `test/support/fake_agent.ex` | Scripted agent client speaking the real protocol |
@@ -232,12 +255,20 @@ resuming the thread; switching harness restarts on the other one and keeps the
 thread; start is idempotent, stop takes the agent offline; a hub restart
 reattaches a running Codex agent; offline/idle/busy for both harnesses.
 
+Teams (`teams_test.exs`, real git and tmux): a mixed Claude/Codex team
+launches on the chosen harnesses and models, the coder in its own worktree and
+branch with `bypassPermissions`, the reviewer in the project, each with the
+brief and roster in its prompt, and shows up on the page; only a lead may
+create one and every bad request leaves no team, worktree or branch behind;
+members cannot message the operator; dissolving stops everyone, removes the
+clean worktree, keeps the dirty one and every branch (a reused name gets
+`-2`); the lead's MCP server alone has the team tools, and they work end to end.
+
 Each was checked by breaking the code on purpose (no replay, no ack, no
 reconnect, no resume, no retry, always `turn/start`, steer without
 `expectedTurnId`, stale turn ids kept) and confirming the matching tests fail.
 
 ## Not yet
 
-- Teams (M4).
 - Re-push to a live but silent client (spec says 30s); today replay happens on reconnect.
 - `from` on `POST /messages` is trusted; fine while the hub only listens on localhost.

@@ -1,17 +1,21 @@
 defmodule Aperture.Agents do
   @moduledoc """
-  The standing agents.
+  The standing agents, plus the members of any live team (`Aperture.Teams`).
 
   Each agent has a definition in `agents/<name>.json`: display name, role,
   prompt file, and a default harness (`claude` or `codex`) and model. The
   operator's own choice of harness and model per agent is saved in
   `data/agents.json` and wins over the defaults, so switching an agent never
   means editing code or definitions.
+
+  Team members come from `data/teams.json`: harness and model are the ones the
+  lead chose (the operator can still override them), `team` names their team
+  and `cwd` is where they work (their worktree, or the team's project).
   """
 
   defmodule Agent do
     @moduledoc false
-    defstruct [:name, :display, :role, :prompt_path, :harness, :model, mcp: %{}]
+    defstruct [:name, :display, :role, :prompt_path, :harness, :model, :team, :cwd, mcp: %{}]
 
     @type t :: %__MODULE__{
             name: String.t(),
@@ -20,6 +24,8 @@ defmodule Aperture.Agents do
             prompt_path: Path.t(),
             harness: String.t(),
             model: String.t(),
+            team: String.t() | nil,
+            cwd: Path.t() | nil,
             mcp: %{
               String.t() => %{
                 command: String.t(),
@@ -51,6 +57,44 @@ defmodule Aperture.Agents do
     |> Path.wildcard()
     |> Enum.sort()
     |> Enum.flat_map(&load(&1, overrides))
+    |> Kernel.++(team_members(overrides))
+  end
+
+  defp team_members(overrides) do
+    for team <- Aperture.Teams.list(), m <- team["members"] do
+      o = Map.get(overrides, m["name"], %{})
+
+      %Agent{
+        name: m["name"],
+        display: m["name"],
+        role: "#{m["role"]} in team #{team["name"]}: " <> first_line(m["brief"]),
+        prompt_path: nil,
+        harness: pick(o["harness"], m["harness"], &(&1 in @harnesses), "claude"),
+        model: pick(o["model"], m["model"], &valid_model?/1, nil),
+        team: team["name"],
+        cwd: m["cwd"]
+      }
+    end
+  end
+
+  defp first_line(text) do
+    line = text |> String.split("\n", parts: 2) |> hd() |> String.trim()
+    if String.length(line) > 140, do: String.slice(line, 0, 137) <> "...", else: line
+  end
+
+  @doc "Drop the operator's saved choice for `name` (a dissolved team member)."
+  @spec forget(String.t()) :: :ok
+  def forget(name) do
+    overrides = read_overrides()
+
+    if Map.has_key?(overrides, name) do
+      path = overrides_path()
+      tmp = path <> ".tmp"
+      File.write!(tmp, JSON.encode!(Map.delete(overrides, name)))
+      File.rename!(tmp, path)
+    end
+
+    :ok
   end
 
   @spec get(String.t()) :: Agent.t() | nil
@@ -90,7 +134,8 @@ defmodule Aperture.Agents do
   defp put_if(map, _key, nil), do: map
   defp put_if(map, key, value), do: Map.put(map, key, value)
 
-  defp valid_model?(model),
+  @spec valid_model?(term()) :: boolean()
+  def valid_model?(model),
     do: is_binary(model) and model =~ ~r/^[A-Za-z0-9][A-Za-z0-9._:\/\[\]-]{0,63}$/
 
   defp load(path, overrides) do

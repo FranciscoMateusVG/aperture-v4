@@ -3,11 +3,12 @@
 //
 // Tools: send_message(to, body), list_agents(), BEADS tasks (create_task,
 // list_tasks, show_task, claim_task, update_task, close_task), and v3's recall
-// memory (recall, recall_full).
+// memory (recall, recall_full). A team lead (--lead true) also gets
+// create_team, dissolve_team and list_teams.
 // Everything goes to the hub over HTTP (POST /messages, POST /beads/:op), so
 // this never competes with the agent's inbox socket, and only the hub runs bd.
 //
-// Usage: aperture-mcp --agent <name> [--hub http://127.0.0.1:4518]
+// Usage: aperture-mcp --agent <name> [--hub http://127.0.0.1:4518] [--lead true]
 // Env:   APERTURE_AGENT, APERTURE_HUB_HTTP
 // Needs Node 22+. No dependencies.
 
@@ -125,6 +126,56 @@ const TOOLS = [
   },
 ];
 
+const TEAM_TOOLS = [
+  {
+    name: "create_team",
+    description:
+      "Create a team for one piece of work and launch its members (in parallel; returns when they are up). " +
+      "Members are named <team>-<role>, report to you, and cannot message the operator. " +
+      "Members with worktree=true get their own git worktree on a new branch team/<team>/<role>. " +
+      "Send each member its first assignment with send_message afterwards (messages queue until they connect).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: { type: "string", description: "short slug, e.g. auth or bh-escape-api" },
+        project: { type: "string", description: "absolute path of the directory/repo the team works on" },
+        base: { type: "string", description: "git ref new worktree branches start from (default HEAD)" },
+        members: {
+          type: "array",
+          minItems: 1,
+          items: {
+            type: "object",
+            properties: {
+              role: { type: "string", description: "slug: coder, reviewer, tester, researcher..." },
+              brief: { type: "string", description: "self-contained: goal, stack, constraints, what done means" },
+              harness: { type: "string", enum: ["claude", "codex"] },
+              model: { type: "string", description: "claude: opus, sonnet, haiku...; codex: gpt-6-astra, gpt-5.6-sol..." },
+              worktree: { type: "boolean", description: "true for members who edit code" },
+            },
+            required: ["role", "brief", "harness", "model"],
+          },
+        },
+      },
+      required: ["name", "project", "members"],
+    },
+  },
+  {
+    name: "dissolve_team",
+    description:
+      "Dissolve a team when its work is reviewed and done: stops its members, removes clean worktrees, " +
+      "keeps any worktree with uncommitted changes, never deletes branches.",
+    inputSchema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] },
+  },
+  {
+    name: "list_teams",
+    description: "List the live teams with their members, worktrees and branches.",
+    inputSchema: { type: "object", properties: {} },
+  },
+];
+
+const isLead = args.lead === "true";
+const ALL_TOOLS = isLead ? [...TOOLS, ...TEAM_TOOLS] : TOOLS;
+
 const RECALL_PATHS = { recall: "/recall", recall_full: "/recall/full" };
 
 const BEADS_OPS = {
@@ -177,7 +228,7 @@ async function handle(method, params) {
     case "ping":
       return {};
     case "tools/list":
-      return { tools: TOOLS };
+      return { tools: ALL_TOOLS };
     case "tools/call":
       return callTool(params.name, params.arguments ?? {});
     default:
@@ -196,7 +247,10 @@ async function callTool(name, input) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ from: agent, to: input.to, body: input.body }),
       });
-      if (!res.ok) return toolError(`hub returned ${res.status}: ${await res.text()}`);
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        return toolError(data.error ?? `hub returned ${res.status}`);
+      }
       const { id, status } = await res.json();
       const note = status === "queued" ? " (recipient offline; delivered when they connect)" : "";
       return toolText(`Message #${id} to ${input.to}: ${status}${note}`);
@@ -206,6 +260,19 @@ async function callTool(name, input) {
       if (!res.ok) return toolError(`hub returned ${res.status}`);
       const { agents } = await res.json();
       return toolText(agents.length ? `Connected: ${agents.join(", ")}` : "No agents connected");
+    }
+    if (isLead && name === "create_team") {
+      return hubResult(await post("/teams", { ...input, from: agent }));
+    }
+    if (isLead && name === "dissolve_team") {
+      if (typeof input.name !== "string") return toolError("dissolve_team needs `name`");
+      return hubResult(await post(`/teams/${encodeURIComponent(input.name)}/dissolve`, { from: agent }));
+    }
+    if (isLead && name === "list_teams") {
+      const res = await fetch(`${hub}/teams`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return toolError(data.error ?? `hub returned ${res.status}`);
+      return toolText(JSON.stringify(data.teams));
     }
     if (RECALL_PATHS[name]) {
       const res = await fetch(`${hub}${RECALL_PATHS[name]}`, {
@@ -231,6 +298,20 @@ async function callTool(name, input) {
   } catch (err) {
     return toolError(`Aperture hub unreachable at ${hub}: ${err.message}`);
   }
+}
+
+function post(path, body) {
+  return fetch(`${hub}${path}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+async function hubResult(res) {
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) return toolError(data.error ?? `hub returned ${res.status}`);
+  return toolText(JSON.stringify(data.result));
 }
 
 function toolText(text) {

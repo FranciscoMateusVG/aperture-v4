@@ -57,8 +57,10 @@ defmodule Aperture.Hub.Socket do
 
   defp handle_frame(%{"type" => "send", "to" => to, "body" => body} = f, state)
        when is_binary(to) and is_binary(body) do
-    {:ok, id, status} = Router.send_message(state.agent, to, body)
-    reply(%{type: "sent", id: id, status: status, ref: f["ref"]}, state)
+    case Router.send_message(state.agent, to, body) do
+      {:ok, id, status} -> reply(%{type: "sent", id: id, status: status, ref: f["ref"]}, state)
+      {:error, reason} -> reply(%{type: "error", reason: reason, ref: f["ref"]}, state)
+    end
   end
 
   defp handle_frame(%{"type" => "ping"}, state), do: reply(%{type: "pong"}, state)

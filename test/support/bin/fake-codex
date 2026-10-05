@@ -4,5 +4,6 @@
 # The test plays the app-server itself.
 set -eu
 mkdir -p "$FAKE_LOG_DIR"
+pwd > "$FAKE_LOG_DIR/codex-$1-$APERTURE_AGENT.cwd"
 printf '%s\0' "$@" > "$FAKE_LOG_DIR/codex-$1-$APERTURE_AGENT.args"
 exec sleep 3600

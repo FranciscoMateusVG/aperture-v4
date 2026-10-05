@@ -30,6 +30,12 @@ defmodule Aperture.Launcher do
   def stop_agent(name), do: GenServer.call(__MODULE__, {:stop, name}, :infinity)
   def restart_agent(name), do: GenServer.call(__MODULE__, {:restart, name}, :infinity)
 
+  @doc "Start several agents at once (a new team), in parallel. Returns %{name => result}."
+  def start_many(names), do: GenServer.call(__MODULE__, {:many, &start/1, names}, :infinity)
+
+  @doc "Stop several agents at once, in parallel."
+  def stop_many(names), do: GenServer.call(__MODULE__, {:many, &stop/1, names}, :infinity)
+
   @doc "Save a new harness and/or model for `name` and restart it with them."
   def switch(name, opts) do
     with {:ok, _agent} <- Agents.set(name, opts), do: restart_agent(name)
@@ -43,6 +49,19 @@ defmodule Aperture.Launcher do
   @impl true
   def handle_call(:start_all, _from, state) do
     results = for agent <- Agents.list(), into: %{}, do: {agent.name, start(agent)}
+    {:reply, results, state}
+  end
+
+  # different agents touch different windows and files, so they can launch
+  # side by side; the session is made once up front so they don't race on it
+  def handle_call({:many, fun, names}, _from, state) do
+    Tmux.ensure_session(session())
+
+    results =
+      names
+      |> Task.async_stream(&{&1, with_agent(&1, fun)}, max_concurrency: 8, timeout: :infinity)
+      |> Map.new(fn {:ok, result} -> result end)
+
     {:reply, results, state}
   end
 
@@ -130,6 +149,7 @@ defmodule Aperture.Launcher do
     command =
       [Application.fetch_env!(:aperture, :claude_bin)] ++
         if(agent.model, do: ["--model", agent.model], else: []) ++
+        team_permission_mode(agent) ++
         [
           "--mcp-config",
           mcp,
@@ -237,13 +257,14 @@ defmodule Aperture.Launcher do
   defp mcp_server(agent) do
     %{
       command: node_bin(),
-      args: [
-        Path.join(root(), "bin/aperture-mcp.mjs"),
-        "--agent",
-        agent.name,
-        "--hub",
-        hub_http()
-      ]
+      args:
+        [
+          Path.join(root(), "bin/aperture-mcp.mjs"),
+          "--agent",
+          agent.name,
+          "--hub",
+          hub_http()
+        ] ++ if(Aperture.Teams.lead?(agent.name), do: ["--lead", "true"], else: [])
     }
   end
 
@@ -264,6 +285,17 @@ defmodule Aperture.Launcher do
     %{UserPromptSubmit: state.("busy"), PreToolUse: state.("busy"), Stop: state.("idle")}
   end
 
+  # Team members work unattended in their own worktree, so a permission
+  # prompt would stall them (Codex members run with approval "never").
+  defp team_permission_mode(%{team: nil}), do: []
+
+  defp team_permission_mode(_agent) do
+    case Application.get_env(:aperture, :team_claude_permission_mode, "bypassPermissions") do
+      nil -> []
+      mode -> ["--permission-mode", mode]
+    end
+  end
+
   defp claude_kickoff(agent) do
     inbox =
       "#{node_bin()} #{Path.join(root(), "bin/aperture-inbox.mjs")} --agent #{agent.name} --url #{hub_ws()}"
@@ -271,6 +303,10 @@ defmodule Aperture.Launcher do
     "Session start. Start your inbox now: use the Monitor tool to run `#{inbox}` and keep it " <>
       "running for the whole session. Each line it prints is a message from another agent. " <>
       "Then wait for messages."
+  end
+
+  defp write_prompt(%{team: team} = agent) when is_binary(team) do
+    File.write!(path(agent, "prompt.md"), Aperture.TeamPrompt.render(agent.name))
   end
 
   defp write_prompt(agent) do
@@ -298,7 +334,7 @@ defmodule Aperture.Launcher do
       [
         "#!/usr/bin/env bash",
         for({k, v} <- Enum.sort(env), do: "export #{k}=#{sh(v)}"),
-        "cd #{sh(root())}",
+        "cd #{sh(agent.cwd || root())}",
         "exec " <> Enum.map_join(command, " ", &arg/1)
       ]
       |> List.flatten()

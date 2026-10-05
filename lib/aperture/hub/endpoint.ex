@@ -12,6 +12,9 @@ defmodule Aperture.Hub.Endpoint do
     * `POST /presence/:agent` `{"state": "busy"|"idle"}` (Claude Code hooks)
     * `POST /agents/:name/config` `{"harness"?, "model"?}` saves and restarts that agent
     * `POST /agents/:name/restart` | `/stop` | `/start` (async, 202)
+    * `GET  /teams`; `POST /teams` `{"from", "name", "project", "base"?, "members"}` creates
+      a team (leads only) and returns once its members are launched;
+      `POST /teams/:name/dissolve` `{"from"}` (its lead, or `operator` from the page)
     * `POST /beads/:op` `{"from", ...}` BEADS task ops (create, list, show, claim, update, close)
     * `POST /recall` `{"query", "k"?}` and `POST /recall/full` `{"key"}`: v3's recall memory, read-only
     * `POST /codex/bridges` `{"agent", "socket"}` starts a Codex bridge
@@ -77,8 +80,10 @@ defmodule Aperture.Hub.Endpoint do
     case conn.body_params do
       %{"from" => from, "to" => to, "body" => body}
       when is_binary(from) and from != "" and is_binary(to) and to != "" and is_binary(body) ->
-        {:ok, id, status} = Aperture.Router.send_message(from, to, body)
-        json(conn, 200, %{id: id, status: status})
+        case Aperture.Router.send_message(from, to, body) do
+          {:ok, id, status} -> json(conn, 200, %{id: id, status: status})
+          {:error, reason} -> json(conn, 403, %{error: reason})
+        end
 
       _ ->
         json(conn, 400, %{error: "expected from, to, body"})
@@ -149,6 +154,22 @@ defmodule Aperture.Hub.Endpoint do
 
   post "/agents/:name/start" do
     lifecycle(conn, name, &Aperture.Launcher.start_agent/1, "starting")
+  end
+
+  get "/teams" do
+    json(conn, 200, %{teams: Aperture.Teams.list()})
+  end
+
+  post "/teams" do
+    conn.body_params["from"]
+    |> Aperture.Teams.create(Map.delete(conn.body_params, "from"))
+    |> team_reply(conn)
+  end
+
+  post "/teams/:name/dissolve" do
+    conn.body_params["from"]
+    |> Aperture.Teams.dissolve(name)
+    |> team_reply(conn)
   end
 
   post "/beads/:op" do
@@ -232,6 +253,13 @@ defmodule Aperture.Hub.Endpoint do
     else
       json(conn, 404, %{error: "unknown agent"})
     end
+  end
+
+  defp team_reply({:ok, result}, conn), do: json(conn, 200, %{result: result})
+
+  defp team_reply({:error, kind, msg}, conn) do
+    status = %{forbidden: 403, not_found: 404}[kind] || 422
+    json(conn, status, %{error: msg})
   end
 
   defp json(conn, status, data) do

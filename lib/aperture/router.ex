@@ -4,13 +4,25 @@ defmodule Aperture.Router do
 
   Returns `:pushed` when a live connection got it, `:queued` when the recipient
   is offline (it will be replayed when they connect).
+
+  Team members cannot message the operator: they report to their lead, who
+  decides what reaches Francisco.
   """
 
   alias Aperture.Store
 
   @spec send_message(String.t(), String.t(), String.t()) ::
-          {:ok, integer(), :pushed | :queued}
-  def send_message(from, to, body) do
+          {:ok, integer(), :pushed | :queued} | {:error, String.t()}
+  def send_message(from, "operator", body) do
+    case Aperture.Teams.member(from) do
+      {team, _} -> {:error, "team members report to #{team["lead"]}, not the operator"}
+      nil -> deliver(from, "operator", body)
+    end
+  end
+
+  def send_message(from, to, body), do: deliver(from, to, body)
+
+  defp deliver(from, to, body) do
     {:ok, msg} = Store.insert(from, to, body)
 
     case Registry.lookup(Aperture.Connections, to) do
