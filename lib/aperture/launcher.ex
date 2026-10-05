@@ -116,7 +116,13 @@ defmodule Aperture.Launcher do
 
   defp do_start("claude", agent) do
     mcp = path(agent, "mcp.json")
-    File.write!(mcp, JSON.encode!(%{mcpServers: %{aperture: mcp_server(agent)}}))
+
+    servers =
+      Map.new(agent.mcp, fn {name, spec} ->
+        {name, if(spec.env == %{}, do: Map.delete(spec, :env), else: spec)}
+      end)
+
+    File.write!(mcp, JSON.encode!(%{mcpServers: Map.put(servers, "aperture", mcp_server(agent))}))
 
     settings = path(agent, "settings.json")
     File.write!(settings, JSON.encode!(%{hooks: hooks()}))
@@ -188,12 +194,26 @@ defmodule Aperture.Launcher do
         {"mcp_servers.aperture.args", aperture.args}
       ] ++
         if(agent.model, do: [{"model", agent.model}], else: []) ++
-        for(name <- disabled_mcp_servers(), do: {"mcp_servers.#{name}.enabled", false})
+        Enum.flat_map(Enum.sort(agent.mcp), fn {name, spec} ->
+          [{"mcp_servers.#{name}.command", spec.command}, {"mcp_servers.#{name}.args", spec.args}] ++
+            if(spec.env == %{}, do: [], else: [{"mcp_servers.#{name}.env", {:table, spec.env}}])
+        end) ++
+        for(
+          name <- disabled_mcp_servers(),
+          not Map.has_key?(agent.mcp, name),
+          do: {"mcp_servers.#{name}.enabled", false}
+        )
 
     Enum.flat_map(settings, fn {key, value} -> ["-c", "#{key}=#{toml(value)}"] end)
   end
 
-  # JSON strings, booleans and string arrays are valid TOML values.
+  # JSON strings, booleans and string arrays are valid TOML values; tables are
+  # written as TOML inline tables (keys are validated identifiers).
+  defp toml({:table, map}),
+    do:
+      "{" <>
+        Enum.map_join(Enum.sort(map), ", ", fn {k, v} -> "#{k} = #{JSON.encode!(v)}" end) <> "}"
+
   defp toml(value), do: JSON.encode!(value)
 
   # Codex agents share ~/.codex, so every MCP server defined there would load

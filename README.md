@@ -10,7 +10,7 @@ and anything unacked is replayed in order when the agent reconnects.
 ```bash
 brew install elixir node   # Elixir 1.18+, Node 22+
 mix deps.get
-mix test                   # 38 integration tests, ~8 seconds (needs tmux + node)
+mix test                   # 39 integration tests, ~8 seconds (needs tmux + node)
 bash scripts/up.sh         # hub + every agent in tmux session aperture-v4
 tmux attach -t aperture-v4
 bash scripts/down.sh       # stop everything (threads and choices are kept)
@@ -27,7 +27,12 @@ The hub listens on 127.0.0.1:4518 (v3 keeps 4517).
 | Wheatley | Codex | gpt-6-astra | `prompts/wheatley.md` |
 
 Definitions live in `agents/<name>.json`; `prompts/_shared.md` is prepended to
-every agent's prompt. The prompt files are placeholders for now.
+every agent's prompt. A definition can give its agent extra MCP servers (`"mcp"`);
+all three get v3's mempalace memory bank (`~/.aperture/mempalace`), so
+credentials and lessons stay where they were. Peppy's v3 infrastructure
+knowledge (the Known Infrastructure section and the `pocketsoftware-infra`,
+`dokploy-api`, `deploy-workflow`, `wire-the-adapter` skills) is kept verbatim in
+`knowledge/peppy/`, indexed from his prompt.
 
 Harness and model are your choice per agent, saved in `data/agents.json`:
 

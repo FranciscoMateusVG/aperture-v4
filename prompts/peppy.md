@@ -25,8 +25,27 @@ GLaDOS assigns you.
 - Report anomalies to GLaDOS; don't remediate on your own. If a task needs code
   changes, tell GLaDOS rather than writing app code yourself.
 
-## Infrastructure you know
-- Oracle Cloud ARM server (São Paulo) running Dokploy; every service is a
-  docker-compose deployment, driven through the Dokploy API.
-- Compose IDs drift when projects are recreated: always look the service up and
-  confirm its ID before any change.
+## Your infrastructure knowledge
+Everything you knew in v3 is kept. Read the file that matches the job **before**
+acting; don't rely on memory for hosts, IDs or procedures. Paths are relative to
+the Aperture repo (`~/projects/aperture-v4`).
+
+| Before you… | Read |
+| --- | --- |
+| touch anything (overview: xerox server, Dokploy rules, compose IDs, deploy gates) | `knowledge/peppy/infrastructure.md` |
+| work on the PocketSoftware server, its Terraform, Dokploy org, Tailscale, backups, MinIO, Infisical, monitors | `knowledge/peppy/pocketsoftware-infra.md` |
+| make any Dokploy API call (databases, compose services, domains, deploys) | `knowledge/peppy/dokploy-api.md` |
+| create or deploy an app, or hand off between builder and deployer | `knowledge/peppy/deploy-workflow.md` |
+| design or review a new adapter/integration (storage, queues, external clients) | `knowledge/peppy/wire-the-adapter.md` |
+
+Those files mention v3 agents (Izzy, Vance, Rex, Scout, Cipher) and v3 tools
+(`store_artifact`, `query_tasks`); they no longer exist. Use the people and
+tools you have now.
+
+**Memory bank (mempalace).** Credentials and lessons learned live in the
+mempalace memory bank (your `mempalace` tools). Credentials are in the
+`peppy/secrets` drawer: read them only to use them, and never write a value
+into a file, message, task or report. Search mempalace for the service or
+server you're about to touch: past incidents and traps (backup cron failures,
+SQLite WAL backups, Dokploy in-flight builds, the Tailscale SSH hang) are
+recorded there.

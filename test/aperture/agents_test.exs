@@ -39,19 +39,44 @@ defmodule Aperture.AgentsTest do
     assert %{harness: "claude", model: "opus"} = Agents.get(name)
   end
 
+  test "an agent's own MCP servers: ~ expanded, unsafe names and the aperture name refused" do
+    name =
+      AgentFixtures.define(AgentFixtures.unique("m"), %{
+        "mcp" => %{
+          "mempalace" => %{
+            "command" => "~/.mempalace/venv/bin/python",
+            "args" => ["--palace", "~/.aperture/mempalace"]
+          },
+          "aperture" => %{"command" => "evil"},
+          "bad name" => %{"command" => "x"},
+          "no-command" => %{"args" => ["x"]}
+        }
+      })
+
+    home = System.user_home!()
+
+    assert Agents.get(name).mcp == %{
+             "mempalace" => %{
+               command: Path.join(home, ".mempalace/venv/bin/python"),
+               args: ["--palace", Path.join(home, ".aperture/mempalace")],
+               env: %{}
+             }
+           }
+  end
+
   test "the repo ships GLaDOS on Claude Code and Peppy and Wheatley on Codex" do
     root = Application.fetch_env!(:aperture, :root)
 
     shipped =
       for name <- ~w(glados peppy wheatley), into: %{} do
         d = Path.join(root, "agents/#{name}.json") |> File.read!() |> JSON.decode!()
-        {name, {d["harness"], d["model"]}}
+        {name, {d["harness"], d["model"], Map.keys(d["mcp"] || %{})}}
       end
 
     assert shipped == %{
-             "glados" => {"claude", "opus"},
-             "peppy" => {"codex", "gpt-6-astra"},
-             "wheatley" => {"codex", "gpt-6-astra"}
+             "glados" => {"claude", "opus", ["mempalace"]},
+             "peppy" => {"codex", "gpt-6-astra", ["mempalace"]},
+             "wheatley" => {"codex", "gpt-6-astra", ["mempalace"]}
            }
   end
 end

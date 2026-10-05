@@ -28,6 +28,9 @@ defmodule Aperture.LauncherTest do
 
     [mcp_servers."quoted_one"]
     command = "q"
+
+    [mcp_servers.memory]
+    command = "old-memory"
     """)
 
     :ok
@@ -51,7 +54,11 @@ defmodule Aperture.LauncherTest do
     |> Enum.filter(fn [flag, _] -> flag == "-c" end)
     |> Map.new(fn [_, kv] ->
       [k, v] = String.split(kv, "=", parts: 2)
-      {k, JSON.decode!(v)}
+
+      case JSON.decode(v) do
+        {:ok, decoded} -> {k, decoded}
+        {:error, _} -> {k, {:raw, v}}
+      end
     end)
   end
 
@@ -67,7 +74,17 @@ defmodule Aperture.LauncherTest do
   end
 
   test "a Claude Code agent starts with its model, tools, hooks and prompt, and comes online" do
-    name = AgentFixtures.define(AgentFixtures.unique("c"), %{"model" => "sonnet"})
+    name =
+      AgentFixtures.define(AgentFixtures.unique("c"), %{
+        "model" => "sonnet",
+        "mcp" => %{
+          "memory" => %{
+            "command" => "~/bin/mem",
+            "args" => ["--palace", "~/palace"],
+            "env" => %{"MEM_MODE" => "ro"}
+          }
+        }
+      })
 
     assert {:ok, :started} = Launcher.start_agent(name)
     assert name in Tmux.windows(session())
@@ -77,6 +94,15 @@ defmodule Aperture.LauncherTest do
 
     mcp = a |> value_after("--mcp-config") |> File.read!() |> JSON.decode!()
     assert ["--agent", ^name | _] = Enum.drop(mcp["mcpServers"]["aperture"]["args"], 1)
+
+    # the agent's own extra MCP servers (e.g. mempalace), with ~ expanded
+    home = System.user_home!()
+
+    assert mcp["mcpServers"]["memory"] == %{
+             "command" => Path.join(home, "bin/mem"),
+             "args" => ["--palace", Path.join(home, "palace")],
+             "env" => %{"MEM_MODE" => "ro"}
+           }
 
     hooks = a |> value_after("--settings") |> File.read!() |> JSON.decode!()
     assert hooks["hooks"]["Stop"] |> inspect() =~ "aperture-state.mjs idle"
@@ -99,7 +125,14 @@ defmodule Aperture.LauncherTest do
     name =
       AgentFixtures.define(AgentFixtures.unique("x"), %{
         "harness" => "codex",
-        "model" => "gpt-6-astra"
+        "model" => "gpt-6-astra",
+        "mcp" => %{
+          "memory" => %{
+            "command" => "/opt/mem",
+            "args" => ["--ro"],
+            "env" => %{"MEM_MODE" => "ro"}
+          }
+        }
       })
 
     {server, socket, _fake} = start_codex(name)
@@ -117,6 +150,12 @@ defmodule Aperture.LauncherTest do
     assert c["mcp_servers.personal-notes.enabled"] == false
     assert c["mcp_servers.quoted_one.enabled"] == false
     refute Map.has_key?(c, "mcp_servers.aperture.enabled")
+
+    # the agent's own servers are given to it, and never disabled even when
+    # ~/.codex/config.toml defines one with the same name
+    assert c["mcp_servers.memory.command"] == "/opt/mem"
+    assert c["mcp_servers.memory.args"] == ["--ro"]
+    assert c["mcp_servers.memory.env"] == {:raw, ~s({MEM_MODE = "ro"})}
 
     assert Enum.sort(for {"mcp_servers." <> rest, false} <- c, do: rest) ==
              ["personal-notes.enabled", "quoted_one.enabled"]

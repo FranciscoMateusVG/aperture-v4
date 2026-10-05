@@ -11,7 +11,7 @@ defmodule Aperture.Agents do
 
   defmodule Agent do
     @moduledoc false
-    defstruct [:name, :display, :role, :prompt_path, :harness, :model]
+    defstruct [:name, :display, :role, :prompt_path, :harness, :model, mcp: %{}]
 
     @type t :: %__MODULE__{
             name: String.t(),
@@ -19,7 +19,14 @@ defmodule Aperture.Agents do
             role: String.t(),
             prompt_path: Path.t(),
             harness: String.t(),
-            model: String.t()
+            model: String.t(),
+            mcp: %{
+              String.t() => %{
+                command: String.t(),
+                args: [String.t()],
+                env: %{String.t() => String.t()}
+              }
+            }
           }
   end
 
@@ -92,13 +99,37 @@ defmodule Aperture.Agents do
           role: d["role"] || "",
           prompt_path: Path.expand(d["prompt"] || "prompts/#{name}.md", root()),
           harness: pick(o["harness"], d["harness"], &(&1 in @harnesses), "claude"),
-          model: pick(o["model"], d["model"], &valid_model?/1, nil)
+          model: pick(o["model"], d["model"], &valid_model?/1, nil),
+          mcp: mcp_servers(d["mcp"])
         }
       ]
     else
       _ -> []
     end
   end
+
+  defp mcp_servers(map) when is_map(map) do
+    for {name, %{"command" => cmd} = spec} <- map,
+        name =~ ~r/^[A-Za-z0-9_-]{1,64}$/ and name != "aperture",
+        is_binary(cmd) and cmd != "",
+        into: %{} do
+      args = for a <- List.wrap(spec["args"]), is_binary(a), do: expand(a)
+
+      env =
+        for {k, v} <- Map.get(spec, "env") || %{},
+            k =~ ~r/^[A-Za-z_][A-Za-z0-9_]*$/,
+            is_binary(v),
+            into: %{},
+            do: {k, expand(v)}
+
+      {name, %{command: expand(cmd), args: args, env: env}}
+    end
+  end
+
+  defp mcp_servers(_), do: %{}
+
+  defp expand("~/" <> rest), do: Path.join(System.user_home!(), rest)
+  defp expand(value), do: value
 
   defp pick(override, default, valid?, fallback) do
     cond do

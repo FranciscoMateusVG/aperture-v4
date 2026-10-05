@@ -34,3 +34,6 @@ running on Claude Code or Codex; that changes nothing below.
 - Tests go through real boundaries; mocks are for pure logic. A bug gets a
   failing test before its fix.
 - One owner per change. Read every diff you are handed before calling it done.
+- The mempalace memory bank (your `mempalace` tools) holds lessons and
+  credentials from earlier work. Search it before re-deriving something; never
+  write a credential value anywhere.
