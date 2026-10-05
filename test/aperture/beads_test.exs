@@ -101,14 +101,13 @@ defmodule Aperture.BeadsTest do
              "actor" => "peppy",
              "argv" => [
                "create",
+               "--title=--Ship the launcher",
                "-p",
                "1",
                "--json",
                "--description=-x looks like a flag",
                "-l",
-               "project:aperture",
-               "--",
-               "--Ship the launcher"
+               "project:aperture"
              ]
            }
   end

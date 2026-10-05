@@ -33,17 +33,16 @@ defmodule Aperture.Beads do
 
   # -- argv per operation (never a shell; flags only from fixed names) --------
 
-  # The title goes after `--`, so it is taken literally even if it starts with "-".
+  # Title as --title=value, like all free text: taken literally even if it starts with "-".
   defp args("create", _actor, p) do
     with {:ok, title} <- text(p["title"], "title"),
          {:ok, prio} <- priority(p["priority"]) do
       {:ok,
-       ["create", "-p", to_string(prio), "--json"] ++
+       ["create", "--title=" <> title, "-p", to_string(prio), "--json"] ++
          eq("--description", p["description"]) ++
          opt("-l", labels(p["labels"])) ++
          opt("--assignee", name(p["assignee"])) ++
-         eq("--acceptance", p["acceptance"]) ++
-         ["--", title]}
+         eq("--acceptance", p["acceptance"])}
     end
   end
 

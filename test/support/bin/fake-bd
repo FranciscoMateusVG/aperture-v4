@@ -10,9 +10,9 @@ node -e '
   require("fs").appendFileSync(process.env.BEADS_DIR + "/calls.jsonl",
     JSON.stringify({ actor, argv }) + "\n");
 ' "${BD_ACTOR:-}" "$@"
-# the positional title is whatever follows "--"
-title=""; seen=0
-for a in "$@"; do if [ "$seen" = 1 ]; then title="$a"; break; fi; [ "$a" = "--" ] && seen=1; done
+# like bd 1.0.2: the title comes as --title=VALUE
+title=""
+for a in "$@"; do case "$a" in --title=*) title="${a#--title=}";; esac; done
 case "$1" in
   create)
     if [ "$title" = "FAIL" ]; then echo "Error: database is locked" >&2; exit 1; fi
