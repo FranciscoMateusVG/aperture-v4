@@ -8,5 +8,5 @@ SESSION=aperture-v4
 if tmux has-session -t "$SESSION" 2>/dev/null; then
   echo "$SESSION already running:  tmux attach -t $SESSION"; exit 0
 fi
-tmux new-session -d -s "$SESSION" -n hub -c "$ROOT" "mix aperture.up; echo; echo '[hub exited, press enter]'; read"
+tmux new-session -d -s "$SESSION" -n hub -c "$ROOT" -e "PATH=$PATH" "mix aperture.up; echo; echo '[hub exited, press enter]'; read"
 echo "Starting. Attach with:  tmux attach -t $SESSION   (agents appear as their windows open)"
