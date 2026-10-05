@@ -10,7 +10,7 @@ and anything unacked is replayed in order when the agent reconnects.
 ```bash
 brew install elixir node   # Elixir 1.18+, Node 22+
 mix deps.get
-mix test                   # 39 integration tests, ~8 seconds (needs tmux + node)
+mix test                   # 46 integration tests, ~8 seconds (needs tmux + node)
 bash scripts/up.sh         # hub + every agent in tmux session aperture-v4
 tmux attach -t aperture-v4
 bash scripts/down.sh       # stop everything (threads and choices are kept)
@@ -67,6 +67,15 @@ environment, never in an agent's config. It uses v3's `~/.aperture/.beads`, so
 existing tasks carry over. Free text is passed as `--flag=value`, and ids,
 labels and names are validated before `bd` runs.
 
+## Memory
+
+Agents get `recall(query)` / `recall_full(key)`: read-only search over v3's
+banked lessons and decisions (the BEADS memory bank as v3 indexed it,
+`~/.aperture/run/memory-index.json`, already redacted by v3). Secret-flagged and
+superseded memories are never returned, full texts are capped at 8 KB, and the
+file is re-read when it changes. Nothing is written or migrated. Credentials stay
+in mempalace, which every agent also gets.
+
 `GET /presence` lists every agent with harness, model and `offline` / `idle` /
 `busy`: Claude Code hooks report busy/idle via `bin/aperture-state.mjs`, Codex
 agents via their bridge.
@@ -114,11 +123,12 @@ that file and opening the pane. A new agent name starts with its own record.
 | `lib/aperture/presence.ex` | Busy/idle per agent |
 | `lib/aperture/tmux.ex` | tmux CLI wrapper |
 | `lib/aperture/beads.ex` | BEADS ops via `bd`, run only by the hub |
+| `lib/aperture/recall.ex` | Read-only search over v3's banked memories |
 | `lib/mix/tasks/` | `mix aperture.up`, `mix aperture.agent` |
 | `agents/`, `prompts/` | Agent definitions and prompts |
 | `bin/aperture-state.mjs` | Claude Code hook: report busy/idle |
 | `bin/aperture-inbox.mjs` | Receive side for Claude's Monitor: one stdout line per message; reconnects forever |
-| `bin/aperture-mcp.mjs` | Stdio MCP server: messaging + BEADS task tools |
+| `bin/aperture-mcp.mjs` | Stdio MCP server: messaging, BEADS tasks, recall |
 | `scripts/up.sh`, `scripts/down.sh` | Start / stop everything |
 | `scripts/smoke-*.sh` | M1 smoke scripts (superseded by `up.sh`) |
 | `test/support/fake_agent.ex` | Scripted agent client speaking the real protocol |

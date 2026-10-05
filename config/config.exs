@@ -20,6 +20,8 @@ config :aperture,
   # v3's location, so existing tasks carry over.
   beads_dir: Path.expand("~/.aperture/.beads"),
   bd_bin: System.find_executable("bd") || "/opt/homebrew/bin/bd",
+  # v3's recall memory (BEADS memory bank, redacted + indexed by v3), read-only
+  memory_index: Path.expand("~/.aperture/run/memory-index.json"),
   # extra environment for launched agents (tests use it)
   launch_env: %{}
 

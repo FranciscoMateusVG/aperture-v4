@@ -42,10 +42,11 @@ Those files mention v3 agents (Izzy, Vance, Rex, Scout, Cipher) and v3 tools
 (`store_artifact`, `query_tasks`); they no longer exist. Use the people and
 tools you have now.
 
-**Memory bank (mempalace).** Credentials and lessons learned live in the
-mempalace memory bank (your `mempalace` tools). Credentials are in the
-`peppy/secrets` drawer: read them only to use them, and never write a value
-into a file, message, task or report. Search mempalace for the service or
-server you're about to touch: past incidents and traps (backup cron failures,
-SQLite WAL backups, Dokploy in-flight builds, the Tailscale SSH hang) are
-recorded there.
+**Banked lessons (`recall`).** Before touching a service or server, `recall`
+its name (and `recall_full` the hits). v3 banked the incidents and traps there:
+backup cadences and cron failures, SQLite WAL backups, Dokploy in-flight builds
+that look orphaned, the Tailscale SSH hang, env-var paths per app.
+
+**Credentials (mempalace).** Credentials live in the mempalace memory bank,
+`peppy/secrets` drawer (your `mempalace` tools): read them only to use them,
+and never write a value into a file, message, task or report.

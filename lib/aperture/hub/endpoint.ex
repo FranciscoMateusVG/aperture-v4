@@ -10,6 +10,7 @@ defmodule Aperture.Hub.Endpoint do
     * `POST /agents/:name/config` `{"harness"?, "model"?}` saves and restarts that agent
     * `POST /agents/:name/restart`
     * `POST /beads/:op` `{"from", ...}` BEADS task ops (create, list, show, claim, update, close)
+    * `POST /recall` `{"query", "k"?}` and `POST /recall/full` `{"key"}`: v3's recall memory, read-only
     * `POST /codex/bridges` `{"agent", "socket"}` starts a Codex bridge
     * `DELETE /codex/bridges/:agent` stops it
     * `GET  /health`
@@ -104,6 +105,22 @@ defmodule Aperture.Hub.Endpoint do
   post "/beads/:op" do
     case Aperture.Beads.run(op, conn.body_params["from"], conn.body_params) do
       {:ok, result} -> json(conn, 200, %{result: result})
+      {:error, reason} -> json(conn, 422, %{error: reason})
+    end
+  end
+
+  post "/recall" do
+    k = if is_integer(conn.body_params["k"]), do: conn.body_params["k"], else: 5
+
+    case Aperture.Recall.search(conn.body_params["query"], k) do
+      {:ok, items} -> json(conn, 200, %{result: items})
+      {:error, reason} -> json(conn, 422, %{error: reason})
+    end
+  end
+
+  post "/recall/full" do
+    case Aperture.Recall.full(conn.body_params["key"]) do
+      {:ok, memory} -> json(conn, 200, %{result: memory})
       {:error, reason} -> json(conn, 422, %{error: reason})
     end
   end

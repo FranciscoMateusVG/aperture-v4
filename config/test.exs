@@ -20,6 +20,8 @@ config :aperture,
   },
   codex_backoff_ms: [20, 50, 100, 200],
   beads_dir: Path.join(System.tmp_dir!(), "aperture-test-beads"),
+  memory_index:
+    Path.join(System.tmp_dir!(), "aperture-test-memory-index-#{System.os_time()}.json"),
   bd_bin: Path.expand("../test/support/bin/fake-bd", __DIR__)
 
 config :logger, level: :warning

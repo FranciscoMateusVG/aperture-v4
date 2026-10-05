@@ -109,7 +109,7 @@ defmodule Aperture.ClientsTest do
     assert %{"result" => %{"tools" => tools}} = rpc.(2, "tools/list", %{})
 
     assert Enum.map(tools, & &1["name"]) ==
-             ~w(send_message list_agents create_task list_tasks show_task claim_task update_task close_task)
+             ~w(send_message list_agents create_task list_tasks show_task claim_task update_task close_task recall recall_full)
 
     assert %{"result" => %{"content" => [%{"text" => text}]}} =
              rpc.(3, "tools/call", %{name: "send_message", arguments: %{to: b, body: "via mcp"}})

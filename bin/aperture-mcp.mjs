@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // aperture-mcp — stdio MCP server giving an agent its Aperture tools.
 //
-// Tools: send_message(to, body), list_agents(), and BEADS tasks:
-// create_task, list_tasks, show_task, claim_task, update_task, close_task.
+// Tools: send_message(to, body), list_agents(), BEADS tasks (create_task,
+// list_tasks, show_task, claim_task, update_task, close_task), and v3's recall
+// memory (recall, recall_full).
 // Everything goes to the hub over HTTP (POST /messages, POST /beads/:op), so
 // this never competes with the agent's inbox socket, and only the hub runs bd.
 //
@@ -104,7 +105,27 @@ const TOOLS = [
       required: ["id", "reason"],
     },
   },
+  {
+    name: "recall",
+    description:
+      "Search the team's banked lessons and decisions from earlier work (v3 memory). Returns keys and one-line gists; use recall_full for the text.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "words or a memory key" },
+        k: { type: "integer", minimum: 1, maximum: 10 },
+      },
+      required: ["query"],
+    },
+  },
+  {
+    name: "recall_full",
+    description: "Read one banked memory in full, by key (from recall).",
+    inputSchema: { type: "object", properties: { key: { type: "string" } }, required: ["key"] },
+  },
 ];
+
+const RECALL_PATHS = { recall: "/recall", recall_full: "/recall/full" };
 
 const BEADS_OPS = {
   create_task: "create",
@@ -185,6 +206,16 @@ async function callTool(name, input) {
       if (!res.ok) return toolError(`hub returned ${res.status}`);
       const { agents } = await res.json();
       return toolText(agents.length ? `Connected: ${agents.join(", ")}` : "No agents connected");
+    }
+    if (RECALL_PATHS[name]) {
+      const res = await fetch(`${hub}${RECALL_PATHS[name]}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...input, from: agent }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return toolError(data.error ?? `hub returned ${res.status}`);
+      return toolText(JSON.stringify(data.result));
     }
     if (BEADS_OPS[name]) {
       const res = await fetch(`${hub}/beads/${BEADS_OPS[name]}`, {
