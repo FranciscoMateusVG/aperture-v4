@@ -73,7 +73,7 @@ defmodule Aperture.BeadsTest do
   end
 
   @tag skip: if(System.find_executable("node"), do: false, else: "needs node")
-  test "an agent's create_task runs bd on the hub as that agent, with safe arguments" do
+  test "an agent's create_task runs bd on the hub as that agent; text is taken literally" do
     replies =
       run_mcp("peppy", [
         %{jsonrpc: "2.0", id: 1, method: "initialize", params: %{protocolVersion: "2025-06-18"}},
@@ -94,19 +94,21 @@ defmodule Aperture.BeadsTest do
       ])
 
     assert %{"result" => %{"content" => [%{"text" => text}]}} = replies[2]
-    assert %{"id" => "ap-" <> _, "title" => "Ship the launcher"} = JSON.decode!(text)
+    # bd's stderr warning does not leak into the result; the title is kept as written
+    assert %{"id" => "ap-" <> _, "title" => "--Ship the launcher"} = JSON.decode!(text)
 
     assert last_call() == %{
              "actor" => "peppy",
              "argv" => [
                "create",
-               "Ship the launcher",
                "-p",
                "1",
                "--json",
                "--description=-x looks like a flag",
                "-l",
-               "project:aperture"
+               "project:aperture",
+               "--",
+               "--Ship the launcher"
              ]
            }
   end
@@ -201,8 +203,10 @@ defmodule Aperture.BeadsTest do
 
     assert last_call_or_nil() == before
 
-    assert {422, %{"error" => "bd exited 1: Error: database is locked"}} =
-             beads("create", %{from: "glados", title: "FAIL"})
+    # on failure, bd's stderr is what explains it
+    assert {422, %{"error" => error}} = beads("create", %{from: "glados", title: "FAIL"})
+    assert error =~ "bd exited 1:"
+    assert error =~ "Error: database is locked"
   end
 
   defp last_call_or_nil do

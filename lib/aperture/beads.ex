@@ -33,15 +33,17 @@ defmodule Aperture.Beads do
 
   # -- argv per operation (never a shell; flags only from fixed names) --------
 
+  # The title goes after `--`, so it is taken literally even if it starts with "-".
   defp args("create", _actor, p) do
     with {:ok, title} <- text(p["title"], "title"),
          {:ok, prio} <- priority(p["priority"]) do
       {:ok,
-       ["create", title, "-p", to_string(prio), "--json"] ++
+       ["create", "-p", to_string(prio), "--json"] ++
          eq("--description", p["description"]) ++
          opt("-l", labels(p["labels"])) ++
          opt("--assignee", name(p["assignee"])) ++
-         eq("--acceptance", p["acceptance"])}
+         eq("--acceptance", p["acceptance"]) ++
+         ["--", title]}
     end
   end
 
@@ -96,9 +98,8 @@ defmodule Aperture.Beads do
 
   # -- validation ---------------------------------------------------------------
 
-  # Free text goes in as an argument value; a leading "-" would read as a flag.
   defp text(v, field) when is_binary(v) do
-    case String.trim_leading(String.trim(v), "-") do
+    case String.trim(v) do
       "" -> {:error, "#{field} is required"}
       t -> {:ok, t}
     end
@@ -143,25 +144,47 @@ defmodule Aperture.Beads do
 
   # -- running bd ---------------------------------------------------------------
 
+  # stdout must be pure JSON: bd prints warnings on stderr, which goes to a
+  # temp file and is only reported when bd fails.
   defp bd(args, actor) do
-    env = [{"BEADS_DIR", Application.fetch_env!(:aperture, :beads_dir)}, {"BD_ACTOR", actor}]
+    stderr = Path.join(System.tmp_dir!(), "aperture-bd-#{System.unique_integer([:positive])}.err")
+
+    env = [
+      {"BEADS_DIR", Application.fetch_env!(:aperture, :beads_dir)},
+      {"BD_ACTOR", actor},
+      {"APERTURE_BD_STDERR", stderr}
+    ]
+
     bin = Application.fetch_env!(:aperture, :bd_bin)
+    script = ~s(exec "$0" "$@" 2>"$APERTURE_BD_STDERR")
 
     task =
       Task.async(fn ->
         try do
-          System.cmd(bin, args, env: env, stderr_to_stdout: true)
+          System.cmd("sh", ["-c", script, bin | args], env: env)
         rescue
           e -> {Exception.message(e), 127}
         end
       end)
 
-    case Task.yield(task, @timeout) || Task.shutdown(task, :brutal_kill) do
+    result = Task.yield(task, @timeout) || Task.shutdown(task, :brutal_kill)
+
+    err =
+      case File.read(stderr),
+        do: (
+          {:ok, e} -> String.trim(e)
+          _ -> ""
+        )
+
+    File.rm(stderr)
+
+    case result do
       {:ok, {out, 0}} ->
         {:ok, out}
 
       {:ok, {out, code}} ->
-        {:error, "bd exited #{code}: #{String.slice(String.trim(out), 0, 500)}"}
+        {:error,
+         "bd exited #{code}: #{String.slice(err <> " " <> String.trim(out), 0, 500) |> String.trim()}"}
 
       nil ->
         {:error, "bd timed out after #{div(@timeout, 1000)}s"}
