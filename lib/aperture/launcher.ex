@@ -31,10 +31,10 @@ defmodule Aperture.Launcher do
   def restart_agent(name), do: GenServer.call(__MODULE__, {:restart, name}, :infinity)
 
   @doc "Start several agents at once (a new team), in parallel. Returns %{name => result}."
-  def start_many(names), do: GenServer.call(__MODULE__, {:many, &start/1, names}, :infinity)
+  def start_many(names), do: GenServer.call(__MODULE__, {:start_many, names}, :infinity)
 
   @doc "Stop several agents at once, in parallel."
-  def stop_many(names), do: GenServer.call(__MODULE__, {:many, &stop/1, names}, :infinity)
+  def stop_many(names), do: GenServer.call(__MODULE__, {:stop_many, names}, :infinity)
 
   @doc "Save a new harness and/or model for `name` and restart it with them."
   def switch(name, opts) do
@@ -48,27 +48,29 @@ defmodule Aperture.Launcher do
 
   @impl true
   def handle_call(:start_all, _from, state) do
-    results = for agent <- Agents.list(), into: %{}, do: {agent.name, start(agent)}
+    agents = Agents.list()
+    trust(agents)
+    results = for agent <- agents, into: %{}, do: {agent.name, start(agent)}
     {:reply, results, state}
   end
 
-  # different agents touch different windows and files, so they can launch
-  # side by side; the session is made once up front so they don't race on it
-  def handle_call({:many, fun, names}, _from, state) do
-    Tmux.ensure_session(session())
-
-    results =
-      names
-      |> Task.async_stream(&{&1, with_agent(&1, fun)}, max_concurrency: 8, timeout: :infinity)
-      |> Map.new(fn {:ok, result} -> result end)
-
-    {:reply, results, state}
+  def handle_call({:start_many, names}, _from, state) do
+    names |> Enum.map(&Agents.get/1) |> Enum.reject(&is_nil/1) |> trust()
+    {:reply, many(names, &start/1), state}
   end
 
-  def handle_call({:start, name}, _from, state), do: {:reply, with_agent(name, &start/1), state}
+  def handle_call({:stop_many, names}, _from, state), do: {:reply, many(names, &stop/1), state}
+
+  def handle_call({:start, name}, _from, state) do
+    trust(List.wrap(Agents.get(name)))
+    {:reply, with_agent(name, &start/1), state}
+  end
+
   def handle_call({:stop, name}, _from, state), do: {:reply, with_agent(name, &stop/1), state}
 
   def handle_call({:restart, name}, _from, state) do
+    trust(List.wrap(Agents.get(name)))
+
     reply =
       with_agent(name, fn agent ->
         stop(agent)
@@ -76,6 +78,39 @@ defmodule Aperture.Launcher do
       end)
 
     {:reply, reply, state}
+  end
+
+  # different agents touch different windows and files, so they can launch
+  # side by side; the session is made once up front so they don't race on it
+  defp many(names, fun) do
+    Tmux.ensure_session(session())
+
+    names
+    |> Task.async_stream(&{&1, with_agent(&1, fun)}, max_concurrency: 8, timeout: :infinity)
+    |> Map.new(fn {:ok, result} -> result end)
+  end
+
+  # Claude Code asks "Do you trust the files in this folder?" the first time
+  # it opens a directory, and a team member has nobody at the keyboard. Mark
+  # the folders the lead chose as trusted in Claude's config first: one write
+  # for all of them, here in the launcher process, so writes never race.
+  defp trust(agents) do
+    dirs = for a <- agents, a.team, a.harness == "claude", is_binary(a.cwd), uniq: true, do: a.cwd
+
+    if dirs != [] do
+      config = Application.fetch_env!(:aperture, :claude_json)
+      script = Path.join(root(), "bin/aperture-trust.mjs")
+
+      case System.cmd(node_bin(), [script, "--config", config | dirs], stderr_to_stdout: true) do
+        {_, 0} ->
+          :ok
+
+        {out, _} ->
+          Logger.warning("launcher: could not pre-trust #{inspect(dirs)}: #{String.trim(out)}")
+      end
+    end
+
+    :ok
   end
 
   defp with_agent(name, fun) do

@@ -125,6 +125,17 @@ defmodule Aperture.TeamsTest do
       })
     ]
 
+    # Claude's own config, with things in it that must survive
+    claude_json = Application.fetch_env!(:aperture, :claude_json)
+
+    File.write!(
+      claude_json,
+      JSON.encode!(%{
+        "numStartups" => 7,
+        "projects" => %{"/elsewhere" => %{"allowedTools" => ["x"]}}
+      })
+    )
+
     # the Codex member waits for its app-server: play it once fake-codex is up
     task = Task.async(fn -> create(team, repo, members) end)
     "unix://" <> socket = value_after(args("codex-app-server-#{reviewer}.args"), "--listen")
@@ -143,6 +154,14 @@ defmodule Aperture.TeamsTest do
     assert by_role["coder"]["branch"] == "team/#{team}/coder"
     assert git(worktree, ["branch", "--show-current"]) == "team/#{team}/coder"
     assert cwd("claude-#{coder}.cwd") == worktree
+
+    # its folder was trusted in Claude's config before launch (no trust prompt
+    # with nobody at the keyboard); nothing else in that file changed
+    claude = claude_json |> File.read!() |> JSON.decode!()
+    assert claude["projects"][worktree] == %{"hasTrustDialogAccepted" => true}
+    assert claude["projects"]["/elsewhere"] == %{"allowedTools" => ["x"]}
+    assert claude["numStartups"] == 7
+    refute Map.has_key?(claude["projects"], repo), "only Claude members' folders"
 
     claude = args("claude-#{coder}.args")
     assert value_after(claude, "--model") == "sonnet"

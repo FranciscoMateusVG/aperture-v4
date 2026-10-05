@@ -36,6 +36,10 @@ config :aperture,
   teams_path: Path.expand("../data/teams.json", __DIR__),
   worktrees_dir: Path.expand("../data/worktrees", __DIR__),
   team_claude_permission_mode: "bypassPermissions",
+  # Claude Code's own config; team members' folders are marked trusted here
+  # before they launch (Claude asks once per new folder otherwise)
+  claude_json:
+    Path.join(System.get_env("CLAUDE_CONFIG_DIR") || System.user_home!(), ".claude.json"),
   # extra environment for launched agents (tests use it)
   launch_env: %{}
 

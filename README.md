@@ -84,7 +84,10 @@ own section on the launcher page and as tmux windows.
   on a new branch `team/<team>/<role>` (`-2`, `-3`… if taken); the rest work in
   the project directory. Claude members run with `--permission-mode
   bypassPermissions` (`team_claude_permission_mode`), Codex members with
-  approval `never`, so nobody stalls on a prompt.
+  approval `never`, so nobody stalls on a prompt. Before a Claude member
+  launches, its folder is marked trusted in `~/.claude.json`
+  (`bin/aperture-trust.mjs`), so Claude's "trust this folder?" question
+  doesn't stop it either. (Operator's decision: teams run unattended.)
 - Their prompt is `prompts/_team.md` filled with the brief, the roster and the
   workspace. They report to the lead; a message from a member to `operator`
   is refused.
