@@ -112,11 +112,14 @@ defmodule Aperture.LauncherTest do
     assert ["--agent", ^name | _] = Enum.drop(c["mcp_servers.aperture.args"], 1)
     assert File.read!(c["model_instructions_file"]) =~ "Test prompt for #{name}"
 
-    # personal MCP servers off: the configured list plus what ~/.codex/config.toml defines
-    assert c["mcp_servers.computer-use.enabled"] == false
+    # personal MCP servers off: exactly the ones ~/.codex/config.toml defines
+    # (naming an undefined one makes Codex refuse to start: "invalid transport")
     assert c["mcp_servers.personal-notes.enabled"] == false
     assert c["mcp_servers.quoted_one.enabled"] == false
     refute Map.has_key?(c, "mcp_servers.aperture.enabled")
+
+    assert Enum.sort(for {"mcp_servers." <> rest, false} <- c, do: rest) ==
+             ["personal-notes.enabled", "quoted_one.enabled"]
 
     assert name in Aperture.Router.connected_agents()
     thread = Codex.thread_id_path(name) |> File.read!() |> String.trim()

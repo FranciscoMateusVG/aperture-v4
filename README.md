@@ -45,8 +45,8 @@ Each agent gets a tmux window named after it. Claude Code agents run
 `claude --model … --mcp-config … --settings <busy/idle hooks> --append-system-prompt …`
 and start `aperture-inbox` through the Monitor tool. Codex agents get a
 `<name>-srv` window with `codex app-server` (model, prompt, `danger-full-access`,
-`approval_policy=never`, the aperture MCP server, every other MCP server from
-`~/.codex/config.toml` plus `codex_disable_mcp` disabled) and a `<name>` pane
+`approval_policy=never`, the aperture MCP server, every other MCP server defined in
+`~/.codex/config.toml` disabled) and a `<name>` pane
 running `codex resume <thread> --remote`. All Codex agents share your `~/.codex`
 login. Restarting only the hub reattaches running Codex agents without
 relaunching them.

@@ -14,7 +14,6 @@ config :aperture,
   claude_bin: Path.expand("../test/support/bin/fake-claude", __DIR__),
   codex_bin: Path.expand("../test/support/bin/fake-codex", __DIR__),
   codex_config: Path.join(System.tmp_dir!(), "aperture-test-codex-config.toml"),
-  codex_disable_mcp: ["computer-use"],
   codex_wait_ms: 5_000,
   launch_env: %{
     "FAKE_LOG_DIR" => Path.join(System.tmp_dir!(), "aperture-test-fake-#{System.os_time()}")

@@ -196,24 +196,22 @@ defmodule Aperture.Launcher do
   # JSON strings, booleans and string arrays are valid TOML values.
   defp toml(value), do: JSON.encode!(value)
 
+  # Codex agents share ~/.codex, so every MCP server defined there would load
+  # into them too. Disable exactly those. Never name a server that is not
+  # defined: `-c mcp_servers.X.enabled=false` on its own creates a half
+  # entry with no transport, and Codex refuses to start ("invalid transport").
   @doc false
   def disabled_mcp_servers do
-    configured = Application.get_env(:aperture, :codex_disable_mcp, [])
+    case File.read(Application.get_env(:aperture, :codex_config, "")) do
+      {:ok, toml} ->
+        for [_, _, name] <- Regex.scan(~r/^\s*\[mcp_servers\.("?)([A-Za-z0-9_-]+)\1\]/m, toml),
+            name != "aperture",
+            uniq: true,
+            do: name
 
-    found =
-      case File.read(Application.get_env(:aperture, :codex_config, "")) do
-        {:ok, toml} ->
-          for [_, _, name] <- Regex.scan(~r/^\[mcp_servers\.("?)([A-Za-z0-9_-]+)\1\]/m, toml),
-              do: name
-
-        _ ->
-          []
-      end
-
-    (configured ++ found)
-    |> Enum.uniq()
-    |> Enum.reject(&(&1 == "aperture"))
-    |> Enum.filter(&(&1 =~ ~r/^[A-Za-z0-9_-]+$/))
+      _ ->
+        []
+    end
   end
 
   defp mcp_server(agent) do
