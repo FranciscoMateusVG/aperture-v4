@@ -42,7 +42,8 @@ defmodule Aperture.LauncherTest do
 
   defp args(file) do
     path = Path.join(log_dir(), file)
-    wait(fn -> File.exists?(path) end, "#{file} never written")
+    # non-empty: the shell creates the file before printf fills it
+    wait(fn -> match?({:ok, %{size: n}} when n > 0, File.stat(path)) end, "#{file} never written")
     path |> File.read!() |> String.split(<<0>>, trim: true)
   end
 
@@ -64,11 +65,11 @@ defmodule Aperture.LauncherTest do
 
   # Start a Codex agent: the launcher waits for the app-server socket, so play
   # the app-server once fake-codex has told us where it should listen.
-  defp start_codex(name) do
-    task = Task.async(fn -> Launcher.start_agent(name) end)
+  defp start_codex(name, launch \\ &Launcher.start_agent/1, fake_opts \\ []) do
+    task = Task.async(fn -> launch.(name) end)
     server = args("codex-app-server-#{name}.args")
     "unix://" <> socket = value_after(server, "--listen")
-    fake = FakeCodex.start(socket)
+    fake = FakeCodex.start(socket, fake_opts)
     assert {:ok, :started} = Task.await(task, 15_000)
     {server, socket, fake}
   end
@@ -168,6 +169,43 @@ defmodule Aperture.LauncherTest do
 
     assert Enum.sort(Tmux.windows(session()) |> Enum.filter(&String.starts_with?(&1, name))) ==
              [name, name <> "-srv"]
+  end
+
+  test "changing a Codex agent's model reaches its resumed thread, not just the app-server" do
+    name =
+      AgentFixtures.define(AgentFixtures.unique("m"), %{
+        "harness" => "codex",
+        "model" => "gpt-6-astra"
+      })
+
+    {_server, _socket, first} = start_codex(name)
+    thread = Codex.thread_id_path(name) |> File.read!() |> String.trim()
+
+    assert [{"thread/start", %{"model" => "gpt-6-astra"}}] =
+             for({"thread/start", _} = c <- FakeCodex.calls(first), do: c)
+
+    # Codex keeps a resumed thread on the model it was created with unless
+    # thread/resume and turn/start say otherwise (found live in M3)
+    # the first launch's pane must have written its args before they are cleared
+    _ = args("codex-resume-#{name}.args")
+
+    for f <- ["codex-app-server-#{name}.args", "codex-resume-#{name}.args"],
+        do: File.rm!(Path.join(log_dir(), f))
+
+    {server, _socket, fake} =
+      start_codex(name, &Launcher.switch(&1, model: "gpt-5.6-sol"), threads: [thread])
+
+    assert overrides(server)["model"] == "gpt-5.6-sol"
+
+    assert [{"thread/resume", %{"threadId" => ^thread, "model" => "gpt-5.6-sol"}}] =
+             for({"thread/resume", _} = c <- FakeCodex.calls(fake), do: c)
+
+    assert value_after(args("codex-resume-#{name}.args"), "-m") == "gpt-5.6-sol"
+
+    sender = FakeAgent.start(AgentFixtures.unique("snd"))
+    FakeAgent.send_message(sender, name, "which model are you?")
+    wait(fn -> FakeCodex.injects(fake) != [] end, "never injected")
+    assert [{"turn/start", _text, %{"model" => "gpt-5.6-sol"}}] = FakeCodex.injects(fake)
   end
 
   test "switching an agent's harness restarts it on the other one and keeps its Codex thread" do

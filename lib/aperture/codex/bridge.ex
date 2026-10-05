@@ -16,6 +16,10 @@ defmodule Aperture.Codex.Bridge do
        message: `turn/steer` (with `expectedTurnId`) when a turn is in
        progress, `turn/start` otherwise
 
+  The agent's configured model is passed on `thread/start`, `thread/resume`
+  and every `turn/start`: a resumed thread otherwise keeps the model it was
+  created with, whatever the app-server was launched with.
+
   The active turn id is learned from `turn/started`, from `turn/start` /
   `turn/steer` results, and from the resumed thread's turns; it is cleared on
   `turn/completed|failed|aborted` and when the thread goes idle.
@@ -59,6 +63,7 @@ defmodule Aperture.Codex.Bridge do
     {:ok,
      %{
        agent: Keyword.fetch!(opts, :agent),
+       model: configured_model(Keyword.fetch!(opts, :agent)),
        socket: Keyword.fetch!(opts, :socket),
        ws: nil,
        attempt: 0,
@@ -272,7 +277,7 @@ defmodule Aperture.Codex.Bridge do
         |> Map.put(:thread_id, id)
         |> rpc(
           "turn/start",
-          turn_params(id, kickoff_text(state.agent)),
+          turn_params(state, id, kickoff_text(state.agent)),
           {:inject, [], "turn/start"}
         )
         |> bind(id)
@@ -313,8 +318,8 @@ defmodule Aperture.Codex.Bridge do
 
   defp resume_or_start(state) do
     case owned_thread(state.agent) do
-      nil -> rpc(state, "thread/start", %{}, :thread_start)
-      id -> rpc(state, "thread/resume", %{threadId: id}, {:resume, id})
+      nil -> rpc(state, "thread/start", with_model(%{}, state), :thread_start)
+      id -> rpc(state, "thread/resume", with_model(%{threadId: id}, state), {:resume, id})
     end
   end
 
@@ -364,12 +369,16 @@ defmodule Aperture.Codex.Bridge do
     msgs = state.queue
     ids = Enum.map(msgs, & &1.id)
     text = Enum.map_join(msgs, "\n\n", &format/1)
-    params = turn_params(state.thread_id, text)
 
     {method, params} =
       case state.active_turn do
-        nil -> {"turn/start", params}
-        turn_id -> {"turn/steer", Map.put(params, :expectedTurnId, turn_id)}
+        nil ->
+          {"turn/start", turn_params(state, state.thread_id, text)}
+
+        # turn/steer takes no model: it joins the turn already running
+        turn_id ->
+          {"turn/steer",
+           %{threadId: state.thread_id, input: input(text), expectedTurnId: turn_id}}
       end
 
     %{state | queue: [], inflight: Map.merge(state.inflight, Map.new(msgs, &{&1.id, &1}))}
@@ -380,8 +389,21 @@ defmodule Aperture.Codex.Bridge do
 
   defp format(msg), do: "[aperture] message ##{msg.id} from #{msg.from}: #{msg.body}"
 
-  defp turn_params(thread_id, text),
-    do: %{threadId: thread_id, input: [%{type: "text", text: text}]}
+  defp turn_params(state, thread_id, text),
+    do: with_model(%{threadId: thread_id, input: input(text)}, state)
+
+  defp input(text), do: [%{type: "text", text: text}]
+
+  defp with_model(params, %{model: nil}), do: params
+  defp with_model(params, %{model: model}), do: Map.put(params, :model, model)
+
+  # nil for a bridge without a Codex agent definition (Codex picks its default)
+  defp configured_model(agent) do
+    case Aperture.Agents.get(agent) do
+      %{harness: "codex", model: model} -> model
+      _ -> nil
+    end
+  end
 
   # -- errors -------------------------------------------------------------------
 
@@ -424,7 +446,7 @@ defmodule Aperture.Codex.Bridge do
     )
 
     File.rm(Aperture.Codex.thread_id_path(state.agent))
-    rpc(state, "thread/start", %{}, :thread_start)
+    rpc(state, "thread/start", with_model(%{}, state), :thread_start)
   end
 
   # initialize / thread/* failed or timed out: start over.
