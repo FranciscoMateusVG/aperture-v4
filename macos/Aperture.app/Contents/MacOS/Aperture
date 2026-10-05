@@ -24,6 +24,16 @@ end run
 APPLESCRIPT
   exit 1
 }
+attachment_failed() {
+  local detail="Aperture is running, but $terminal did not attach. Open $terminal and run: tmux attach -t $session"
+  print -r -- "$detail"
+  /usr/bin/osascript - "$detail" <<'APPLESCRIPT' || true
+on run argv
+  display alert "Aperture is running" message (item 1 of argv) as warning buttons {"OK"} default button "OK"
+end run
+APPLESCRIPT
+  exit 1
+}
 [[ -d "$repo" && -x "$repo/scripts/up.sh" ]] || fail "Repository missing: $repo. Run scripts/install-app.sh again."
 cd "$repo"
 mkdir -p data/run
@@ -80,7 +90,8 @@ if [[ -z "$clients" ]]; then
     yaml_repo="${repo//\'/\'\'}"
     yaml_command="${command//\'/\'\'}"
     cat > "$HOME/.warp/launch_configurations/aperture-v4.yaml" <<YAML
-name: Aperture v4
+# Keep the configuration name equal to the URI identifier: Warp looks up names.
+name: aperture-v4
 windows:
   - tabs:
       - title: Aperture v4
@@ -89,9 +100,9 @@ windows:
           commands:
             - exec: '$yaml_command'
 YAML
-    /usr/bin/open 'warp://launch/aperture-v4'
+    /usr/bin/open 'warp://launch/aperture-v4' || attachment_failed
   else
-    /usr/bin/osascript - "$command" <<'APPLESCRIPT'
+    /usr/bin/osascript - "$command" <<'APPLESCRIPT' || attachment_failed
 on run argv
   tell application "Terminal"
     do script (item 1 of argv)
@@ -105,7 +116,7 @@ APPLESCRIPT
     [[ -n "$(tmux list-clients -t "$session" -F '#{client_pid}' 2>/dev/null || true)" ]] && break
     sleep 1
   done
-  [[ -n "$(tmux list-clients -t "$session" -F '#{client_pid}' 2>/dev/null || true)" ]] || fail "The hub is ready, but $terminal did not attach. Run: tmux attach -t $session"
+  [[ -n "$(tmux list-clients -t "$session" -F '#{client_pid}' 2>/dev/null || true)" ]] || attachment_failed
   print -r -- "attached terminal=$terminal"
 else
   /usr/bin/open -a "$terminal"

@@ -6,7 +6,9 @@ DEST="$HOME/Applications/Aperture.app"
 mkdir -p "$HOME/Applications"
 if [[ -e "$DEST" ]]; then
   # Preserve previous installations, rather than deleting them.
-  mv "$DEST" "$HOME/Applications/Aperture.before-$(date +%Y%m%d-%H%M%S)-$$.app"
+  BACKUPS="$HOME/Library/Application Support/Aperture/launcher-backups"
+  mkdir -p "$BACKUPS"
+  mv "$DEST" "$BACKUPS/Aperture.before-$(date +%Y%m%d-%H%M%S)-$$.app"
 fi
 /usr/bin/ditto "$ROOT/macos/Aperture.app" "$DEST"
 printf '%s\n' "$ROOT" > "$DEST/Contents/Resources/repo-path"
