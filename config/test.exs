@@ -18,6 +18,8 @@ config :aperture,
   launch_env: %{
     "FAKE_LOG_DIR" => Path.join(System.tmp_dir!(), "aperture-test-fake-#{System.os_time()}")
   },
-  codex_backoff_ms: [20, 50, 100, 200]
+  codex_backoff_ms: [20, 50, 100, 200],
+  beads_dir: Path.join(System.tmp_dir!(), "aperture-test-beads"),
+  bd_bin: Path.expand("../test/support/bin/fake-bd", __DIR__)
 
 config :logger, level: :warning

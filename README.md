@@ -10,7 +10,7 @@ and anything unacked is replayed in order when the agent reconnects.
 ```bash
 brew install elixir node   # Elixir 1.18+, Node 22+
 mix deps.get
-mix test                   # 33 integration tests, ~7 seconds (needs tmux + node)
+mix test                   # 38 integration tests, ~8 seconds (needs tmux + node)
 bash scripts/up.sh         # hub + every agent in tmux session aperture-v4
 tmux attach -t aperture-v4
 bash scripts/down.sh       # stop everything (threads and choices are kept)
@@ -50,6 +50,17 @@ and start `aperture-inbox` through the Monitor tool. Codex agents get a
 running `codex resume <thread> --remote`. All Codex agents share your `~/.codex`
 login. Restarting only the hub reattaches running Codex agents without
 relaunching them.
+
+## Tasks (BEADS)
+
+Agents get `create_task`, `list_tasks` (summaries; `ready: true` for open,
+unblocked work), `show_task`, `claim_task` (in_progress + assigned to the
+caller), `update_task` (status, assignee, appended notes, labels) and
+`close_task` (with a reason). Only the hub runs `bd` (`POST /beads/:op`):
+`BD_ACTOR` is the calling agent and the Dolt credentials stay in the hub's
+environment, never in an agent's config. It uses v3's `~/.aperture/.beads`, so
+existing tasks carry over. Free text is passed as `--flag=value`, and ids,
+labels and names are validated before `bd` runs.
 
 `GET /presence` lists every agent with harness, model and `offline` / `idle` /
 `busy`: Claude Code hooks report busy/idle via `bin/aperture-state.mjs`, Codex
@@ -97,17 +108,18 @@ that file and opening the pane. A new agent name starts with its own record.
 | `lib/aperture/launcher.ex` | Starts/stops/switches agents in tmux per harness |
 | `lib/aperture/presence.ex` | Busy/idle per agent |
 | `lib/aperture/tmux.ex` | tmux CLI wrapper |
+| `lib/aperture/beads.ex` | BEADS ops via `bd`, run only by the hub |
 | `lib/mix/tasks/` | `mix aperture.up`, `mix aperture.agent` |
 | `agents/`, `prompts/` | Agent definitions and prompts |
 | `bin/aperture-state.mjs` | Claude Code hook: report busy/idle |
 | `bin/aperture-inbox.mjs` | Receive side for Claude's Monitor: one stdout line per message; reconnects forever |
-| `bin/aperture-mcp.mjs` | Stdio MCP server: `send_message`, `list_agents` |
+| `bin/aperture-mcp.mjs` | Stdio MCP server: messaging + BEADS task tools |
 | `scripts/up.sh`, `scripts/down.sh` | Start / stop everything |
 | `scripts/smoke-*.sh` | M1 smoke scripts (superseded by `up.sh`) |
 | `test/support/fake_agent.ex` | Scripted agent client speaking the real protocol |
 | `test/support/node_client.ex` | Runs the real `bin/` scripts from tests |
 | `test/support/fake_codex.ex` | Scripted `codex app-server` on a unix socket |
-| `test/support/bin/fake-*` | Fake `claude` / `codex` CLIs for launcher tests |
+| `test/support/bin/fake-*` | Fake `claude` / `codex` / `bd` CLIs for tests |
 
 Both `bin/` scripts are plain Node 22 with no dependencies.
 
@@ -194,6 +206,6 @@ reconnect, no resume, no retry, always `turn/start`, steer without
 
 ## Not yet
 
-- BEADS tools, the real prompts (M2), the LiveView launcher (M3), teams (M4).
+- The real prompts (M2), the LiveView launcher (M3), teams (M4).
 - Re-push to a live but silent client (spec says 30s); today replay happens on reconnect.
 - `from` on `POST /messages` is trusted; fine while the hub only listens on localhost.

@@ -9,6 +9,7 @@ defmodule Aperture.Hub.Endpoint do
     * `POST /presence/:agent` `{"state": "busy"|"idle"}` (Claude Code hooks)
     * `POST /agents/:name/config` `{"harness"?, "model"?}` saves and restarts that agent
     * `POST /agents/:name/restart`
+    * `POST /beads/:op` `{"from", ...}` BEADS task ops (create, list, show, claim, update, close)
     * `POST /codex/bridges` `{"agent", "socket"}` starts a Codex bridge
     * `DELETE /codex/bridges/:agent` stops it
     * `GET  /health`
@@ -97,6 +98,13 @@ defmodule Aperture.Hub.Endpoint do
       json(conn, 202, %{agent: name, status: "restarting"})
     else
       json(conn, 404, %{error: "unknown agent"})
+    end
+  end
+
+  post "/beads/:op" do
+    case Aperture.Beads.run(op, conn.body_params["from"], conn.body_params) do
+      {:ok, result} -> json(conn, 200, %{result: result})
+      {:error, reason} -> json(conn, 422, %{error: reason})
     end
   end
 

@@ -16,6 +16,10 @@ config :aperture,
   # disabled for them so they only get the aperture tools.
   codex_config: Path.expand("~/.codex/config.toml"),
   codex_wait_ms: 30_000,
+  # BEADS: only the hub runs bd (Dolt credentials stay in the hub's env).
+  # v3's location, so existing tasks carry over.
+  beads_dir: Path.expand("~/.aperture/.beads"),
+  bd_bin: System.find_executable("bd") || "/opt/homebrew/bin/bd",
   # extra environment for launched agents (tests use it)
   launch_env: %{}
 
