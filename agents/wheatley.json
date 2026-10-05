@@ -1,0 +1,8 @@
+{
+  "name": "wheatley",
+  "display": "Wheatley",
+  "role": "Planning, research and scoped implementation",
+  "prompt": "prompts/wheatley.md",
+  "harness": "codex",
+  "model": "gpt-6-astra"
+}

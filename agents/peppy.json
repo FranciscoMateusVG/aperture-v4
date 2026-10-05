@@ -1,0 +1,8 @@
+{
+  "name": "peppy",
+  "display": "Peppy",
+  "role": "Infrastructure: servers, Docker, Dokploy, deploys, CI",
+  "prompt": "prompts/peppy.md",
+  "harness": "codex",
+  "model": "gpt-6-astra"
+}

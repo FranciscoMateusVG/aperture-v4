@@ -1,0 +1,60 @@
+defmodule Aperture.Tmux do
+  @moduledoc "Thin wrapper over the tmux CLI. tmux is the operator's console only."
+
+  @spec ensure_session(String.t()) :: :ok
+  def ensure_session(session) do
+    case run(["has-session", "-t", session]) do
+      {_, 0} ->
+        :ok
+
+      _ ->
+        {_, 0} = run(["new-session", "-d", "-s", session, "-n", "console"])
+        :ok
+    end
+  end
+
+  @doc "Open a background window running `command` (a shell command string)."
+  @spec new_window(String.t(), String.t(), String.t()) :: :ok
+  def new_window(session, name, command) do
+    {_, 0} = run(["new-window", "-d", "-t", session <> ":", "-n", name, command])
+    :ok
+  end
+
+  @spec kill_window(String.t(), String.t()) :: :ok
+  def kill_window(session, name) do
+    _ = run(["kill-window", "-t", "#{session}:=#{name}"])
+    :ok
+  end
+
+  @spec windows(String.t()) :: [String.t()]
+  def windows(session) do
+    case run(["list-windows", "-t", session, "-F", ~S(#{window_name})]) do
+      {out, 0} -> String.split(out, "\n", trim: true)
+      _ -> []
+    end
+  end
+
+  @spec capture(String.t(), String.t()) :: String.t()
+  def capture(session, name) do
+    case run(["capture-pane", "-p", "-J", "-S", "-200", "-t", "#{session}:=#{name}"]) do
+      {out, 0} -> out
+      _ -> ""
+    end
+  end
+
+  @spec kill_session(String.t()) :: :ok
+  def kill_session(session) do
+    _ = run(["kill-session", "-t", session])
+    :ok
+  end
+
+  defp run(args) do
+    socket =
+      case Application.get_env(:aperture, :tmux_socket) do
+        nil -> []
+        name -> ["-L", name]
+      end
+
+    System.cmd("tmux", socket ++ args, stderr_to_stdout: true)
+  end
+end

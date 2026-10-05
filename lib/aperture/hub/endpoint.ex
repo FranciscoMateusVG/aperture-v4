@@ -5,6 +5,10 @@ defmodule Aperture.Hub.Endpoint do
     * `GET  /inbox`    upgrades to the agent WebSocket (receive side)
     * `POST /messages` sends a message: `{"from", "to", "body"}` (used by the MCP shim)
     * `GET  /agents`   names of currently connected agents
+    * `GET  /presence` every defined agent: harness, model, offline/idle/busy
+    * `POST /presence/:agent` `{"state": "busy"|"idle"}` (Claude Code hooks)
+    * `POST /agents/:name/config` `{"harness"?, "model"?}` saves and restarts that agent
+    * `POST /agents/:name/restart`
     * `POST /codex/bridges` `{"agent", "socket"}` starts a Codex bridge
     * `DELETE /codex/bridges/:agent` stops it
     * `GET  /health`
@@ -35,6 +39,65 @@ defmodule Aperture.Hub.Endpoint do
 
   get "/agents" do
     json(conn, 200, %{agents: Enum.sort(Aperture.Router.connected_agents())})
+  end
+
+  get "/presence" do
+    agents =
+      for a <- Aperture.Agents.list() do
+        %{
+          name: a.name,
+          display: a.display,
+          role: a.role,
+          harness: a.harness,
+          model: a.model,
+          state: Aperture.Presence.state(a.name)
+        }
+      end
+
+    json(conn, 200, %{agents: agents})
+  end
+
+  post "/presence/:agent" do
+    case conn.body_params do
+      %{"state" => state} when state in ["busy", "idle"] ->
+        if Aperture.Router.valid_name?(agent),
+          do: Aperture.Presence.set(agent, String.to_existing_atom(state))
+
+        json(conn, 200, %{agent: agent, state: state})
+
+      _ ->
+        json(conn, 400, %{error: "expected state: busy | idle"})
+    end
+  end
+
+  post "/agents/:name/config" do
+    opts =
+      [harness: conn.body_params["harness"], model: conn.body_params["model"]]
+      |> Enum.reject(fn {_key, value} -> is_nil(value) end)
+
+    case Aperture.Agents.set(name, opts) do
+      {:ok, agent} ->
+        Task.start(fn -> Aperture.Launcher.restart_agent(name) end)
+
+        json(conn, 202, %{
+          agent: name,
+          harness: agent.harness,
+          model: agent.model,
+          status: "restarting"
+        })
+
+      {:error, reason} ->
+        json(conn, 400, %{error: to_string(reason)})
+    end
+  end
+
+  post "/agents/:name/restart" do
+    if Aperture.Agents.get(name) do
+      Task.start(fn -> Aperture.Launcher.restart_agent(name) end)
+      json(conn, 202, %{agent: name, status: "restarting"})
+    else
+      json(conn, 404, %{error: "unknown agent"})
+    end
   end
 
   post "/codex/bridges" do

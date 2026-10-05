@@ -9,6 +9,8 @@ defmodule Aperture.Application do
       {Aperture.Store, path: Application.fetch_env!(:aperture, :db_path)},
       {Registry, keys: :unique, name: Aperture.Codex.Bridges},
       {DynamicSupervisor, name: Aperture.Codex.Supervisor, strategy: :one_for_one},
+      Aperture.Presence,
+      Aperture.Launcher,
       Supervisor.child_spec(
         {Bandit,
          plug: Aperture.Hub.Endpoint,

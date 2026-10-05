@@ -1,0 +1,180 @@
+defmodule Aperture.LauncherTest do
+  @moduledoc """
+  The launcher with fake `claude` / `codex` binaries (test/support/bin) in a
+  private tmux server. fake-claude records its arguments and runs the real
+  aperture-inbox; fake-codex records its arguments and idles, while the test
+  plays the app-server with FakeCodex on the socket the launcher chose.
+  """
+  use ExUnit.Case, async: false
+
+  alias Aperture.{AgentFixtures, Codex, FakeAgent, FakeCodex, Launcher, Tmux}
+
+  @moduletag skip:
+               if(System.find_executable("tmux") && System.find_executable("node"),
+                 do: false,
+                 else: "needs tmux and node"
+               )
+
+  setup_all do
+    on_exit(fn -> Tmux.kill_session(Application.fetch_env!(:aperture, :tmux_session)) end)
+  end
+
+  setup do
+    File.write!(Application.fetch_env!(:aperture, :codex_config), """
+    model = "whatever"
+
+    [mcp_servers.personal-notes]
+    command = "notes"
+
+    [mcp_servers."quoted_one"]
+    command = "q"
+    """)
+
+    :ok
+  end
+
+  defp session, do: Application.fetch_env!(:aperture, :tmux_session)
+  defp log_dir, do: Application.fetch_env!(:aperture, :launch_env)["FAKE_LOG_DIR"]
+  defp wait(fun, msg, timeout \\ 8_000), do: FakeAgent.wait_until(fun, msg, timeout)
+
+  defp args(file) do
+    path = Path.join(log_dir(), file)
+    wait(fn -> File.exists?(path) end, "#{file} never written")
+    path |> File.read!() |> String.split(<<0>>, trim: true)
+  end
+
+  defp value_after(args, flag), do: Enum.at(args, Enum.find_index(args, &(&1 == flag)) + 1)
+
+  defp overrides(args) do
+    args
+    |> Enum.chunk_every(2, 1, :discard)
+    |> Enum.filter(fn [flag, _] -> flag == "-c" end)
+    |> Map.new(fn [_, kv] ->
+      [k, v] = String.split(kv, "=", parts: 2)
+      {k, JSON.decode!(v)}
+    end)
+  end
+
+  # Start a Codex agent: the launcher waits for the app-server socket, so play
+  # the app-server once fake-codex has told us where it should listen.
+  defp start_codex(name) do
+    task = Task.async(fn -> Launcher.start_agent(name) end)
+    server = args("codex-app-server-#{name}.args")
+    "unix://" <> socket = value_after(server, "--listen")
+    fake = FakeCodex.start(socket)
+    assert {:ok, :started} = Task.await(task, 15_000)
+    {server, socket, fake}
+  end
+
+  test "a Claude Code agent starts with its model, tools, hooks and prompt, and comes online" do
+    name = AgentFixtures.define(AgentFixtures.unique("c"), %{"model" => "sonnet"})
+
+    assert {:ok, :started} = Launcher.start_agent(name)
+    assert name in Tmux.windows(session())
+
+    a = args("claude-#{name}.args")
+    assert value_after(a, "--model") == "sonnet"
+
+    mcp = a |> value_after("--mcp-config") |> File.read!() |> JSON.decode!()
+    assert ["--agent", ^name | _] = Enum.drop(mcp["mcpServers"]["aperture"]["args"], 1)
+
+    hooks = a |> value_after("--settings") |> File.read!() |> JSON.decode!()
+    assert hooks["hooks"]["Stop"] |> inspect() =~ "aperture-state.mjs idle"
+    assert hooks["hooks"]["UserPromptSubmit"] |> inspect() =~ "aperture-state.mjs busy"
+
+    prompt = value_after(a, "--append-system-prompt")
+    assert prompt =~ "Test prompt for #{name}"
+    assert prompt =~ "# Aperture"
+    assert List.last(a) =~ "Monitor tool"
+    assert List.last(a) =~ "aperture-inbox.mjs --agent #{name}"
+
+    # fake-claude runs the real inbox, so a message shows up in its pane
+    wait(fn -> name in Aperture.Router.connected_agents() end, "agent never came online")
+    sender = FakeAgent.start(AgentFixtures.unique("s"))
+    FakeAgent.send_message(sender, name, "hello launched agent")
+    wait(fn -> Tmux.capture(session(), name) =~ "hello launched agent" end, "message not in pane")
+  end
+
+  test "a Codex agent: app-server with its settings, bridge bound, pane resumes the thread" do
+    name =
+      AgentFixtures.define(AgentFixtures.unique("x"), %{
+        "harness" => "codex",
+        "model" => "gpt-6-astra"
+      })
+
+    {server, socket, _fake} = start_codex(name)
+    c = overrides(server)
+
+    assert c["model"] == "gpt-6-astra"
+    assert c["approval_policy"] == "never"
+    assert c["sandbox_mode"] == "danger-full-access"
+    assert c["check_for_update_on_startup"] == false
+    assert ["--agent", ^name | _] = Enum.drop(c["mcp_servers.aperture.args"], 1)
+    assert File.read!(c["model_instructions_file"]) =~ "Test prompt for #{name}"
+
+    # personal MCP servers off: the configured list plus what ~/.codex/config.toml defines
+    assert c["mcp_servers.computer-use.enabled"] == false
+    assert c["mcp_servers.personal-notes.enabled"] == false
+    assert c["mcp_servers.quoted_one.enabled"] == false
+    refute Map.has_key?(c, "mcp_servers.aperture.enabled")
+
+    assert name in Aperture.Router.connected_agents()
+    thread = Codex.thread_id_path(name) |> File.read!() |> String.trim()
+
+    assert ["resume", ^thread, "--remote", "unix://" <> ^socket | _] =
+             args("codex-resume-#{name}.args")
+
+    assert Enum.sort(Tmux.windows(session()) |> Enum.filter(&String.starts_with?(&1, name))) ==
+             [name, name <> "-srv"]
+  end
+
+  test "switching an agent's harness restarts it on the other one and keeps its Codex thread" do
+    name =
+      AgentFixtures.define(AgentFixtures.unique("w"), %{
+        "harness" => "codex",
+        "model" => "gpt-6-astra"
+      })
+
+    {_server, _socket, _fake} = start_codex(name)
+    thread_file = Codex.thread_id_path(name)
+    thread = File.read!(thread_file)
+
+    assert {:ok, :started} = Launcher.switch(name, harness: "claude", model: "opus")
+
+    refute (name <> "-srv") in Tmux.windows(session())
+    assert value_after(args("claude-#{name}.args"), "--model") == "opus"
+    wait(fn -> name in Aperture.Router.connected_agents() end, "not online on claude")
+    assert Codex.stop_bridge(name) == {:error, :not_found}
+    assert File.read!(thread_file) == thread
+    assert %{harness: "claude", model: "opus"} = Aperture.Agents.get(name)
+  end
+
+  test "starting a running agent is a no-op; stopping takes it offline" do
+    name = AgentFixtures.define(AgentFixtures.unique("s"))
+    assert {:ok, :started} = Launcher.start_agent(name)
+    wait(fn -> name in Aperture.Router.connected_agents() end, "never online")
+
+    assert {:ok, :already_running} = Launcher.start_agent(name)
+    assert Enum.count(Tmux.windows(session()), &(&1 == name)) == 1
+
+    assert :ok = Launcher.stop_agent(name)
+    refute name in Tmux.windows(session())
+    wait(fn -> name not in Aperture.Router.connected_agents() end, "still online after stop")
+  end
+
+  test "after a hub restart, a running Codex agent gets its bridge back without relaunching" do
+    name = AgentFixtures.define(AgentFixtures.unique("r"), %{"harness" => "codex"})
+    {_server, _socket, fake} = start_codex(name)
+    server_args = Path.join(log_dir(), "codex-app-server-#{name}.args")
+    File.rm!(server_args)
+
+    # the hub went away: its bridge is gone, the app-server and panes are not
+    :ok = Codex.stop_bridge(name)
+    wait(fn -> name not in Aperture.Router.connected_agents() end, "still online")
+
+    assert {:ok, :already_running} = Launcher.start_agent(name)
+    wait(fn -> name in Aperture.Router.connected_agents() end, "bridge not back")
+    refute File.exists?(server_args), "app-server was relaunched"
+    assert FakeCodex.count(fake, "thread/start") == 1
+  end
+end

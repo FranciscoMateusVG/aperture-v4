@@ -76,7 +76,29 @@ defmodule Aperture.Codex.Bridge do
   end
 
   @impl true
-  def handle_info(:connect, state) do
+  def handle_info(message, state) do
+    {:noreply, new_state} = handle(message, state)
+    report_presence(state, new_state)
+    {:noreply, new_state}
+  end
+
+  # Codex is busy while a turn is in progress.
+  defp report_presence(old, new) do
+    busy? = fn s -> s.active_turn != nil end
+
+    cond do
+      new.phase == :bound and (old.phase != :bound or busy?.(old) != busy?.(new)) ->
+        Aperture.Presence.set(new.agent, if(busy?.(new), do: :busy, else: :idle))
+
+      old.phase == :bound and new.phase != :bound ->
+        Aperture.Presence.clear(new.agent)
+
+      true ->
+        :ok
+    end
+  end
+
+  defp handle(:connect, state) do
     case WS.connect({:unix, state.socket}, "/") do
       {:ok, ws} ->
         Logger.info("codex bridge #{state.agent}: connected to #{state.socket}")
@@ -105,7 +127,7 @@ defmodule Aperture.Codex.Bridge do
     end
   end
 
-  def handle_info({:push, msg}, %{phase: :bound} = state) do
+  defp handle({:push, msg}, %{phase: :bound} = state) do
     if Map.has_key?(state.inflight, msg.id) or Enum.any?(state.queue, &(&1.id == msg.id)) do
       {:noreply, state}
     else
@@ -114,11 +136,11 @@ defmodule Aperture.Codex.Bridge do
   end
 
   # Not bound yet: the message is in the store and will be replayed on bind.
-  def handle_info({:push, _msg}, state), do: {:noreply, state}
+  defp handle({:push, _msg}, state), do: {:noreply, state}
 
-  def handle_info(:flush, state), do: noreply(flush(%{state | retry_armed: false}))
+  defp handle(:flush, state), do: noreply(flush(%{state | retry_armed: false}))
 
-  def handle_info({:rpc_timeout, id}, state) do
+  defp handle({:rpc_timeout, id}, state) do
     case Map.pop(state.pending, id) do
       {nil, _} ->
         {:noreply, state}
@@ -129,13 +151,13 @@ defmodule Aperture.Codex.Bridge do
   end
 
   # Someone else (e.g. a Claude inbox) took this agent name. Step aside.
-  def handle_info(:replaced, state) do
+  defp handle(:replaced, state) do
     Logger.warning("codex bridge #{state.agent}: another connection took this agent name")
     Router.unregister(state.agent)
     {:noreply, state}
   end
 
-  def handle_info(message, %{ws: ws} = state) when ws != nil do
+  defp handle(message, %{ws: ws} = state) when ws != nil do
     case WS.handle_message(ws, message) do
       :unknown ->
         {:noreply, state}
@@ -152,7 +174,7 @@ defmodule Aperture.Codex.Bridge do
     end
   end
 
-  def handle_info(_message, state), do: {:noreply, state}
+  defp handle(_message, state), do: {:noreply, state}
 
   @impl true
   def terminate(_reason, state), do: WS.close(state.ws)

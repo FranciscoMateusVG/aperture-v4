@@ -3,8 +3,22 @@ import Config
 config :aperture,
   port: 4599,
   db_path: Path.join(System.tmp_dir!(), "aperture-test-#{System.os_time()}.db"),
-  run_dir: Path.join(System.tmp_dir!(), "aperture-test-run-#{System.os_time()}"),
+  # short: unix socket paths live here and macOS caps them at 104 bytes
+  run_dir: Path.join(System.tmp_dir!(), "apr#{rem(System.os_time(), 1_000_000)}"),
   codex_retry_ms: 50,
+  agents_dir: Path.join(System.tmp_dir!(), "aperture-test-agents-#{System.os_time()}"),
+  agent_overrides:
+    Path.join(System.tmp_dir!(), "aperture-test-overrides-#{System.os_time()}.json"),
+  tmux_socket: "aperture-test-#{System.os_time()}",
+  tmux_session: "aperture-test",
+  claude_bin: Path.expand("../test/support/bin/fake-claude", __DIR__),
+  codex_bin: Path.expand("../test/support/bin/fake-codex", __DIR__),
+  codex_config: Path.join(System.tmp_dir!(), "aperture-test-codex-config.toml"),
+  codex_disable_mcp: ["computer-use"],
+  codex_wait_ms: 5_000,
+  launch_env: %{
+    "FAKE_LOG_DIR" => Path.join(System.tmp_dir!(), "aperture-test-fake-#{System.os_time()}")
+  },
   codex_backoff_ms: [20, 50, 100, 200]
 
 config :logger, level: :warning

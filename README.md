@@ -1,6 +1,7 @@
-# Aperture v4 — M1 spike
+# Aperture v4
 
-The message hub from the v4 spec, the Claude-side clients, and the Codex bridge.
+The message hub from the v4 spec, the Claude-side clients, the Codex bridge,
+and the launcher for the three standing agents.
 Messages are stored in SQLite before they are pushed, every push is acked,
 and anything unacked is replayed in order when the agent reconnects.
 
@@ -9,9 +10,50 @@ and anything unacked is replayed in order when the agent reconnects.
 ```bash
 brew install elixir node   # Elixir 1.18+, Node 22+
 mix deps.get
-mix test                   # 21 integration tests, ~5 seconds
-mix run --no-halt          # hub on 127.0.0.1:4518 (v3 keeps 4517)
+mix test                   # 33 integration tests, ~7 seconds (needs tmux + node)
+bash scripts/up.sh         # hub + every agent in tmux session aperture-v4
+tmux attach -t aperture-v4
+bash scripts/down.sh       # stop everything (threads and choices are kept)
 ```
+
+The hub listens on 127.0.0.1:4518 (v3 keeps 4517).
+
+## Agents
+
+| Agent | Default harness | Default model | Prompt |
+| --- | --- | --- | --- |
+| GLaDOS | Claude Code | opus | `prompts/glados.md` |
+| Peppy | Codex | gpt-6-astra | `prompts/peppy.md` |
+| Wheatley | Codex | gpt-6-astra | `prompts/wheatley.md` |
+
+Definitions live in `agents/<name>.json`; `prompts/_shared.md` is prepended to
+every agent's prompt. The prompt files are placeholders for now.
+
+Harness and model are your choice per agent, saved in `data/agents.json`:
+
+```bash
+mix aperture.agent                                  # list
+mix aperture.agent glados --model sonnet
+mix aperture.agent wheatley --harness claude --model opus
+```
+
+If the hub is running, that agent restarts on the new harness/model right away
+(`POST /agents/:name/config` does the same). Messages sent meanwhile wait in the
+store; a Codex agent's thread is kept for when it goes back to Codex.
+
+Each agent gets a tmux window named after it. Claude Code agents run
+`claude --model … --mcp-config … --settings <busy/idle hooks> --append-system-prompt …`
+and start `aperture-inbox` through the Monitor tool. Codex agents get a
+`<name>-srv` window with `codex app-server` (model, prompt, `danger-full-access`,
+`approval_policy=never`, the aperture MCP server, every other MCP server from
+`~/.codex/config.toml` plus `codex_disable_mcp` disabled) and a `<name>` pane
+running `codex resume <thread> --remote`. All Codex agents share your `~/.codex`
+login. Restarting only the hub reattaches running Codex agents without
+relaunching them.
+
+`GET /presence` lists every agent with harness, model and `offline` / `idle` /
+`busy`: Claude Code hooks report busy/idle via `bin/aperture-state.mjs`, Codex
+agents via their bridge.
 
 Run scripts as `bash scripts/...` and clients as `node bin/...`, so nothing
 depends on execute bits surviving a zip.
@@ -51,13 +93,21 @@ that file and opening the pane. A new agent name starts with its own record.
 | `lib/aperture/ws.ex` | Minimal WebSocket client on Mint (TCP or unix socket) |
 | `lib/aperture/codex.ex` | Start/stop Codex bridges; thread-id handoff path |
 | `lib/aperture/codex/bridge.ex` | One per Codex agent: app-server JSON-RPC, turns, acks, rebind |
+| `lib/aperture/agents.ex` | Agent definitions + your saved harness/model choices |
+| `lib/aperture/launcher.ex` | Starts/stops/switches agents in tmux per harness |
+| `lib/aperture/presence.ex` | Busy/idle per agent |
+| `lib/aperture/tmux.ex` | tmux CLI wrapper |
+| `lib/mix/tasks/` | `mix aperture.up`, `mix aperture.agent` |
+| `agents/`, `prompts/` | Agent definitions and prompts |
+| `bin/aperture-state.mjs` | Claude Code hook: report busy/idle |
 | `bin/aperture-inbox.mjs` | Receive side for Claude's Monitor: one stdout line per message; reconnects forever |
 | `bin/aperture-mcp.mjs` | Stdio MCP server: `send_message`, `list_agents` |
-| `scripts/smoke-claude.sh` | Real smoke: two Claude Code agents |
-| `scripts/smoke-codex.sh` | Real smoke: Claude Code GLaDOS and Codex Wheatley |
+| `scripts/up.sh`, `scripts/down.sh` | Start / stop everything |
+| `scripts/smoke-*.sh` | M1 smoke scripts (superseded by `up.sh`) |
 | `test/support/fake_agent.ex` | Scripted agent client speaking the real protocol |
 | `test/support/node_client.ex` | Runs the real `bin/` scripts from tests |
 | `test/support/fake_codex.ex` | Scripted `codex app-server` on a unix socket |
+| `test/support/bin/fake-*` | Fake `claude` / `codex` CLIs for launcher tests |
 
 Both `bin/` scripts are plain Node 22 with no dependencies.
 
@@ -130,13 +180,20 @@ Codex bridge against a fake app-server (`codex_bridge_test.exs`):
 20. A failed steer is retried as `turn/start`.
 21. Bridges start over HTTP; unsafe agent names are refused.
 
+Agents, launcher and presence (`agents_test.exs`, `launcher_test.exs`, `presence_test.exs`):
+saved choices override defaults; Claude agent launched with model, tools, hooks,
+prompt and Monitor kickoff, then receives a message in its pane; Codex agent
+launched with its overrides and personal MCP servers disabled, bridge bound, pane
+resuming the thread; switching harness restarts on the other one and keeps the
+thread; start is idempotent, stop takes the agent offline; a hub restart
+reattaches a running Codex agent; offline/idle/busy for both harnesses.
+
 Each was checked by breaking the code on purpose (no replay, no ack, no
 reconnect, no resume, no retry, always `turn/start`, steer without
 `expectedTurnId`, stale turn ids kept) and confirming the matching tests fail.
 
 ## Not yet
 
-- Presence broadcast with busy/idle (the Codex bridge already tracks turn state),
-  teams, the LiveView launcher, BEADS tools.
+- BEADS tools, the real prompts (M2), the LiveView launcher (M3), teams (M4).
 - Re-push to a live but silent client (spec says 30s); today replay happens on reconnect.
 - `from` on `POST /messages` is trusted; fine while the hub only listens on localhost.

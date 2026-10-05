@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Stand-in for the claude CLI in launcher tests: records its arguments (NUL-separated
+# so multi-line values survive), then does what the real agent's kickoff asks for: runs aperture-inbox.
+set -eu
+mkdir -p "$FAKE_LOG_DIR"
+printf '%s\0' "$@" > "$FAKE_LOG_DIR/claude-$APERTURE_AGENT.args"
+here="$(cd "$(dirname "$0")/../../.." && pwd)"
+exec node "$here/bin/aperture-inbox.mjs" --agent "$APERTURE_AGENT" --url "$APERTURE_HUB_WS"
