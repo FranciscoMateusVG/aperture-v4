@@ -175,7 +175,7 @@ defmodule Aperture.FakeCodex do
 
   @doc "Every turn/start and turn/steer, in order, as {method, text, params}."
   def injects(fake) do
-    for {method, %{"input" => [%{"text" => text}]} = params} <- calls(fake),
+    for {method, %{"input" => [%{"text" => text} | _]} = params} <- calls(fake),
         method in ["turn/start", "turn/steer"],
         do: {method, text, params}
   end

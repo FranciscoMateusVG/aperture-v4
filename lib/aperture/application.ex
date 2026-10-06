@@ -6,6 +6,7 @@ defmodule Aperture.Application do
   def start(_type, _args) do
     children = [
       {Registry, keys: :unique, name: Aperture.Connections},
+      {Phoenix.PubSub, name: Aperture.PubSub},
       {Aperture.Store, path: Application.fetch_env!(:aperture, :db_path)},
       {Registry, keys: :unique, name: Aperture.Codex.Bridges},
       {DynamicSupervisor, name: Aperture.Codex.Supervisor, strategy: :one_for_one},

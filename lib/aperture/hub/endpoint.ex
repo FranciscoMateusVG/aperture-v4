@@ -19,6 +19,7 @@ defmodule Aperture.Hub.Endpoint do
     * `POST /recall` `{"query", "k"?}` and `POST /recall/full` `{"key"}`: v3's recall memory, read-only
     * `POST /codex/bridges` `{"agent", "socket"}` starts a Codex bridge
     * `DELETE /codex/bridges/:agent` stops it
+    * `GET  /uploads/:id` an image attached in the chat (`Aperture.Chat.Uploads`)
     * `GET  /health`
   """
   use Plug.Router
@@ -212,6 +213,21 @@ defmodule Aperture.Hub.Endpoint do
     case Aperture.Codex.stop_bridge(agent) do
       :ok -> json(conn, 200, %{agent: agent, status: "stopped"})
       {:error, :not_found} -> json(conn, 404, %{error: "no bridge for #{agent}"})
+    end
+  end
+
+  get "/uploads/:id" do
+    case Aperture.Chat.Uploads.fetch(id) do
+      {:ok, upload} ->
+        conn
+        |> put_resp_content_type(upload.mime, nil)
+        |> put_resp_header("x-content-type-options", "nosniff")
+        |> put_resp_header("content-security-policy", "default-src 'none'; sandbox")
+        |> put_resp_header("cache-control", "private, max-age=31536000, immutable")
+        |> send_file(200, upload.path)
+
+      :error ->
+        send_resp(conn, 404, "not found")
     end
   end
 

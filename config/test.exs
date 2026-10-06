@@ -3,6 +3,7 @@ import Config
 config :aperture,
   port: 4599,
   db_path: Path.join(System.tmp_dir!(), "aperture-test-#{System.os_time()}.db"),
+  uploads_dir: Path.join(System.tmp_dir!(), "aperture-test-uploads-#{System.os_time()}"),
   # short: unix socket paths live here and macOS caps them at 104 bytes
   run_dir: Path.join(System.tmp_dir!(), "apr#{rem(System.os_time(), 1_000_000)}"),
   codex_retry_ms: 50,
