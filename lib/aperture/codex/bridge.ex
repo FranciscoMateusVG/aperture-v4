@@ -369,16 +369,17 @@ defmodule Aperture.Codex.Bridge do
     msgs = state.queue
     ids = Enum.map(msgs, & &1.id)
     text = Enum.map_join(msgs, "\n\n", &format/1)
+    images = for m <- msgs, a <- Map.get(m, :attachments, []), do: a.path
 
     {method, params} =
       case state.active_turn do
         nil ->
-          {"turn/start", turn_params(state, state.thread_id, text)}
+          {"turn/start", turn_params(state, state.thread_id, text, images)}
 
         # turn/steer takes no model: it joins the turn already running
         turn_id ->
           {"turn/steer",
-           %{threadId: state.thread_id, input: input(text), expectedTurnId: turn_id}}
+           %{threadId: state.thread_id, input: input(text, images), expectedTurnId: turn_id}}
       end
 
     %{state | queue: [], inflight: Map.merge(state.inflight, Map.new(msgs, &{&1.id, &1}))}
@@ -389,10 +390,13 @@ defmodule Aperture.Codex.Bridge do
 
   defp format(msg), do: "[aperture] message ##{msg.id} from #{msg.from}: #{msg.body}"
 
-  defp turn_params(state, thread_id, text),
-    do: with_model(%{threadId: thread_id, input: input(text)}, state)
+  defp turn_params(state, thread_id, text, images \\ []),
+    do: with_model(%{threadId: thread_id, input: input(text, images)}, state)
 
-  defp input(text), do: [%{type: "text", text: text}]
+  # images attached in the operator's chat: their paths are in the text too,
+  # and Codex also gets them as image inputs
+  defp input(text, images),
+    do: [%{type: "text", text: text} | Enum.map(images, &%{type: "localImage", path: &1})]
 
   defp with_model(params, %{model: nil}), do: params
   defp with_model(params, %{model: model}), do: Map.put(params, :model, model)

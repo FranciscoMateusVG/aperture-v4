@@ -10,12 +10,34 @@ defmodule Aperture.Store do
 
   alias Exqlite.Sqlite3
 
-  @type message :: %{id: integer(), from: String.t(), to: String.t(), body: String.t()}
+  @row_cols "id, from_agent, to_agent, body, inserted_at, acked_at"
+
+  @type attachment :: %{id: String.t(), path: Path.t(), mime: String.t(), size: integer()}
+  @type message :: %{
+          id: integer(),
+          from: String.t(),
+          to: String.t(),
+          body: String.t(),
+          attachments: [attachment()]
+        }
+
+  @typedoc "A message with its timestamps, for conversation views (`Aperture.Chat`)."
+  @type row :: %{
+          id: integer(),
+          from: String.t(),
+          to: String.t(),
+          body: String.t(),
+          attachments: [attachment()],
+          inserted_at: String.t(),
+          acked_at: String.t() | nil
+        }
 
   def start_link(opts), do: GenServer.start_link(__MODULE__, opts, name: __MODULE__)
 
-  @spec insert(String.t(), String.t(), String.t()) :: {:ok, message()}
-  def insert(from, to, body), do: GenServer.call(__MODULE__, {:insert, from, to, body})
+  @doc "Stores a message (and its attachments, in the same transaction)."
+  @spec insert(String.t(), String.t(), String.t(), [attachment()]) :: {:ok, message()}
+  def insert(from, to, body, attachments \\ []),
+    do: GenServer.call(__MODULE__, {:insert, from, to, body, attachments})
 
   @doc "Marks a message as acked, only if it belongs to `agent`."
   @spec ack(integer(), String.t()) :: :ok
@@ -23,6 +45,29 @@ defmodule Aperture.Store do
 
   @spec unacked(String.t()) :: [message()]
   def unacked(agent), do: GenServer.call(__MODULE__, {:unacked, agent})
+
+  @spec get(integer()) :: row() | nil
+  def get(id), do: GenServer.call(__MODULE__, {:get, id})
+
+  @doc """
+  Messages between `a` and `b`, both directions, ascending by id: the last
+  `limit` of them, or the last `limit` before id `before`.
+  """
+  @spec conversation(String.t(), String.t(), pos_integer(), integer() | nil) :: [row()]
+  def conversation(a, b, limit, before \\ nil),
+    do: GenServer.call(__MODULE__, {:conversation, a, b, limit, before})
+
+  @doc "The latest message `agent` exchanged with each peer, keyed by peer."
+  @spec last_per_peer(String.t()) :: %{String.t() => row()}
+  def last_per_peer(agent), do: GenServer.call(__MODULE__, {:last_per_peer, agent})
+
+  @doc "How many unacked messages `agent` has from each sender."
+  @spec unacked_counts(String.t()) :: %{String.t() => pos_integer()}
+  def unacked_counts(agent), do: GenServer.call(__MODULE__, {:unacked_counts, agent})
+
+  @doc "Acks everything `from` sent to `agent`. Returns how many were acked."
+  @spec ack_from(String.t(), String.t()) :: non_neg_integer()
+  def ack_from(agent, from), do: GenServer.call(__MODULE__, {:ack_from, agent, from})
 
   @impl true
   def init(opts) do
@@ -49,19 +94,60 @@ defmodule Aperture.Store do
         "CREATE INDEX IF NOT EXISTS messages_unacked ON messages (to_agent, id) WHERE acked_at IS NULL"
       )
 
+    # Additive (chat): conversations are looked up by both ends; images sent
+    # with a message are listed here, the files live in the uploads dir.
+    :ok =
+      Sqlite3.execute(
+        db,
+        "CREATE INDEX IF NOT EXISTS messages_pair ON messages (from_agent, to_agent, id)"
+      )
+
+    :ok =
+      Sqlite3.execute(db, """
+      CREATE TABLE IF NOT EXISTS message_attachments (
+        message_id INTEGER NOT NULL REFERENCES messages(id),
+        position INTEGER NOT NULL,
+        upload_id TEXT NOT NULL,
+        path TEXT NOT NULL,
+        mime TEXT NOT NULL,
+        size INTEGER NOT NULL,
+        PRIMARY KEY (message_id, position)
+      )
+      """)
+
     {:ok, %{db: db}}
   end
 
   @impl true
-  def handle_call({:insert, from, to, body}, _from, %{db: db} = state) do
-    run(db, "INSERT INTO messages (from_agent, to_agent, body) VALUES (?1, ?2, ?3)", [
-      from,
-      to,
-      body
-    ])
+  def handle_call({:insert, from, to, body, attachments}, _from, %{db: db} = state) do
+    :ok = Sqlite3.execute(db, "BEGIN")
 
-    {:ok, id} = Sqlite3.last_insert_rowid(db)
-    {:reply, {:ok, %{id: id, from: from, to: to, body: body}}, state}
+    try do
+      run(db, "INSERT INTO messages (from_agent, to_agent, body) VALUES (?1, ?2, ?3)", [
+        from,
+        to,
+        body
+      ])
+
+      {:ok, id} = Sqlite3.last_insert_rowid(db)
+
+      for {a, pos} <- Enum.with_index(attachments) do
+        run(
+          db,
+          "INSERT INTO message_attachments (message_id, position, upload_id, path, mime, size) " <>
+            "VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+          [id, pos, a.id, a.path, a.mime, a.size]
+        )
+      end
+
+      :ok = Sqlite3.execute(db, "COMMIT")
+
+      {:reply, {:ok, %{id: id, from: from, to: to, body: body, attachments: attachments}}, state}
+    rescue
+      e ->
+        Sqlite3.execute(db, "ROLLBACK")
+        reraise e, __STACKTRACE__
+    end
   end
 
   def handle_call({:ack, id, agent}, _from, %{db: db} = state) do
@@ -84,13 +170,108 @@ defmodule Aperture.Store do
         [agent]
       )
 
+    msgs =
+      Enum.map(rows, fn [id, from, to, body] -> %{id: id, from: from, to: to, body: body} end)
+
+    {:reply, with_attachments(db, msgs), state}
+  end
+
+  def handle_call({:get, id}, _from, %{db: db} = state) do
+    rows = run(db, "SELECT #{@row_cols} FROM messages WHERE id = ?1", [id])
+    {:reply, db |> to_rows(rows) |> List.first(), state}
+  end
+
+  def handle_call({:conversation, a, b, limit, before}, _from, %{db: db} = state) do
+    rows =
+      run(
+        db,
+        "SELECT #{@row_cols} FROM messages " <>
+          "WHERE ((from_agent = ?1 AND to_agent = ?2) OR (from_agent = ?2 AND to_agent = ?1)) " <>
+          "AND id < ?3 ORDER BY id DESC LIMIT ?4",
+        [a, b, before || 9_223_372_036_854_775_807, limit]
+      )
+
+    {:reply, db |> to_rows(Enum.reverse(rows)), state}
+  end
+
+  def handle_call({:last_per_peer, agent}, _from, %{db: db} = state) do
+    rows =
+      run(
+        db,
+        "SELECT #{@row_cols} FROM messages WHERE id IN (" <>
+          "SELECT max(id) FROM messages WHERE from_agent = ?1 OR to_agent = ?1 " <>
+          "GROUP BY CASE WHEN from_agent = ?1 THEN to_agent ELSE from_agent END)",
+        [agent]
+      )
+
     {:reply,
-     Enum.map(rows, fn [id, from, to, body] -> %{id: id, from: from, to: to, body: body} end),
-     state}
+     db
+     |> to_rows(rows)
+     |> Map.new(&{if(&1.from == agent, do: &1.to, else: &1.from), &1}), state}
+  end
+
+  def handle_call({:unacked_counts, agent}, _from, %{db: db} = state) do
+    rows =
+      run(
+        db,
+        "SELECT from_agent, count(*) FROM messages " <>
+          "WHERE to_agent = ?1 AND acked_at IS NULL GROUP BY from_agent",
+        [agent]
+      )
+
+    {:reply, Map.new(rows, fn [from, n] -> {from, n} end), state}
+  end
+
+  def handle_call({:ack_from, agent, from}, _from, %{db: db} = state) do
+    run(
+      db,
+      "UPDATE messages SET acked_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') " <>
+        "WHERE to_agent = ?1 AND from_agent = ?2 AND acked_at IS NULL",
+      [agent, from]
+    )
+
+    {:ok, n} = Sqlite3.changes(db)
+    {:reply, n, state}
   end
 
   @impl true
   def terminate(_reason, %{db: db}), do: Sqlite3.close(db)
+
+  defp to_rows(db, rows) do
+    msgs =
+      for [id, from, to, body, inserted_at, acked_at] <- rows do
+        %{
+          id: id,
+          from: from,
+          to: to,
+          body: body,
+          inserted_at: inserted_at,
+          acked_at: acked_at
+        }
+      end
+
+    with_attachments(db, msgs)
+  end
+
+  defp with_attachments(_db, []), do: []
+
+  defp with_attachments(db, msgs) do
+    ids = Enum.map(msgs, & &1.id)
+    placeholders = Enum.map_join(1..length(ids), ",", &"?#{&1}")
+
+    by_msg =
+      run(
+        db,
+        "SELECT message_id, upload_id, path, mime, size FROM message_attachments " <>
+          "WHERE message_id IN (#{placeholders}) ORDER BY message_id, position",
+        ids
+      )
+      |> Enum.group_by(&hd/1, fn [_, id, path, mime, size] ->
+        %{id: id, path: path, mime: mime, size: size}
+      end)
+
+    Enum.map(msgs, &Map.put(&1, :attachments, Map.get(by_msg, &1.id, [])))
+  end
 
   defp run(db, sql, args) do
     {:ok, stmt} = Sqlite3.prepare(db, sql)

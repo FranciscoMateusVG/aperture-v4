@@ -11,19 +11,22 @@ defmodule Aperture.Router do
 
   alias Aperture.Store
 
-  @spec send_message(String.t(), String.t(), String.t()) ::
+  @spec send_message(String.t(), String.t(), String.t(), [Store.attachment()]) ::
           {:ok, integer(), :pushed | :queued} | {:error, String.t()}
-  def send_message(from, "operator", body) do
+  def send_message(from, to, body, attachments \\ [])
+
+  def send_message(from, "operator", body, attachments) do
     case Aperture.Teams.member(from) do
       {team, _} -> {:error, "team members report to #{team["lead"]}, not the operator"}
-      nil -> deliver(from, "operator", body)
+      nil -> deliver(from, "operator", body, attachments)
     end
   end
 
-  def send_message(from, to, body), do: deliver(from, to, body)
+  def send_message(from, to, body, attachments), do: deliver(from, to, body, attachments)
 
-  defp deliver(from, to, body) do
-    {:ok, msg} = Store.insert(from, to, body)
+  defp deliver(from, to, body, attachments) do
+    {:ok, msg} = Store.insert(from, to, body, attachments)
+    Aperture.Chat.notify(msg)
 
     case Registry.lookup(Aperture.Connections, to) do
       [{pid, _}] ->

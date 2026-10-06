@@ -3,6 +3,8 @@ import Config
 config :aperture,
   port: 4518,
   db_path: Path.expand("../data/aperture.db", __DIR__),
+  # images the operator attaches in the chat (served only by the local hub)
+  uploads_dir: Path.expand("../data/uploads", __DIR__),
   run_dir: Path.expand("../data/run", __DIR__),
   root: Path.expand("..", __DIR__),
   agents_dir: Path.expand("../agents", __DIR__),
