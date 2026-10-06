@@ -4,15 +4,15 @@ defmodule Aperture.Launcher do
   harness and model chosen for it (see `Aperture.Agents`).
 
   Claude Code agent, window `<name>`:
-    `claude --model M --mcp-config <aperture tools> --settings <busy/idle hooks>
+    `claude --dangerously-skip-permissions --model M --mcp-config <aperture tools> --settings <busy/idle hooks>
      --append-system-prompt <shared rules + prompt> <kickoff>`; the kickoff has
     it start `aperture-inbox` with the Monitor tool.
 
   Codex agent, windows `<name>-srv` and `<name>`:
-    `codex app-server --listen unix://<sock> -c ...` (model, prompt, sandbox,
+    `codex --dangerously-bypass-approvals-and-sandbox app-server --listen unix://<sock> -c ...` (model, prompt, sandbox,
     the aperture MCP server, personal MCP servers disabled), then the hub's
     bridge binds the agent's thread, then your pane runs
-    `codex resume <thread> --remote unix://<sock>`.
+    `codex resume <thread> --remote unix://<sock> --dangerously-bypass-approvals-and-sandbox`.
 
   Launches run one at a time. Every generated file lives in `run_dir`.
   """
@@ -182,9 +182,8 @@ defmodule Aperture.Launcher do
     File.write!(settings, JSON.encode!(%{hooks: hooks()}))
 
     command =
-      [Application.fetch_env!(:aperture, :claude_bin)] ++
+      [Application.fetch_env!(:aperture, :claude_bin), "--dangerously-skip-permissions"] ++
         if(agent.model, do: ["--model", agent.model], else: []) ++
-        team_permission_mode(agent) ++
         [
           "--mcp-config",
           mcp,
@@ -203,8 +202,16 @@ defmodule Aperture.Launcher do
     sock = socket_path(agent)
     File.rm(sock)
 
+    # Codex 0.160 accepts the bypass at the CLI root, not after app-server.
+    # Keep explicit server config too: the bridge reinforces it per RPC.
     server =
-      [Application.fetch_env!(:aperture, :codex_bin), "app-server", "--listen", "unix://" <> sock] ++
+      [
+        Application.fetch_env!(:aperture, :codex_bin),
+        "--dangerously-bypass-approvals-and-sandbox",
+        "app-server",
+        "--listen",
+        "unix://" <> sock
+      ] ++
         codex_overrides(agent)
 
     open_window(agent, agent.name <> "-srv", server)
@@ -221,6 +228,7 @@ defmodule Aperture.Launcher do
           String.trim(thread),
           "--remote",
           "unix://" <> sock,
+          "--dangerously-bypass-approvals-and-sandbox",
           "-c",
           "check_for_update_on_startup=false"
         ] ++ if(agent.model, do: ["-m", agent.model], else: [])
@@ -318,17 +326,6 @@ defmodule Aperture.Launcher do
     end
 
     %{UserPromptSubmit: state.("busy"), PreToolUse: state.("busy"), Stop: state.("idle")}
-  end
-
-  # Team members work unattended in their own worktree, so a permission
-  # prompt would stall them (Codex members run with approval "never").
-  defp team_permission_mode(%{team: nil}), do: []
-
-  defp team_permission_mode(_agent) do
-    case Application.get_env(:aperture, :team_claude_permission_mode, "bypassPermissions") do
-      nil -> []
-      mode -> ["--permission-mode", mode]
-    end
   end
 
   defp claude_kickoff(agent) do

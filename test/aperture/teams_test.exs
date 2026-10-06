@@ -165,7 +165,7 @@ defmodule Aperture.TeamsTest do
 
     claude = args("claude-#{coder}.args")
     assert value_after(claude, "--model") == "sonnet"
-    assert value_after(claude, "--permission-mode") == "bypassPermissions"
+    assert "--dangerously-skip-permissions" in claude
 
     prompt = value_after(claude, "--append-system-prompt")
     assert prompt =~ "Add the login form.\nReuse the existing styles."
@@ -178,6 +178,8 @@ defmodule Aperture.TeamsTest do
     # the reviewer: Codex, in the project itself
     assert cwd("codex-app-server-#{reviewer}.cwd") == repo
     server = args("codex-app-server-#{reviewer}.args")
+    assert ["--dangerously-bypass-approvals-and-sandbox", "app-server" | _] = server
+    assert "--dangerously-bypass-approvals-and-sandbox" in args("codex-resume-#{reviewer}.args")
     assert "model=\"gpt-6-astra\"" in server
 
     instructions =

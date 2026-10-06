@@ -71,6 +71,8 @@ defmodule Aperture.LauncherTest do
     "unix://" <> socket = value_after(server, "--listen")
     fake = FakeCodex.start(socket, fake_opts)
     assert {:ok, :started} = Task.await(task, 15_000)
+    assert ["--dangerously-bypass-approvals-and-sandbox", "app-server" | _] = server
+    assert "--dangerously-bypass-approvals-and-sandbox" in args("codex-resume-#{name}.args")
     {server, socket, fake}
   end
 
@@ -92,6 +94,7 @@ defmodule Aperture.LauncherTest do
 
     a = args("claude-#{name}.args")
     assert value_after(a, "--model") == "sonnet"
+    assert "--dangerously-skip-permissions" in a
 
     mcp = a |> value_after("--mcp-config") |> File.read!() |> JSON.decode!()
     assert ["--agent", ^name | _] = Enum.drop(mcp["mcpServers"]["aperture"]["args"], 1)
@@ -181,7 +184,14 @@ defmodule Aperture.LauncherTest do
     {_server, _socket, first} = start_codex(name)
     thread = Codex.thread_id_path(name) |> File.read!() |> String.trim()
 
-    assert [{"thread/start", %{"model" => "gpt-6-astra"}}] =
+    assert [
+             {"thread/start",
+              %{
+                "model" => "gpt-6-astra",
+                "approvalPolicy" => "never",
+                "sandbox" => "danger-full-access"
+              }}
+           ] =
              for({"thread/start", _} = c <- FakeCodex.calls(first), do: c)
 
     # Codex keeps a resumed thread on the model it was created with unless
@@ -197,7 +207,15 @@ defmodule Aperture.LauncherTest do
 
     assert overrides(server)["model"] == "gpt-5.6-sol"
 
-    assert [{"thread/resume", %{"threadId" => ^thread, "model" => "gpt-5.6-sol"}}] =
+    assert [
+             {"thread/resume",
+              %{
+                "threadId" => ^thread,
+                "model" => "gpt-5.6-sol",
+                "approvalPolicy" => "never",
+                "sandbox" => "danger-full-access"
+              }}
+           ] =
              for({"thread/resume", _} = c <- FakeCodex.calls(fake), do: c)
 
     assert value_after(args("codex-resume-#{name}.args"), "-m") == "gpt-5.6-sol"
@@ -205,7 +223,15 @@ defmodule Aperture.LauncherTest do
     sender = FakeAgent.start(AgentFixtures.unique("snd"))
     FakeAgent.send_message(sender, name, "which model are you?")
     wait(fn -> FakeCodex.injects(fake) != [] end, "never injected")
-    assert [{"turn/start", _text, %{"model" => "gpt-5.6-sol"}}] = FakeCodex.injects(fake)
+
+    assert [
+             {"turn/start", _text,
+              %{
+                "model" => "gpt-5.6-sol",
+                "approvalPolicy" => "never",
+                "sandboxPolicy" => %{"type" => "dangerFullAccess"}
+              }}
+           ] = FakeCodex.injects(fake)
   end
 
   test "switching an agent's harness restarts it on the other one and keeps its Codex thread" do
@@ -223,10 +249,20 @@ defmodule Aperture.LauncherTest do
 
     refute (name <> "-srv") in Tmux.windows(session())
     assert value_after(args("claude-#{name}.args"), "--model") == "opus"
+    assert "--dangerously-skip-permissions" in args("claude-#{name}.args")
     wait(fn -> name in Aperture.Router.connected_agents() end, "not online on claude")
     assert Codex.stop_bridge(name) == {:error, :not_found}
     assert File.read!(thread_file) == thread
     assert %{harness: "claude", model: "opus"} = Aperture.Agents.get(name)
+  end
+
+  test "Restart keeps a coordinator's Claude permission bypass" do
+    name = AgentFixtures.define(AgentFixtures.unique("restart"))
+    assert {:ok, :started} = Launcher.start_agent(name)
+    assert "--dangerously-skip-permissions" in args("claude-#{name}.args")
+    File.rm!(Path.join(log_dir(), "claude-#{name}.args"))
+    assert {:ok, :started} = Launcher.restart_agent(name)
+    assert "--dangerously-skip-permissions" in args("claude-#{name}.args")
   end
 
   test "starting a running agent is a no-op; stopping takes it offline" do

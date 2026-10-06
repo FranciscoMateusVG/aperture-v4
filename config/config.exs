@@ -31,13 +31,12 @@ config :aperture,
     "codex" => ["gpt-6-astra", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "gpt-5.3-codex"]
   },
   # teams: who may create them, how big, where they live; coders' worktrees
-  # go under worktrees_dir. Claude members run with this permission mode
-  # (nil = Claude's default, which stops to ask), like Codex's "never".
+  # go under worktrees_dir. All agents use the launcher's unconditional
+  # permission bypass, regardless of harness, model or team membership.
   team_leads: ["glados"],
   team_max_members: 6,
   teams_path: Path.expand("../data/teams.json", __DIR__),
   worktrees_dir: Path.expand("../data/worktrees", __DIR__),
-  team_claude_permission_mode: "bypassPermissions",
   # Claude Code's own config; team members' folders are marked trusted here
   # before they launch (Claude asks once per new folder otherwise)
   claude_json:

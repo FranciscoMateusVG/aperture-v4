@@ -24,6 +24,26 @@ defmodule Aperture.CodexBridgeTest do
   defp injected_text?(fake, fragment),
     do: Enum.any?(FakeCodex.injected(fake), fn {_, text} -> text =~ fragment end)
 
+  defp assert_full_permissions(fake) do
+    calls =
+      for {method, params} <- FakeCodex.calls(fake),
+          method in ["thread/start", "thread/resume", "turn/start"],
+          do: {method, params}
+
+    assert calls != []
+
+    for {method, params} <- calls do
+      assert params["approvalPolicy"] == "never"
+
+      if method == "turn/start" do
+        assert params["sandboxPolicy"] == %{"type" => "dangerFullAccess"}
+        refute Map.has_key?(params, "sandbox")
+      else
+        assert params["sandbox"] == "danger-full-access"
+      end
+    end
+  end
+
   # Record `id` as the thread this agent owns, as a previous run would have.
   defp own(codex, id) do
     path = Codex.thread_id_path(codex)
@@ -46,6 +66,7 @@ defmodule Aperture.CodexBridgeTest do
     fake = start_bound(socket, codex)
 
     assert FakeCodex.count(fake, "thread/start") == 1
+    assert_full_permissions(fake)
     assert [{"turn/start", kickoff}] = FakeCodex.injected(fake)
     assert kickoff =~ "You are #{codex}"
     assert File.read!(Codex.thread_id_path(codex)) == "thread-1\n"
@@ -72,6 +93,7 @@ defmodule Aperture.CodexBridgeTest do
     FakeAgent.send_message(fa, codex, "while idle")
     wait(fn -> injected_text?(fake, "while idle") end, "not injected")
     assert [{"turn/start", _, _}] = injects_for(fake, "while idle")
+    assert_full_permissions(fake)
   end
 
   test "resuming mid-turn: the bridge learns the in-progress turn and steers into it",
@@ -84,6 +106,8 @@ defmodule Aperture.CodexBridgeTest do
 
     assert [{"turn/steer", _, %{"expectedTurnId" => "turn-9"}}] =
              injects_for(fake, "join the running turn")
+
+    assert_full_permissions(fake)
   end
 
   test "a missed turn notification: stale steer falls back to turn/start",
@@ -97,6 +121,8 @@ defmodule Aperture.CodexBridgeTest do
 
     assert [{"turn/steer", _, %{"expectedTurnId" => "turn-1"}}, {"turn/start", _, _}] =
              injects_for(fake, "stale turn")
+
+    assert_full_permissions(fake)
   end
 
   test "messages sent before Codex is up are injected once it binds", %{
@@ -117,7 +143,15 @@ defmodule Aperture.CodexBridgeTest do
     fake = start_bound(socket, codex, threads: ["t-own"], owned: "t-own")
 
     assert FakeCodex.count(fake, "thread/start") == 0
-    assert {"thread/resume", %{"threadId" => "t-own"}} in FakeCodex.calls(fake)
+
+    assert {"thread/resume",
+            %{
+              "threadId" => "t-own",
+              "approvalPolicy" => "never",
+              "sandbox" => "danger-full-access"
+            }} in FakeCodex.calls(fake)
+
+    assert_full_permissions(fake)
     assert FakeCodex.injected(fake) == []
   end
 
@@ -134,10 +168,17 @@ defmodule Aperture.CodexBridgeTest do
   test "owned thread is gone: starts a fresh one and records it", %{socket: socket, codex: codex} do
     fake = start_bound(socket, codex, owned: "vanished")
 
-    assert {"thread/resume", %{"threadId" => "vanished"}} in FakeCodex.calls(fake)
+    assert {"thread/resume",
+            %{
+              "threadId" => "vanished",
+              "approvalPolicy" => "never",
+              "sandbox" => "danger-full-access"
+            }} in FakeCodex.calls(fake)
+
     assert FakeCodex.count(fake, "thread/start") == 1
     assert [{"turn/start", _kickoff}] = FakeCodex.injected(fake)
     assert File.read!(Codex.thread_id_path(codex)) == "thread-1\n"
+    assert_full_permissions(fake)
   end
 
   test "connection drop: rebinds the same thread, no second kickoff, acked messages not resent",
@@ -161,6 +202,7 @@ defmodule Aperture.CodexBridgeTest do
     assert Enum.count(FakeCodex.injected(fake), fn {_, t} -> t =~ "before drop" end) == 1
     # the kickoff turn is still running after the rebind: steered, first try
     assert [{"turn/steer", _, _}] = injects_for(fake, "after drop")
+    assert_full_permissions(fake)
   end
 
   test "a failed inject is retried with the other method", %{socket: socket, codex: codex, a: a} do

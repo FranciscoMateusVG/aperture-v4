@@ -318,8 +318,8 @@ defmodule Aperture.Codex.Bridge do
 
   defp resume_or_start(state) do
     case owned_thread(state.agent) do
-      nil -> rpc(state, "thread/start", with_model(%{}, state), :thread_start)
-      id -> rpc(state, "thread/resume", with_model(%{threadId: id}, state), {:resume, id})
+      nil -> rpc(state, "thread/start", thread_params(state), :thread_start)
+      id -> rpc(state, "thread/resume", thread_params(state, %{threadId: id}), {:resume, id})
     end
   end
 
@@ -390,8 +390,27 @@ defmodule Aperture.Codex.Bridge do
 
   defp format(msg), do: "[aperture] message ##{msg.id} from #{msg.from}: #{msg.body}"
 
+  # A resumed thread may have persisted restrictive settings. Never inherit
+  # them, even when no model is configured. Codex 0.160 uses `sandbox` for
+  # thread RPCs but `sandboxPolicy` (tagged object) for turn/start.
+  defp thread_params(state, params \\ %{}),
+    do:
+      with_model(
+        Map.merge(params, %{approvalPolicy: "never", sandbox: "danger-full-access"}),
+        state
+      )
+
   defp turn_params(state, thread_id, text, images \\ []),
-    do: with_model(%{threadId: thread_id, input: input(text, images)}, state)
+    do:
+      with_model(
+        %{
+          threadId: thread_id,
+          input: input(text, images),
+          approvalPolicy: "never",
+          sandboxPolicy: %{type: "dangerFullAccess"}
+        },
+        state
+      )
 
   # images attached in the operator's chat: their paths are in the text too,
   # and Codex also gets them as image inputs
@@ -450,7 +469,7 @@ defmodule Aperture.Codex.Bridge do
     )
 
     File.rm(Aperture.Codex.thread_id_path(state.agent))
-    rpc(state, "thread/start", with_model(%{}, state), :thread_start)
+    rpc(state, "thread/start", thread_params(state), :thread_start)
   end
 
   # initialize / thread/* failed or timed out: start over.
