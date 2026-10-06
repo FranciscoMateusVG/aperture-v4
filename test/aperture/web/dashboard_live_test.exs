@@ -196,7 +196,9 @@ defmodule Aperture.Web.DashboardLiveTest do
   describe "chat" do
     @png <<0x89, "PNG", 0x0D, 0x0A, 0x1A, 0x0A, "rest of a png">>
 
+    # the browser reports the page visible and focused; until it does, nothing is read
     defp open_chat(view, name) do
+      render_hook(view, "visibility", %{"visible" => true})
       view |> element("#agent-#{name} .chat-open") |> render_click()
       assert has_element?(view, "#chat")
     end
@@ -384,8 +386,21 @@ defmodule Aperture.Web.DashboardLiveTest do
 
     test "/?chat=<agent> opens that conversation (a notification clicked with no window open)" do
       name = AgentFixtures.define(AgentFixtures.unique("p"))
+      Aperture.Store.insert(name, "operator", "waiting for you")
+      on_exit(fn -> Aperture.Chat.mark_read(name) end)
+
+      # the plain HTTP render (no JS, no focus known) reads nothing
+      conn = get(build_conn(), "/?chat=#{name}")
+      assert html_response(conn, 200) =~ "waiting for you"
+      assert Aperture.Chat.unread_counts()[name] == 1
+
+      # nor does the connected page until the browser says it is in front
       {:ok, view, _} = live(build_conn(), "/?chat=#{name}")
       assert has_element?(view, "#convo-#{name}.active")
+      assert Aperture.Chat.unread_counts()[name] == 1
+
+      render_hook(view, "visibility", %{"visible" => true})
+      assert Aperture.Chat.unread_counts()[name] == nil
 
       {:ok, view, _} = live(build_conn(), "/?chat=nobody")
       refute has_element?(view, "#chat")

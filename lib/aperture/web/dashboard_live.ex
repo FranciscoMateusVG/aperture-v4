@@ -42,7 +42,9 @@ defmodule Aperture.Web.DashboardLive do
      |> assign(chat_open: false, chat_agent: nil, unread: Chat.unread_counts())
      # the open conversation's oldest loaded id, its loaded unread ids, and
      # whether the operator is looking at the page (reported by the browser)
-     |> assign(chat_oldest: nil, chat_more: false, chat_unseen: [], visible: true)
+     # not visible until the connected browser says so: a plain render (or a
+     # page restored in the background) must not mark anything read
+     |> assign(chat_oldest: nil, chat_more: false, chat_unseen: [], visible: false)
      |> assign(expanded: MapSet.new(), tasks: TeamTasks.current())
      |> stream(:messages, [])
      |> allow_upload(:images,

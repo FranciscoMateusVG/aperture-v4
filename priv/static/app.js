@@ -116,17 +116,22 @@
       this.handleEvent("chat:incoming", (m) => this.notify(m));
 
       // an open conversation only counts as read while the operator can see it
-      const report = () => {
-        const visible = document.visibilityState === "visible" && document.hasFocus();
-        if (visible !== this.visible) {
-          this.visible = visible;
-          this.pushEvent("visibility", { visible });
-        }
-      };
+      const report = () => this.reportVisibility();
       document.addEventListener("visibilitychange", report);
       window.addEventListener("focus", report);
       window.addEventListener("blur", report);
-      report();
+      this.reportVisibility(true);
+    },
+    // a rejoin starts the server side over (not visible): tell it again
+    reconnected() {
+      this.reportVisibility(true);
+    },
+    reportVisibility(force = false) {
+      const visible = document.visibilityState === "visible" && document.hasFocus();
+      if (force || visible !== this.visible) {
+        this.visible = visible;
+        this.pushEvent("visibility", { visible });
+      }
     },
     showButton() {
       this.button.hidden = !("Notification" in window) || Notification.permission !== "default";
