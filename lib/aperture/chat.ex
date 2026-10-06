@@ -16,7 +16,7 @@ defmodule Aperture.Chat do
 
   Live updates go out on `Aperture.PubSub`, topic `"chat"`:
     * `{:chat_message, message}` for every new message, either direction
-    * `{:chat_read, agent}` when that agent's unread count drops to zero
+    * `{:chat_read, agent}` when that agent's unread count went down
   """
 
   alias Aperture.{Router, Store}
@@ -77,10 +77,15 @@ defmodule Aperture.Chat do
   @spec unread_total() :: non_neg_integer()
   def unread_total, do: unread_counts() |> Map.values() |> Enum.sum()
 
-  @doc "Marks everything `agent` sent the operator as read."
-  @spec mark_read(String.t()) :: :ok
-  def mark_read(agent) do
-    if Store.ack_from(@operator, agent) > 0, do: broadcast({:chat_read, agent})
+  @doc """
+  Marks what `agent` sent the operator as read: everything, or with
+  `up_to: id` only messages up to that id (the ones the operator has seen).
+  Broadcasts `{:chat_read, agent}` when anything changed; the agent may
+  still have unread messages after a partial read.
+  """
+  @spec mark_read(String.t(), keyword()) :: :ok
+  def mark_read(agent, opts \\ []) do
+    if Store.ack_from(@operator, agent, opts[:up_to]) > 0, do: broadcast({:chat_read, agent})
     :ok
   end
 

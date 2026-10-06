@@ -58,6 +58,23 @@ defmodule Aperture.ChatTest do
     refute_receive {:chat_read, ^a}, 100
   end
 
+  test "mark_read up_to: only what the operator has seen is read", %{a: a} do
+    fa = FakeAgent.start(a)
+    for i <- 1..3, do: FakeAgent.send_message(fa, "operator", "r#{i}")
+    FakeAgent.wait_until(fn -> length(Chat.history(a)) == 3 end, "replies not stored")
+    [r1, r2, _r3] = Chat.history(a)
+
+    assert :ok = Chat.mark_read(a, up_to: r2.id)
+    assert_receive {:chat_read, ^a}
+    assert Chat.unread_counts()[a] == 1
+    assert [%{read: true}, %{read: true}, %{read: false}] = Chat.history(a)
+
+    # older than everything unread: nothing changes, no event
+    assert :ok = Chat.mark_read(a, up_to: r1.id)
+    refute_receive {:chat_read, ^a}, 100
+    assert Chat.unread_counts()[a] == 1
+  end
+
   test "history pages backwards with limit and before", %{a: a} do
     for i <- 1..5, do: {:ok, _} = Chat.send(a, "m#{i}")
 
