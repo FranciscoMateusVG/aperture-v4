@@ -1,5 +1,9 @@
 # Aperture Dock launcher
 
+The opt-in user LaunchAgent proposal and cutover/rollback runbook live in
+[`launchd/README.md`](launchd/README.md). Do not install it until the coordinated
+window; the Dock app remains the fallback. Never run two server startup owners.
+
 Run `scripts/install-app.sh` to copy the bundle to `~/Applications/Aperture.app`.
 The installer records this checkout's absolute path in the installed bundle.
 Run it again if the checkout moves. No compilation or extra runtime is needed.
