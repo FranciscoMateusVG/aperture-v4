@@ -25,6 +25,7 @@ defmodule Aperture.Web.DashboardLive do
   @toast_ms 2_600
   @other "__other__"
   @max_image_bytes 10 * 1024 * 1024
+  @page 200
 
   # -- lifecycle ----------------------------------------------------------------
 
@@ -39,6 +40,9 @@ defmodule Aperture.Web.DashboardLive do
      socket
      |> assign(drafts: %{}, armed: MapSet.new(), dissolving: MapSet.new(), toast: nil)
      |> assign(chat_open: false, chat_agent: nil, unread: Chat.unread_counts())
+     # the open conversation's oldest loaded id, its loaded unread ids, and
+     # whether the operator is looking at the page (reported by the browser)
+     |> assign(chat_oldest: nil, chat_more: false, chat_unseen: [], visible: true)
      |> assign(expanded: MapSet.new(), tasks: TeamTasks.current())
      |> stream(:messages, [])
      |> allow_upload(:images,
@@ -106,8 +110,10 @@ defmodule Aperture.Web.DashboardLive do
 
     socket =
       if socket.assigns.chat_open and m.agent == socket.assigns.chat_agent do
-        if m.dir == :in, do: Chat.mark_read(m.agent)
-        stream_insert(socket, :messages, m)
+        socket
+        |> stream_insert(:messages, m)
+        |> add_unseen([m])
+        |> mark_shown_read()
       else
         socket
       end
@@ -230,22 +236,53 @@ defmodule Aperture.Web.DashboardLive do
     {:noreply, socket |> assign(chat_open: true) |> select_chat(agent)}
   end
 
-  def handle_event("chat_close", _params, socket) do
-    socket =
-      Enum.reduce(socket.assigns.uploads.images.entries, socket, fn e, s ->
-        cancel_upload(s, :images, e.ref)
-      end)
-
-    {:noreply, assign(socket, chat_open: false)}
-  end
+  def handle_event("chat_close", _params, socket),
+    do: {:noreply, socket |> cancel_uploads() |> assign(chat_open: false)}
 
   def handle_event("chat_select", %{"agent" => agent}, socket),
     do: {:noreply, select_chat(socket, agent)}
+
+  def handle_event("chat_older", _params, socket) do
+    %{chat_agent: agent, chat_oldest: oldest} = socket.assigns
+
+    if agent && oldest do
+      older = Chat.history(agent, @page, before: oldest)
+
+      socket =
+        older
+        |> Enum.reverse()
+        |> Enum.reduce(socket, &stream_insert(&2, :messages, &1, at: 0))
+        |> assign(
+          chat_oldest: if(older == [], do: oldest, else: hd(older).id),
+          chat_more: length(older) == @page
+        )
+        |> add_unseen(older)
+        |> mark_shown_read()
+
+      {:noreply, load_unread(socket)}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  # the browser reports whether the page is visible and focused: only then
+  # does an open conversation count as read
+  def handle_event("visibility", %{"visible" => visible}, socket) do
+    socket = assign(socket, visible: visible == true)
+    {:noreply, socket |> mark_shown_read() |> load_unread()}
+  end
 
   def handle_event("chat_validate", _params, socket), do: {:noreply, socket}
 
   def handle_event("chat_cancel_upload", %{"ref" => ref}, socket),
     do: {:noreply, cancel_upload(socket, :images, ref)}
+
+  # the form names its recipient: a message composed for one conversation is
+  # never delivered to another the operator switched to meanwhile
+  def handle_event("chat_send", %{"agent" => agent}, socket)
+      when agent != socket.assigns.chat_agent do
+    {:noreply, toast(socket, "conversation changed; message not sent", :error)}
+  end
 
   def handle_event("chat_send", params, socket) do
     agent = socket.assigns.chat_agent
@@ -272,7 +309,7 @@ defmodule Aperture.Web.DashboardLive do
 
       true ->
         case Chat.send(agent, body, Enum.reverse(ids)) do
-          {:ok, _m} -> {:noreply, push_event(socket, "chat:sent", %{})}
+          {:ok, _m} -> {:noreply, push_event(socket, "chat:sent", %{agent: agent})}
           {:error, reason} -> {:noreply, toast(socket, reason, :error)}
         end
     end
@@ -347,13 +384,48 @@ defmodule Aperture.Web.DashboardLive do
   defp select_chat(socket, nil), do: socket
 
   defp select_chat(socket, agent) do
-    if socket.assigns.chat_open, do: Chat.mark_read(agent)
+    history = Chat.history(agent, @page)
 
     socket
-    |> assign(chat_agent: agent)
-    |> stream(:messages, Chat.history(agent), reset: true)
+    |> then(&if(agent != &1.assigns.chat_agent, do: cancel_uploads(&1), else: &1))
+    |> assign(
+      chat_agent: agent,
+      chat_oldest: history |> List.first() |> then(&(&1 && &1.id)),
+      chat_more: length(history) == @page,
+      chat_unseen: []
+    )
+    |> add_unseen(history)
+    |> stream(:messages, history, reset: true)
+    |> mark_shown_read()
     |> load_unread()
   end
+
+  # images attached in one conversation never follow the operator to another
+  defp cancel_uploads(socket) do
+    Enum.reduce(
+      socket.assigns.uploads.images.entries,
+      socket,
+      &cancel_upload(&2, :images, &1.ref)
+    )
+  end
+
+  defp add_unseen(socket, messages) do
+    ids = for m <- messages, m.dir == :in and not m.read, do: m.id
+    update(socket, :chat_unseen, &(ids ++ &1))
+  end
+
+  # acks exactly the agent's messages loaded in the open conversation (never
+  # older ones not loaded yet), and only while the operator can see them
+  defp mark_shown_read(
+         %{assigns: %{chat_open: true, visible: true, chat_agent: agent, chat_unseen: [_ | _]}} =
+           socket
+       )
+       when is_binary(agent) do
+    Chat.mark_read(agent, ids: socket.assigns.chat_unseen)
+    assign(socket, chat_unseen: [])
+  end
+
+  defp mark_shown_read(socket), do: socket
 
   defp upload_error(:too_large), do: "over 10 MB"
   defp upload_error(:bad_type), do: "only PNG, JPEG, WebP or GIF"
@@ -512,6 +584,7 @@ defmodule Aperture.Web.DashboardLive do
       unread={@unread}
       streams={@streams}
       uploads={@uploads}
+      more={@chat_more}
     />
     <div :if={@toast} class={["toast", "show", @toast.kind == :error && "error"]} id="toast">
       {@toast.text}
@@ -733,6 +806,7 @@ defmodule Aperture.Web.DashboardLive do
   attr(:unread, :map, required: true)
   attr(:streams, :any, required: true)
   attr(:uploads, :any, required: true)
+  attr(:more, :boolean, default: false)
 
   defp chat(assigns) do
     groups =
@@ -780,14 +854,19 @@ defmodule Aperture.Web.DashboardLive do
             <span :if={@agent.team} class="note">reports to its lead; replies come through them</span>
             <button type="button" class="ghost close" phx-click="chat_close" title="Close (Esc)">✕</button>
           </header>
-          <div id="chat-history" class="history" phx-update="stream" phx-hook="ChatScroll">
-            <div id="chat-empty" class="empty only-child">No messages yet.</div>
-            <div :for={{id, m} <- @streams.messages} id={id} class={["bubble", m.dir]}>
-              <div :if={m.body != ""} class="body">{m.body}</div>
-              <a :for={att <- m.attachments} href={att.url} target="_blank" class="shot">
-                <img src={att.url} alt="image" loading="lazy" />
-              </a>
-              <time datetime={m.at} title={m.at}>{clock(m.at)}</time>
+          <div id="chat-scroll" class="history" phx-hook="ChatScroll">
+            <button :if={@more} id="chat-older" type="button" class="ghost older" phx-click="chat_older">
+              Older messages
+            </button>
+            <div id="chat-history" class="history-list" phx-update="stream">
+              <div id="chat-empty" class="empty only-child">No messages yet.</div>
+              <div :for={{id, m} <- @streams.messages} id={id} class={["bubble", m.dir]}>
+                <div :if={m.body != ""} class="body">{m.body}</div>
+                <a :for={att <- m.attachments} href={att.url} target="_blank" class="shot">
+                  <img src={att.url} alt="image" loading="lazy" />
+                </a>
+                <time datetime={m.at} title={m.at}>{clock(m.at)}</time>
+              </div>
             </div>
           </div>
           <form
@@ -797,6 +876,7 @@ defmodule Aperture.Web.DashboardLive do
             phx-change="chat_validate"
             phx-drop-target={@uploads.images.ref}
           >
+            <input type="hidden" name="agent" value={@agent.name} />
             <div :if={@uploads.images.entries != []} class="previews">
               <figure :for={e <- @uploads.images.entries} class="preview">
                 <.live_img_preview entry={e} />
@@ -824,6 +904,8 @@ defmodule Aperture.Web.DashboardLive do
                 name="body"
                 rows="1"
                 phx-hook="ChatInput"
+                phx-update="ignore"
+                data-agent={@agent.name}
                 placeholder={"Message #{@agent.display}… (Enter sends, Shift+Enter new line, ⌘V pastes an image)"}
               ></textarea>
               <button type="submit" class="primary">Send</button>

@@ -98,8 +98,10 @@ button:disabled { opacity: .45; cursor: default; }
 .thread-head .note { color: var(--muted); font-size: 11.5px; font-style: italic; }
 .thread-head .close { margin-left: auto; }
 .history { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-.history .empty { display: none; margin: auto; }
-.history .empty:only-child { display: block; }
+.history-list { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.history-list .empty { display: none; margin: auto; }
+.history-list .empty:only-child { display: block; }
+.older { align-self: center; font-size: 12px; }
 .bubble { max-width: 78%; padding: 8px 11px; border-radius: 10px; border: 1px solid var(--line);
           background: var(--bg); display: flex; flex-direction: column; gap: 6px; }
 .bubble.in { align-self: flex-start; border-bottom-left-radius: 3px; }

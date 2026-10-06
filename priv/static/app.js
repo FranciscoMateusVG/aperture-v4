@@ -5,8 +5,14 @@
 
   // Chat composer: Enter sends (Shift+Enter is a new line), pasted images go
   // to the upload (previewed before sending), the field clears once sent.
+  // The text is a draft per conversation: switching agents saves it and
+  // brings back the other one's (the server never sees unsent text).
+  const drafts = {};
   Hooks.ChatInput = {
     mounted() {
+      this.agent = this.el.dataset.agent;
+      this.el.value = drafts[this.agent] || "";
+      this.grow();
       this.el.focus();
       this.el.addEventListener("keydown", (e) => {
         if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
@@ -14,7 +20,10 @@
           this.el.form.requestSubmit();
         }
       });
-      this.el.addEventListener("input", () => this.grow());
+      this.el.addEventListener("input", () => {
+        drafts[this.agent] = this.el.value;
+        this.grow();
+      });
       this.el.addEventListener("paste", (e) => {
         const files = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith("image/"));
         if (files.length) {
@@ -22,11 +31,22 @@
           this.upload("images", files);
         }
       });
-      this.handleEvent("chat:sent", () => {
+      this.handleEvent("chat:sent", ({ agent }) => {
+        delete drafts[agent];
+        if (agent !== this.agent) return;
         this.el.value = "";
         this.grow();
         this.el.focus();
       });
+    },
+    updated() {
+      // phx-update="ignore" keeps the text; data-agent still follows the conversation
+      if (this.el.dataset.agent === this.agent) return;
+      drafts[this.agent] = this.el.value;
+      this.agent = this.el.dataset.agent;
+      this.el.value = drafts[this.agent] || "";
+      this.grow();
+      this.el.focus();
     },
     grow() {
       this.el.style.height = "auto";
@@ -36,19 +56,32 @@
   };
 
   // Chat history: start at the bottom; follow new messages unless the
-  // operator scrolled up to read.
+  // operator scrolled up to read; loading older ones keeps the view in place.
   Hooks.ChatScroll = {
     mounted() {
       this.stick = true;
       this.el.addEventListener("scroll", () => {
         this.stick = this.el.scrollHeight - this.el.scrollTop - this.el.clientHeight < 60;
       });
+      this.el.addEventListener("click", (e) => {
+        if (e.target.closest("#chat-older")) this.fromBottom = this.el.scrollHeight - this.el.scrollTop;
+      });
+      this.observer = new MutationObserver(() => this.settle());
+      this.observer.observe(this.el, { childList: true, subtree: true });
       this.bottom();
       // images load after the patch and push the content down
       this.el.addEventListener("load", () => this.stick && this.bottom(), true);
     },
-    updated() {
-      if (this.stick) this.bottom();
+    destroyed() {
+      this.observer.disconnect();
+    },
+    settle() {
+      if (this.fromBottom !== undefined) {
+        this.el.scrollTop = this.el.scrollHeight - this.fromBottom;
+        this.fromBottom = undefined;
+      } else if (this.stick) {
+        this.bottom();
+      }
     },
     bottom() {
       this.el.scrollTop = this.el.scrollHeight;
@@ -81,6 +114,19 @@
       });
 
       this.handleEvent("chat:incoming", (m) => this.notify(m));
+
+      // an open conversation only counts as read while the operator can see it
+      const report = () => {
+        const visible = document.visibilityState === "visible" && document.hasFocus();
+        if (visible !== this.visible) {
+          this.visible = visible;
+          this.pushEvent("visibility", { visible });
+        }
+      };
+      document.addEventListener("visibilitychange", report);
+      window.addEventListener("focus", report);
+      window.addEventListener("blur", report);
+      report();
     },
     showButton() {
       this.button.hidden = !("Notification" in window) || Notification.permission !== "default";

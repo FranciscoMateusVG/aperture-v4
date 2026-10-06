@@ -278,6 +278,72 @@ defmodule Aperture.Web.DashboardLiveTest do
       assert html =~ ~s(src="/uploads/#{Path.basename(path)}")
     end
 
+    test "switching conversations never carries A's images or text to B" do
+      a = AgentFixtures.define(AgentFixtures.unique("ya"))
+      b = AgentFixtures.define(AgentFixtures.unique("yb"))
+      fa = FakeAgent.start(a)
+      fb = FakeAgent.start(b)
+      {:ok, view, _} = page()
+      open_chat(view, a)
+
+      image =
+        file_input(view, "#chat-form", :images, [
+          %{name: "for-a.png", content: @png, type: "image/png"}
+        ])
+
+      render_upload(image, "for-a.png")
+      assert render(view) =~ ~s(class="preview")
+
+      view |> element("#convo-#{b}") |> render_click()
+      refute render(view) =~ ~s(class="preview")
+
+      view |> form("#chat-form", %{"body" => "only text for b"}) |> render_submit()
+      assert FakeAgent.wait_for(fb, 1) == ["only text for b"]
+      assert [%{attachments: []}] = Aperture.Chat.history(b)
+
+      # a submit composed for A (sent while B was being selected) is not delivered to B
+      render_submit(view, "chat_send", %{"agent" => a, "body" => "typed for a"})
+      Process.sleep(100)
+      assert length(FakeAgent.received(fb)) == 1
+      assert FakeAgent.received(fa) == []
+    end
+
+    test "a long backlog: only what is loaded is marked read; older pages load on demand" do
+      name = AgentFixtures.define(AgentFixtures.unique("bl"))
+      for i <- 1..205, do: Aperture.Store.insert(name, "operator", "old #{i}")
+      on_exit(fn -> Aperture.Chat.mark_read(name) end)
+      {:ok, view, _} = page()
+
+      open_chat(view, name)
+      html = render(view)
+      assert html =~ "old 205"
+      refute html =~ ~r/>old 5</
+      # the 5 not shown are still unread
+      assert Aperture.Chat.unread_counts()[name] == 5
+
+      view |> element("#chat-older") |> render_click()
+      assert render(view) =~ ~r/>old 1</
+      assert Aperture.Chat.unread_counts()[name] == nil
+      refute has_element?(view, "#chat-older")
+    end
+
+    test "with the window in the background, an open conversation does not mark new messages read" do
+      name = AgentFixtures.define(AgentFixtures.unique("bg"))
+      fa = FakeAgent.start(name)
+      {:ok, view, _} = page()
+      open_chat(view, name)
+
+      render_hook(view, "visibility", %{"visible" => false})
+      FakeAgent.send_message(fa, "operator", "while you were away")
+      wait(fn -> render(view) =~ "while you were away" end, "not shown")
+      assert Aperture.Chat.unread_counts()[name] == 1
+      assert view |> element("#chat-button .badge") |> render() =~ ">"
+
+      # back in front, on that conversation: now it is read
+      render_hook(view, "visibility", %{"visible" => true})
+      assert Aperture.Chat.unread_counts()[name] == nil
+    end
+
     test "an image that is not really an image is refused" do
       name = AgentFixtures.define(AgentFixtures.unique("x"))
       fa = FakeAgent.start(name)
