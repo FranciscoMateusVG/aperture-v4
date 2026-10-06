@@ -1,0 +1,250 @@
+defmodule Aperture.Web.DashboardLiveTest do
+  @moduledoc """
+  The launcher page (LiveView) against the real hub: agents defined on disk,
+  launched in real tmux with the fake `claude` (which runs the real inbox), so
+  Apply / Restart / Stop / Start / Dissolve are checked by their effect.
+  """
+  use ExUnit.Case, async: false
+
+  import Phoenix.ConnTest
+  import Phoenix.LiveViewTest
+
+  alias Aperture.{AgentFixtures, Agents, FakeAgent, Launcher, Presence, Tmux}
+
+  @endpoint Aperture.Web.Endpoint
+
+  @moduletag skip:
+               if(
+                 System.find_executable("tmux") && System.find_executable("node") &&
+                   System.find_executable("git"),
+                 do: false,
+                 else: "needs tmux, node and git"
+               )
+
+  setup_all do
+    on_exit(fn -> Tmux.kill_session(Application.fetch_env!(:aperture, :tmux_session)) end)
+  end
+
+  defp page, do: live(build_conn(), "/")
+  defp wait(fun, msg, timeout \\ 10_000), do: FakeAgent.wait_until(fun, msg, timeout)
+
+  defp started(prefix, attrs \\ %{}) do
+    name = AgentFixtures.define(AgentFixtures.unique(prefix), attrs)
+    {:ok, _} = Launcher.start_agent(name)
+    on_exit(fn -> Launcher.stop_agent(name) end)
+    wait(fn -> Presence.state(name) != :offline end, "#{name} never online")
+    name
+  end
+
+  # fake-claude records its argv on every launch
+  defp args_file(name),
+    do:
+      Path.join(
+        Application.fetch_env!(:aperture, :launch_env)["FAKE_LOG_DIR"],
+        "claude-#{name}.args"
+      )
+
+  defp wait_relaunch(name) do
+    wait(fn -> File.exists?(args_file(name)) end, "#{name} not relaunched", 15_000)
+    File.read!(args_file(name)) |> String.split(<<0>>, trim: true)
+  end
+
+  # re-render after the page's next tick has picked up the change
+  defp eventually(view, fun, msg) do
+    wait(
+      fn ->
+        send(view.pid, :tick)
+        fun.(render(view))
+      end,
+      msg
+    )
+  end
+
+  test "lists every agent with its live state, harness and model" do
+    name =
+      AgentFixtures.define(AgentFixtures.unique("l"), %{
+        "harness" => "codex",
+        "model" => "gpt-6-astra"
+      })
+
+    {:ok, view, html} = page()
+
+    assert html =~ ~s(id="agent-#{name}")
+    assert view |> element("#agent-#{name} .state") |> render() =~ "offline · codex · gpt-6-astra"
+
+    _ = FakeAgent.start(name)
+    eventually(view, &(&1 =~ "idle · codex · gpt-6-astra"), "never idle")
+  end
+
+  test "Apply saves the harness and model and restarts the agent on them" do
+    name = started("a")
+    {:ok, view, _} = page()
+    form = "#cfg-#{name}"
+
+    assert view |> element("#{form} button[type=submit]") |> render() =~ "disabled"
+
+    # switching harness picks that harness's first model
+    render_change(view, "config_change", %{"agent" => name, "harness" => "codex"})
+    assert view |> element("#model-#{name} option[selected]") |> render() =~ "gpt-6-astra"
+
+    # back on its own harness: its current model again, nothing to apply
+    render_change(view, "config_change", %{"agent" => name, "harness" => "claude"})
+    assert view |> element("#model-#{name} option[selected]") |> render() =~ "opus"
+    assert view |> element("#{form} button[type=submit]") |> render() =~ "disabled"
+
+    render_change(view, "config_change", %{
+      "agent" => name,
+      "harness" => "claude",
+      "model" => "sonnet"
+    })
+
+    refute view |> element("#{form} button[type=submit]") |> render() =~ "disabled"
+
+    # an edit in progress survives live refreshes
+    send(view.pid, :tick)
+    assert view |> element("#model-#{name} option[selected]") |> render() =~ "sonnet"
+
+    File.rm!(args_file(name))
+    assert view |> form(form) |> render_submit() =~ "Restarting"
+    assert %{harness: "claude", model: "sonnet"} = Agents.get(name)
+    args = wait_relaunch(name)
+    assert Enum.at(args, Enum.find_index(args, &(&1 == "--model")) + 1) == "sonnet"
+  end
+
+  test "Other… takes any model id; Esc goes back to the list" do
+    name = AgentFixtures.define(AgentFixtures.unique("c"))
+    {:ok, view, _} = page()
+
+    render_change(view, "config_change", %{
+      "agent" => name,
+      "harness" => "claude",
+      "model" => "__other__"
+    })
+
+    assert has_element?(view, "#custom-#{name}")
+    # nothing typed yet: nothing to apply
+    assert view |> element("#cfg-#{name} button[type=submit]") |> render() =~ "disabled"
+
+    render_keydown(view |> element("#custom-#{name}"), %{"key" => "Escape"})
+    refute has_element?(view, "#custom-#{name}")
+    assert has_element?(view, "#model-#{name}")
+
+    render_change(view, "config_change", %{
+      "agent" => name,
+      "harness" => "claude",
+      "model" => "__other__"
+    })
+
+    render_change(view, "config_change", %{
+      "agent" => name,
+      "harness" => "claude",
+      "custom" => "claude-x-1"
+    })
+
+    view |> form("#cfg-#{name}") |> render_submit()
+    assert %{model: "claude-x-1"} = Agents.get(name)
+  end
+
+  test "Restart relaunches; Stop needs a confirming click; Start brings it back" do
+    name = started("s")
+    {:ok, view, _} = page()
+    power = "#agent-#{name} button[phx-click=power]"
+
+    File.rm!(args_file(name))
+
+    assert view |> element("#agent-#{name} button[phx-click=restart]") |> render_click() =~
+             "Restarting"
+
+    wait_relaunch(name)
+    wait(fn -> Presence.state(name) != :offline end, "not back after restart")
+
+    assert view |> element(power) |> render_click() =~ "Confirm stop"
+    assert Presence.state(name) != :offline
+
+    view |> element(power) |> render_click()
+    wait(fn -> Presence.state(name) == :offline end, "still online")
+    eventually(view, &(&1 =~ ~r/phx-value-agent="#{name}"[^>]*>\s*Start/), "no Start button")
+
+    view |> element(power) |> render_click()
+    wait(fn -> Presence.state(name) != :offline end, "never back")
+  end
+
+  test "an armed Stop disarms itself" do
+    name = started("d")
+    {:ok, view, _} = page()
+    power = "#agent-#{name} button[phx-click=power]"
+
+    assert view |> element(power) |> render_click() =~ "Confirm stop"
+    send(view.pid, {:disarm, {:stop, name}})
+    refute render(view) =~ "Confirm stop"
+    assert Presence.state(name) != :offline
+  end
+
+  test "clicking an agent focuses its tmux window" do
+    a = started("f")
+    b = started("g")
+    session = Application.fetch_env!(:aperture, :tmux_session)
+    {:ok, view, _} = page()
+
+    view |> element("#agent-#{a} .who") |> render_click()
+    assert Tmux.current_window(session) == a
+    view |> element("#agent-#{b} .who") |> render_click()
+    assert Tmux.current_window(session) == b
+    eventually(view, &(&1 =~ ~r/class="card focused"[^>]*id="agent-#{b}"/), "not highlighted")
+  end
+
+  describe "teams" do
+    defp git_repo do
+      dir =
+        Path.join(System.tmp_dir!(), "aperture-test-repo-#{System.unique_integer([:positive])}")
+
+      File.mkdir_p!(dir)
+      git = &System.cmd("git", ["-C", dir | &1], stderr_to_stdout: true)
+      {_, 0} = git.(["init", "-q"])
+      File.write!(Path.join(dir, "README.md"), "hello\n")
+      {_, 0} = git.(["add", "."])
+      {_, 0} = git.(["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "init"])
+      on_exit(fn -> File.rm_rf(dir) end)
+      dir
+    end
+
+    test "a team shows its members; Dissolve (confirmed) stops them and removes the team" do
+      repo = git_repo()
+      team = "t#{System.unique_integer([:positive])}"
+      member = "#{team}-dev"
+
+      {:ok, _} =
+        Aperture.Teams.create("glados", %{
+          "name" => team,
+          "project" => repo,
+          "base" => "HEAD",
+          "members" => [
+            %{
+              "role" => "dev",
+              "brief" => "Build it.",
+              "harness" => "claude",
+              "model" => "sonnet",
+              "worktree" => true
+            }
+          ]
+        })
+
+      on_exit(fn -> Aperture.Teams.dissolve("glados", team) end)
+      wait(fn -> Presence.state(member) != :offline end, "member never online")
+
+      {:ok, view, _} = page()
+      assert has_element?(view, "#team-#{team}")
+      assert has_element?(view, "#team-#{team} [data-agent=#{member}]")
+
+      dissolve = "#team-#{team} button[phx-click=dissolve]"
+      assert view |> element(dissolve) |> render_click() =~ "Confirm dissolve"
+      assert Aperture.Teams.get(team)
+
+      view |> element(dissolve) |> render_click()
+      wait(fn -> render(view) =~ "Team #{team} dissolved" end, "no dissolved toast")
+      refute has_element?(view, "#team-#{team}")
+      assert Aperture.Teams.get(team) == nil
+      assert Presence.state(member) == :offline
+    end
+  end
+end

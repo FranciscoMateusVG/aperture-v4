@@ -1,8 +1,9 @@
 defmodule Aperture.Hub.Endpoint do
   @moduledoc """
-  HTTP entry point (bound to 127.0.0.1; local requests only, see `local_only/2`).
+  HTTP entry point (bound to 127.0.0.1; local requests only, see `Aperture.Hub.LocalOnly`).
 
-    * `GET  /`         the launcher page; `GET /ui/state`, `GET /ui/events` (SSE) feed it
+    * `GET /ui/state`, `GET /ui/events` (SSE): the launcher's data as JSON (the
+      page itself is `Aperture.Web.DashboardLive`, see `Aperture.Web.Front`)
     * `POST /agents/:name/focus` switches the tmux session to that agent's window
     * `POST /operator/ack` `{"id"}` marks an operator message read
     * `GET  /inbox`    upgrades to the agent WebSocket (receive side)
@@ -23,20 +24,12 @@ defmodule Aperture.Hub.Endpoint do
   """
   use Plug.Router
 
-  plug(:local_only)
+  plug(Aperture.Hub.LocalOnly)
   plug(:match)
   plug(Plug.Parsers, parsers: [:json], json_decoder: JSON, pass: ["*/*"])
   plug(:dispatch)
 
   # -- launcher page ----------------------------------------------------------
-
-  get "/" do
-    path = Path.join(:code.priv_dir(:aperture), "ui/index.html")
-
-    conn
-    |> put_resp_content_type("text/html")
-    |> send_file(200, path)
-  end
 
   get "/ui/state" do
     json(conn, 200, Aperture.UI.snapshot())
@@ -221,27 +214,6 @@ defmodule Aperture.Hub.Endpoint do
 
   match _ do
     send_resp(conn, 404, "not found")
-  end
-
-  # Only this machine may drive the hub: the Host must be loopback (blocks DNS
-  # rebinding) and a browser Origin, when present, must be this page (blocks
-  # other websites posting to localhost). Non-browser clients send no Origin.
-  defp local_only(conn, _opts) do
-    port = Application.fetch_env!(:aperture, :port)
-    allowed = ["http://127.0.0.1:#{port}", "http://localhost:#{port}"]
-
-    origin_ok =
-      case get_req_header(conn, "origin") do
-        [] -> true
-        [origin] -> origin in allowed
-        _ -> false
-      end
-
-    if conn.host in ["127.0.0.1", "localhost"] and origin_ok do
-      conn
-    else
-      conn |> send_resp(403, "forbidden") |> halt()
-    end
   end
 
   # launches and kills take seconds (tmux, Codex app-server), so the page

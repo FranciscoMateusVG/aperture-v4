@@ -43,4 +43,17 @@ config :aperture,
   # extra environment for launched agents (tests use it)
   launch_env: %{}
 
+# The launcher page (LiveView). Served by the hub's own Bandit through
+# Aperture.Web.Front, so no server here. secret_key_base is generated at boot
+# (Aperture.Application): sessions only live as long as the hub.
+config :aperture, Aperture.Web.Endpoint,
+  url: [host: "127.0.0.1"],
+  server: false,
+  pubsub_server: Aperture.PubSub,
+  live_view: [signing_salt: "aperture-lv"],
+  check_origin: ["//127.0.0.1", "//localhost"],
+  render_errors: [formats: [html: Aperture.Web.ErrorHTML], layout: false]
+
+config :phoenix, :json_library, JSON
+
 import_config "#{config_env()}.exs"
