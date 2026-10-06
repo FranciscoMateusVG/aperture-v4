@@ -27,6 +27,8 @@ config :aperture,
   claude_json: Path.join(System.tmp_dir!(), "aperture-test-claude-#{System.os_time()}.json"),
   teams_path: Path.join(System.tmp_dir!(), "aperture-test-teams-#{System.os_time()}.json"),
   worktrees_dir: Path.join(System.tmp_dir!(), "aperture-test-wt-#{System.os_time()}"),
-  bd_bin: Path.expand("../test/support/bin/fake-bd", __DIR__)
+  bd_bin: Path.expand("../test/support/bin/fake-bd", __DIR__),
+  # the page's BEADS poll would add calls to fake-bd's log mid-test
+  team_tasks_every_ms: nil
 
 config :logger, level: :warning

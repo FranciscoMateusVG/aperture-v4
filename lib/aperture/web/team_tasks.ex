@@ -4,13 +4,12 @@ defmodule Aperture.Web.TeamTasks do
   team panels on the launcher page.
 
   `bd` is slow (Dolt), so this never runs on the page's clock: a refresh
-  every #{div(30_000, 1000)}s in a separate task, only while there are teams,
-  and the page reads the last result (`current/0`).
+  every `:team_tasks_every_ms` (30s; nil in tests: only `refresh/0`) in a
+  separate task, only while there are teams, and the page reads the last
+  result (`current/0`).
   """
   use GenServer
   require Logger
-
-  @every_ms 30_000
 
   def start_link(_opts), do: GenServer.start_link(__MODULE__, nil, name: __MODULE__)
 
@@ -37,7 +36,7 @@ defmodule Aperture.Web.TeamTasks do
 
   @impl true
   def init(nil) do
-    send(self(), :tick)
+    if every_ms(), do: send(self(), :tick)
     {:ok, %{tasks: %{}, task: nil}}
   end
 
@@ -48,7 +47,7 @@ defmodule Aperture.Web.TeamTasks do
 
   @impl true
   def handle_info(:tick, %{task: nil} = state) do
-    Process.send_after(self(), :tick, @every_ms)
+    Process.send_after(self(), :tick, every_ms())
 
     if Aperture.Teams.list() == [] do
       {:noreply, state}
@@ -59,7 +58,7 @@ defmodule Aperture.Web.TeamTasks do
   end
 
   def handle_info(:tick, state) do
-    Process.send_after(self(), :tick, @every_ms)
+    Process.send_after(self(), :tick, every_ms())
     {:noreply, state}
   end
 
@@ -72,6 +71,8 @@ defmodule Aperture.Web.TeamTasks do
     do: {:noreply, %{state | task: nil}}
 
   def handle_info(_other, state), do: {:noreply, state}
+
+  defp every_ms, do: Application.get_env(:aperture, :team_tasks_every_ms, 30_000)
 
   # keeps the last good result when bd fails
   defp fetch(previous) do
