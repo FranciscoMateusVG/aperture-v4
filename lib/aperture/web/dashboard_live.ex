@@ -18,6 +18,7 @@ defmodule Aperture.Web.DashboardLive do
   use Phoenix.LiveView
 
   alias Aperture.{Agents, Chat, Launcher, Teams, Tmux}
+  alias Aperture.Web.TeamTasks
 
   @tick_ms 1_000
   @arm_ms 3_000
@@ -38,6 +39,7 @@ defmodule Aperture.Web.DashboardLive do
      socket
      |> assign(drafts: %{}, armed: MapSet.new(), dissolving: MapSet.new(), toast: nil)
      |> assign(chat_open: false, chat_agent: nil, unread: Chat.unread_counts())
+     |> assign(expanded: MapSet.new(), tasks: TeamTasks.current())
      |> stream(:messages, [])
      |> allow_upload(:images,
        accept: ~w(.png .jpg .jpeg .webp .gif),
@@ -65,7 +67,11 @@ defmodule Aperture.Web.DashboardLive do
   end
 
   @impl true
-  def handle_info(:tick, socket), do: {:noreply, load(socket)}
+  def handle_info(:tick, socket) do
+    tasks = TeamTasks.current()
+    socket = if tasks == socket.assigns.tasks, do: socket, else: assign(socket, tasks: tasks)
+    {:noreply, load(socket)}
+  end
 
   def handle_info({:disarm, key}, socket),
     do: {:noreply, update(socket, :armed, &MapSet.delete(&1, key))}
@@ -247,6 +253,17 @@ defmodule Aperture.Web.DashboardLive do
 
   # -- teams ----------------------------------------------------------------------
 
+  def handle_event("toggle_member", %{"agent" => name}, socket) do
+    expanded = socket.assigns.expanded
+
+    expanded =
+      if MapSet.member?(expanded, name),
+        do: MapSet.delete(expanded, name),
+        else: MapSet.put(expanded, name)
+
+    {:noreply, assign(socket, expanded: expanded)}
+  end
+
   def handle_event("dissolve", %{"team" => team}, socket) do
     key = {:dissolve, team}
 
@@ -385,7 +402,7 @@ defmodule Aperture.Web.DashboardLive do
     assigns =
       assign(assigns,
         coordinators: Enum.filter(assigns.snap.agents, &is_nil(&1.team)),
-        members: Enum.group_by(Enum.filter(assigns.snap.agents, & &1.team), & &1.team)
+        by_name: Map.new(assigns.snap.agents, &{&1.name, &1})
       )
 
     ~H"""
@@ -399,50 +416,67 @@ defmodule Aperture.Web.DashboardLive do
       </button>
     </header>
     <main>
-      <section>
-        <h2>Agents</h2>
-        <div class="agents" id="agents">
-          <.card
-            :for={a <- @coordinators}
-            a={a}
-            draft={draft(@drafts, a)}
+      <h2>Agents</h2>
+      <div class="agents" id="agents">
+        <.card
+          :for={a <- @coordinators}
+          a={a}
+          draft={draft(@drafts, a)}
+          snap={@snap}
+          unread={Map.get(@unread, a.name, 0)}
+          armed={MapSet.member?(@armed, {:stop, a.name})}
+        />
+      </div>
+      <section :for={t <- @snap.teams} class="team-panel" id={"team-#{t.name}"}>
+        <header class="team-bar">
+          <span class="team-mark" aria-hidden="true">▣</span>
+          <h2>Team {t.name}</h2>
+          <span class="team-meta">
+            <span class="mono" title={t.project}>{home(t.project)}</span>
+            <span :if={t.base}>· base <span class="mono">{t.base}</span></span>
+            <span>· lead {t.lead}</span>
+            <span>· {length(t.roster)} member{if length(t.roster) == 1, do: "", else: "s"}</span>
+          </span>
+          <button
+            :if={t.roster != []}
+            type="button"
+            class="ghost"
+            phx-click="chat_open"
+            phx-value-agent={hd(t.roster).name}
+          >
+            Chat
+          </button>
+          <button
+            class={["danger", MapSet.member?(@armed, {:dissolve, t.name}) && "armed"]}
+            phx-click="dissolve"
+            phx-value-team={t.name}
+            disabled={MapSet.member?(@dissolving, t.name)}
+            title="Stop the members; clean worktrees are removed, branches kept"
+          >
+            {dissolve_label(@armed, @dissolving, t.name)}
+          </button>
+        </header>
+        <div class="roster" role="table" aria-label={"Team #{t.name} members"}>
+          <.member
+            :for={m <- t.roster}
+            :if={@by_name[m.name]}
+            m={m}
+            a={@by_name[m.name]}
+            task={@tasks[m.name]}
+            unread={Map.get(@unread, m.name, 0)}
+            open={MapSet.member?(@expanded, m.name)}
+            draft={draft(@drafts, @by_name[m.name])}
             snap={@snap}
-            unread={Map.get(@unread, a.name, 0)}
-            armed={MapSet.member?(@armed, {:stop, a.name})}
+            armed={MapSet.member?(@armed, {:stop, m.name})}
           />
         </div>
-        <section :for={t <- @snap.teams} class="team" id={"team-#{t.name}"}>
-          <div class="team-head">
-            <h2>Team {t.name}</h2>
-            <span class="project" title={"#{t.project} · lead #{t.lead}"}>{t.project}</span>
-            <button
-              class={["danger", MapSet.member?(@armed, {:dissolve, t.name}) && "armed"]}
-              phx-click="dissolve"
-              phx-value-team={t.name}
-              disabled={MapSet.member?(@dissolving, t.name)}
-              title="Stop the members; clean worktrees are removed, branches kept"
-            >
-              {dissolve_label(@armed, @dissolving, t.name)}
-            </button>
-          </div>
-          <div class="agents">
-            <.card
-              :for={a <- Map.get(@members, t.name, [])}
-              a={a}
-              draft={draft(@drafts, a)}
-              snap={@snap}
-              unread={Map.get(@unread, a.name, 0)}
-              armed={MapSet.member?(@armed, {:stop, a.name})}
-            />
-          </div>
-        </section>
       </section>
     </main>
     <.chat
       :if={@chat_open}
       agents={@snap.agents}
       teams={@snap.teams}
-      agent={Enum.find(@snap.agents, &(&1.name == @chat_agent))}
+      agent={@by_name[@chat_agent]}
       unread={@unread}
       streams={@streams}
       uploads={@uploads}
@@ -461,6 +495,15 @@ defmodule Aperture.Web.DashboardLive do
     end
   end
 
+  defp home(path) do
+    home = System.user_home!()
+
+    if String.starts_with?(path, home <> "/"),
+      do: "~" <> String.replace_prefix(path, home, ""),
+      else: path
+  end
+
+  # a coordinator: a card
   attr(:a, :map, required: true)
   attr(:draft, :map, required: true)
   attr(:snap, :map, required: true)
@@ -468,6 +511,117 @@ defmodule Aperture.Web.DashboardLive do
   attr(:armed, :boolean, default: false)
 
   defp card(assigns) do
+    ~H"""
+    <div class={["card", @a.focused && "focused"]} id={"agent-#{@a.name}"} data-agent={@a.name}>
+      <div class="top">
+        <div class="who" title="Switch tmux to this agent" phx-click="focus" phx-value-agent={@a.name}>
+          <span class={["dot", @a.state]}></span>
+          <div>
+            <span class="name">{@a.display}</span>
+            <span class="state">{@a.state} · {@a.harness} · {@a.model || "default"}</span>
+          </div>
+        </div>
+        <.chat_button a={@a} unread={@unread} />
+      </div>
+      <p class="role">{@a.role}</p>
+      <.controls a={@a} draft={@draft} snap={@snap} armed={@armed} />
+    </div>
+    """
+  end
+
+  # a team member: one row of the team's table; ⋯ opens the same controls
+  attr(:m, :map, required: true)
+  attr(:a, :map, required: true)
+  attr(:task, :map, default: nil)
+  attr(:unread, :integer, default: 0)
+  attr(:open, :boolean, default: false)
+  attr(:draft, :map, required: true)
+  attr(:snap, :map, required: true)
+  attr(:armed, :boolean, default: false)
+
+  defp member(assigns) do
+    ~H"""
+    <div
+      class={["member", @a.focused && "focused", @open && "open"]}
+      id={"member-#{@a.name}"}
+      data-agent={@a.name}
+      role="rowgroup"
+    >
+      <div class="member-row" role="row">
+        <span class={["dot", @a.state]} title={to_string(@a.state)}></span>
+        <span
+          class="m-role"
+          role="cell"
+          title="Switch tmux to this agent"
+          phx-click="focus"
+          phx-value-agent={@a.name}
+        >
+          {@m.role}
+        </span>
+        <span class="m-model" role="cell">{@a.harness} · {@a.model || "default"}</span>
+        <span class="m-branch mono" role="cell" title={@m.branch || "works in the project directory"}>
+          <%= if @m.branch do %>
+            ⎇ {@m.branch}
+          <% else %>
+            <span class="muted">project dir</span>
+          <% end %>
+        </span>
+        <span class="m-task" role="cell" title={@task && "#{@task.id} · #{@task.title}"}>
+          <%= if @task do %>
+            <span class="mono task-id">{@task.id}</span> {@task.title}
+          <% else %>
+            <span class="muted">—</span>
+          <% end %>
+        </span>
+        <span class={["m-state", @a.state]} role="cell">{@a.state}</span>
+        <.chat_button a={@a} unread={@unread} />
+        <button
+          type="button"
+          class="ghost more"
+          phx-click="toggle_member"
+          phx-value-agent={@a.name}
+          aria-expanded={to_string(@open)}
+          title="Harness, model, restart, stop"
+        >
+          ⋯
+        </button>
+      </div>
+      <div :if={@open} class="member-controls">
+        <.controls a={@a} draft={@draft} snap={@snap} armed={@armed} />
+      </div>
+    </div>
+    """
+  end
+
+  attr(:a, :map, required: true)
+  attr(:unread, :integer, default: 0)
+
+  defp chat_button(assigns) do
+    ~H"""
+    <button
+      type="button"
+      class={["ghost", "chat-open", @unread > 0 && "has-unread"]}
+      phx-click="chat_open"
+      phx-value-agent={@a.name}
+      title={
+        if @unread > 0,
+          do: "#{@unread} unread message#{if @unread == 1, do: "", else: "s"} for you",
+          else: "Chat with #{@a.display}"
+      }
+    >
+      <span :if={@unread > 0} class="badge">{@unread}</span>
+      <span :if={@unread == 0}>Chat</span>
+    </button>
+    """
+  end
+
+  # harness / model (with "Other…") / Apply, Restart, Stop|Start
+  attr(:a, :map, required: true)
+  attr(:draft, :map, required: true)
+  attr(:snap, :map, required: true)
+  attr(:armed, :boolean, default: false)
+
+  defp controls(assigns) do
     a = assigns.a
     d = assigns.draft
 
@@ -479,98 +633,59 @@ defmodule Aperture.Web.DashboardLive do
       )
 
     ~H"""
-    <div class={["card", @a.focused && "focused"]} id={"agent-#{@a.name}"} data-agent={@a.name}>
-      <div class="top">
-        <div class="who" title="Switch tmux to this agent" phx-click="focus" phx-value-agent={@a.name}>
-          <span class={["dot", @a.state]}></span>
-          <div>
-            <span class="name">{@a.display}</span>
-            <span class="state">{@a.state} · {@a.harness} · {@a.model || "default"}</span>
-          </div>
+    <form id={"cfg-#{@a.name}"} class="cfg" phx-change="config_change" phx-submit="apply">
+      <input type="hidden" name="agent" value={@a.name} />
+      <div class="fields">
+        <label for={"harness-#{@a.name}"}>Harness</label>
+        <select id={"harness-#{@a.name}"} name="harness" aria-label="harness">
+          <option :for={h <- @snap.harnesses} value={h} selected={h == @draft.harness}>{h}</option>
+        </select>
+        <label for={"model-#{@a.name}"}>Model</label>
+        <div>
+          <input
+            :if={@draft.custom}
+            id={"custom-#{@a.name}"}
+            name="custom"
+            value={@draft.model}
+            aria-label="custom model id"
+            placeholder="model id (Esc: list)"
+            phx-keydown="custom_escape"
+            phx-key="Escape"
+            phx-value-agent={@a.name}
+            phx-mounted={Phoenix.LiveView.JS.focus()}
+            autocomplete="off"
+          />
+          <select :if={!@draft.custom} id={"model-#{@a.name}"} name="model" aria-label="model">
+            <option :for={m <- @models} value={m} selected={m == @draft.model}>
+              {if m == "", do: "default", else: m}
+            </option>
+            <option value={other()}>Other…</option>
+          </select>
         </div>
+      </div>
+      <div class="actions">
+        <button type="submit" class="primary" disabled={!@dirty} title="Save and restart on this harness/model">
+          Apply
+        </button>
+        <span class="spacer"></span>
+        <button type="button" phx-click="restart" phx-value-agent={@a.name} title="Kill and relaunch this agent">
+          Restart
+        </button>
         <button
           type="button"
-          class={["ghost", "chat-open", @unread > 0 && "has-unread"]}
-          phx-click="chat_open"
+          class={["power", !@offline && "danger", @armed && "armed"]}
+          phx-click="power"
           phx-value-agent={@a.name}
-          title={
-            if @unread > 0,
-              do: "#{@unread} unread message#{if @unread == 1, do: "", else: "s"} for you",
-              else: "Chat with #{@a.display}"
-          }
+          title={if @offline, do: "Launch this agent", else: "Stop this agent (kills its session)"}
         >
-          <span :if={@unread > 0} class="badge">{@unread}</span>
-          <span :if={@unread == 0}>Chat</span>
+          {cond do
+            @offline -> "Start"
+            @armed -> "Confirm stop"
+            true -> "Stop"
+          end}
         </button>
       </div>
-      <p class="role">{@a.role}</p>
-      <form
-        id={"cfg-#{@a.name}"}
-        class="cfg"
-        phx-change="config_change"
-        phx-submit="apply"
-      >
-        <input type="hidden" name="agent" value={@a.name} />
-        <div class="fields">
-          <label for={"harness-#{@a.name}"}>Harness</label>
-          <select id={"harness-#{@a.name}"} name="harness" aria-label="harness">
-            <option :for={h <- @snap.harnesses} value={h} selected={h == @draft.harness}>{h}</option>
-          </select>
-          <label for={"model-#{@a.name}"}>Model</label>
-          <div>
-            <input
-              :if={@draft.custom}
-              id={"custom-#{@a.name}"}
-              name="custom"
-              value={@draft.model}
-              aria-label="custom model id"
-              placeholder="model id (Esc: list)"
-              phx-keydown="custom_escape"
-              phx-key="Escape"
-              phx-value-agent={@a.name}
-              phx-mounted={Phoenix.LiveView.JS.focus()}
-              autocomplete="off"
-            />
-            <select :if={!@draft.custom} id={"model-#{@a.name}"} name="model" aria-label="model">
-              <option :for={m <- @models} value={m} selected={m == @draft.model}>{if m == "", do: "default", else: m}</option>
-              <option value={other()}>Other…</option>
-            </select>
-          </div>
-        </div>
-        <div class="actions">
-          <button
-            type="submit"
-            class="primary"
-            disabled={!@dirty}
-            title="Save and restart on this harness/model"
-          >
-            Apply
-          </button>
-          <span class="spacer"></span>
-          <button
-            type="button"
-            phx-click="restart"
-            phx-value-agent={@a.name}
-            title="Kill and relaunch this agent"
-          >
-            Restart
-          </button>
-          <button
-            type="button"
-            class={[!@offline && "danger", @armed && "armed"]}
-            phx-click="power"
-            phx-value-agent={@a.name}
-            title={if @offline, do: "Launch this agent", else: "Stop this agent (kills its session)"}
-          >
-            {cond do
-              @offline -> "Start"
-              @armed -> "Confirm stop"
-              true -> "Stop"
-            end}
-          </button>
-        </div>
-      </form>
-    </div>
+    </form>
     """
   end
 

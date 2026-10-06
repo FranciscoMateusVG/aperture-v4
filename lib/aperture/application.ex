@@ -15,6 +15,7 @@ defmodule Aperture.Application do
       Aperture.Presence,
       Aperture.Launcher,
       Aperture.Teams,
+      Aperture.Web.TeamTasks,
       Aperture.Web.Endpoint,
       Supervisor.child_spec(
         {Bandit,

@@ -293,6 +293,23 @@ defmodule Aperture.Web.DashboardLiveTest do
   end
 
   describe "teams" do
+    test "current tasks come from BEADS (in_progress, by assignee) and refresh off the page's clock" do
+      assert Aperture.Web.TeamTasks.index([
+               %{
+                 "id" => "a-1",
+                 "title" => "Doing",
+                 "status" => "in_progress",
+                 "assignee" => "x-dev"
+               },
+               %{"id" => "a-2", "title" => "Later", "status" => "open", "assignee" => "x-qa"},
+               %{"id" => "a-3", "title" => "Nobody", "status" => "in_progress", "assignee" => ""}
+             ]) == %{"x-dev" => %{id: "a-1", title: "Doing"}}
+
+      # through the real Beads module and the fake bd
+      :ok = Aperture.Web.TeamTasks.refresh()
+      assert %{"peppy" => %{id: "ap-2", title: "Second"}} = Aperture.Web.TeamTasks.current()
+    end
+
     defp git_repo do
       dir =
         Path.join(System.tmp_dir!(), "aperture-test-repo-#{System.unique_integer([:positive])}")
@@ -334,6 +351,22 @@ defmodule Aperture.Web.DashboardLiveTest do
       {:ok, view, _} = page()
       assert has_element?(view, "#team-#{team}")
       assert has_element?(view, "#team-#{team} [data-agent=#{member}]")
+
+      # a row, not a card: role, harness · model, its branch
+      row = view |> element("#member-#{member} .member-row") |> render()
+      assert row =~ "dev"
+      assert row =~ "claude · sonnet"
+      assert row =~ "team/#{team}/dev"
+      refute has_element?(view, "#agent-#{member}")
+
+      # ⋯ opens the same controls as a coordinator's card
+      refute has_element?(view, "#cfg-#{member}")
+      view |> element("#member-#{member} .more") |> render_click()
+      assert has_element?(view, "#cfg-#{member}")
+      assert view |> element("#member-#{member} button.power") |> render_click() =~ "Confirm stop"
+      send(view.pid, {:disarm, {:stop, member}})
+      view |> element("#member-#{member} .more") |> render_click()
+      refute has_element?(view, "#cfg-#{member}")
 
       dissolve = "#team-#{team} button[phx-click=dissolve]"
       assert view |> element(dissolve) |> render_click() =~ "Confirm dissolve"

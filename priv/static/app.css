@@ -2,13 +2,13 @@
 :root {
   --bg: #f6f7f9; --panel: #ffffff; --text: #16181d; --muted: #646b78; --line: #e3e6eb;
   --accent: #3b6cf6; --idle: #1f9d55; --busy: #d98a0b; --offline: #a0a6b1; --danger: #d64545;
-  --badge: #d64545; --input: #ffffff;
+  --badge: #d64545; --input: #ffffff; --team: #7c4ddb;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0f1115; --panel: #171a21; --text: #e7e9ee; --muted: #9aa1ad; --line: #272b34;
     --accent: #7c9cff; --idle: #3ccf7d; --busy: #f2b33d; --offline: #5d6370; --danger: #ff6b6b;
-    --badge: #ff5f5f; --input: #0f1115;
+    --badge: #ff5f5f; --input: #0f1115; --team: #a78bfa;
   }
 }
 * { box-sizing: border-box; }
@@ -64,11 +64,6 @@ button { cursor: pointer; background: var(--panel); white-space: nowrap; }
 button:hover:not(:disabled) { border-color: var(--accent); }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 button:disabled { opacity: .45; cursor: default; }
-.team { margin-top: 26px; }
-.team-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
-.team-head h2 { margin: 0; }
-.team-head .project { color: var(--muted); font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
-                      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; margin-right: auto; }
 .empty { color: var(--muted); font-size: 13px; padding: 10px 0; }
 .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text);
          color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: 13px; opacity: 0;
@@ -126,3 +121,34 @@ button:disabled { opacity: .45; cursor: default; }
 .preview img { height: 72px; border-radius: 6px; border: 1px solid var(--line); display: block; }
 .preview .remove { position: absolute; top: -6px; right: -6px; border-radius: 50%; padding: 0 5px; font-size: 11px; }
 .error { color: var(--danger); font-size: 12px; margin: 0; }
+
+/* team panels: one wide panel per team, a table row per member */
+.team-panel { margin-top: 26px; background: var(--panel); border: 1px solid var(--line);
+              border-left: 3px solid var(--team); border-radius: 10px; overflow: hidden; }
+.team-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+            background: color-mix(in srgb, var(--team) 9%, var(--panel)); border-bottom: 1px solid var(--line); }
+.team-bar h2 { margin: 0; color: var(--team); }
+.team-mark { color: var(--team); }
+.team-meta { color: var(--muted); font-size: 12px; margin-right: auto; min-width: 0;
+             white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mono { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.muted { color: var(--muted); }
+.member + .member { border-top: 1px solid var(--line); }
+.member.focused { box-shadow: inset 3px 0 0 var(--accent); }
+.member-row { display: grid; align-items: center; gap: 12px; padding: 7px 14px; font-size: 13px;
+              grid-template-columns: 10px 96px 150px minmax(120px, 1fr) minmax(0, 1.8fr) 56px auto auto; }
+.member-row > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.member-row .dot { width: 9px; height: 9px; }
+.m-role { font-weight: 600; cursor: pointer; }
+.m-role:hover { color: var(--accent); }
+.m-model, .m-state { color: var(--muted); font-size: 12px; }
+.m-state.busy { color: var(--busy); }
+.m-state.idle { color: var(--idle); }
+.task-id { color: var(--team); margin-right: 4px; }
+.member .more { font-size: 15px; line-height: 1; padding: 2px 8px; }
+.member.open .more { color: var(--text); border-color: var(--line); }
+.member-controls { padding: 4px 14px 12px 36px; max-width: 560px; }
+@media (max-width: 900px) {
+  .member-row { grid-template-columns: 10px 1fr auto auto; }
+  .m-model, .m-branch, .m-task, .m-state { display: none; }
+}

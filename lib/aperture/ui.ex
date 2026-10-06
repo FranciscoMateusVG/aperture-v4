@@ -49,7 +49,12 @@ defmodule Aperture.UI do
             name: t["name"],
             lead: t["lead"],
             project: t["project"],
-            members: Enum.map(t["members"], & &1["name"])
+            base: t["base"],
+            members: Enum.map(t["members"], & &1["name"]),
+            roster:
+              for m <- t["members"] do
+                %{name: m["name"], role: m["role"], branch: m["branch"]}
+              end
           }
         end
     }
