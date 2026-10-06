@@ -78,14 +78,22 @@ defmodule Aperture.Chat do
   def unread_total, do: unread_counts() |> Map.values() |> Enum.sum()
 
   @doc """
-  Marks what `agent` sent the operator as read: everything, or with
-  `up_to: id` only messages up to that id (the ones the operator has seen).
+  Marks what `agent` sent the operator as read: everything, or only
+  `ids: [id]` (exactly the messages the operator has seen; other agents' or
+  outgoing ids are ignored), or `up_to: id` (every one with id <= id).
   Broadcasts `{:chat_read, agent}` when anything changed; the agent may
   still have unread messages after a partial read.
   """
   @spec mark_read(String.t(), keyword()) :: :ok
   def mark_read(agent, opts \\ []) do
-    if Store.ack_from(@operator, agent, opts[:up_to]) > 0, do: broadcast({:chat_read, agent})
+    which =
+      cond do
+        ids = opts[:ids] -> {:ids, Enum.filter(ids, &is_integer/1)}
+        id = opts[:up_to] -> {:up_to, id}
+        true -> :all
+      end
+
+    if Store.ack_from(@operator, agent, which) > 0, do: broadcast({:chat_read, agent})
     :ok
   end
 

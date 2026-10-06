@@ -65,10 +65,14 @@ defmodule Aperture.Store do
   @spec unacked_counts(String.t()) :: %{String.t() => pos_integer()}
   def unacked_counts(agent), do: GenServer.call(__MODULE__, {:unacked_counts, agent})
 
-  @doc "Acks what `from` sent to `agent` (up to id `up_to`, if given). Returns how many were acked."
-  @spec ack_from(String.t(), String.t(), integer() | nil) :: non_neg_integer()
-  def ack_from(agent, from, up_to \\ nil),
-    do: GenServer.call(__MODULE__, {:ack_from, agent, from, up_to})
+  @doc """
+  Acks what `from` sent to `agent`: everything, `{:up_to, id}` (ids <= id)
+  or `{:ids, ids}` (exactly those). Returns how many were acked.
+  """
+  @spec ack_from(String.t(), String.t(), :all | {:up_to, integer()} | {:ids, [integer()]}) ::
+          non_neg_integer()
+  def ack_from(agent, from, which \\ :all),
+    do: GenServer.call(__MODULE__, {:ack_from, agent, from, which})
 
   @impl true
   def init(opts) do
@@ -223,12 +227,27 @@ defmodule Aperture.Store do
     {:reply, Map.new(rows, fn [from, n] -> {from, n} end), state}
   end
 
-  def handle_call({:ack_from, agent, from, up_to}, _from, %{db: db} = state) do
+  def handle_call({:ack_from, _agent, _sender, {:ids, []}}, _from, state),
+    do: {:reply, 0, state}
+
+  def handle_call({:ack_from, agent, from, which}, _from, %{db: db} = state) do
+    {cond, args} =
+      case which do
+        :all ->
+          {"", []}
+
+        {:up_to, id} ->
+          {" AND id <= ?3", [id]}
+
+        {:ids, ids} ->
+          {" AND id IN (#{Enum.map_join(3..(length(ids) + 2), ",", &"?#{&1}")})", ids}
+      end
+
     run(
       db,
       "UPDATE messages SET acked_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') " <>
-        "WHERE to_agent = ?1 AND from_agent = ?2 AND acked_at IS NULL AND id <= ?3",
-      [agent, from, up_to || 9_223_372_036_854_775_807]
+        "WHERE to_agent = ?1 AND from_agent = ?2 AND acked_at IS NULL" <> cond,
+      [agent, from | args]
     )
 
     {:ok, n} = Sqlite3.changes(db)
