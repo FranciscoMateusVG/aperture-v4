@@ -75,6 +75,25 @@ defmodule Aperture.ChatTest do
     assert Chat.unread_counts()[a] == 1
   end
 
+  test "mark_read ids: exactly the messages shown, never older backlog", %{a: a} do
+    fa = FakeAgent.start(a)
+    for i <- 1..4, do: FakeAgent.send_message(fa, "operator", "r#{i}")
+    FakeAgent.wait_until(fn -> length(Chat.history(a)) == 4 end, "replies not stored")
+
+    # the page loaded only the last two
+    [r1, r2, r3, r4] = Chat.history(a)
+    assert :ok = Chat.mark_read(a, ids: [r3.id, r4.id])
+    assert_receive {:chat_read, ^a}
+    assert Enum.map(Chat.history(a), & &1.read) == [false, false, true, true]
+
+    # ids of other agents' or outgoing messages are ignored
+    {:ok, out} = Chat.send(a, "mine")
+    assert :ok = Chat.mark_read("someone-else", ids: [r1.id])
+    assert :ok = Chat.mark_read(a, ids: [out.id, r2.id])
+    assert Enum.map(Chat.history(a), & &1.read) == [false, true, true, true, true]
+    assert :ok = Chat.mark_read(a, ids: [])
+  end
+
   test "history pages backwards with limit and before", %{a: a} do
     for i <- 1..5, do: {:ok, _} = Chat.send(a, "m#{i}")
 
