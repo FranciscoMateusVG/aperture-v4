@@ -24,7 +24,12 @@ defmodule Aperture.MixProject do
       {:bandit, "~> 1.6"},
       {:websock_adapter, "~> 0.5"},
       {:exqlite, "~> 0.27"},
-      {:mint_web_socket, "~> 1.0"}
+      {:mint_web_socket, "~> 1.0"},
+      {:phoenix_pubsub, "~> 2.1"},
+      {:phoenix, "~> 1.8"},
+      {:phoenix_live_view, "~> 1.2"},
+      {:phoenix_html, "~> 4.3"},
+      {:lazy_html, "~> 0.1.13", only: :test}
     ]
   end
 end

@@ -40,10 +40,39 @@ defmodule Aperture.UITest do
 
   defp agent(snap, name), do: Enum.find(snap["agents"], &(&1["name"] == name))
 
-  test "the launcher page is served at /" do
+  test "the launcher page (LiveView) is served at /, with its assets" do
     {200, html} = request("GET", "/")
-    assert html =~ "<title>Aperture</title>"
-    assert html =~ ~s[new EventSource("/ui/events")]
+    assert html =~ ~s[<title data-default="Aperture">]
+    assert html =~ "data-phx-main"
+
+    for asset <- ~w(/assets/app.js /assets/app.css /assets/vendor/phoenix.min.js
+                    /assets/vendor/phoenix_live_view.min.js),
+        do: assert({200, _} = request("GET", asset))
+
+    assert {403, _} = request("GET", "/", nil, [{"origin", "https://evil.example"}])
+  end
+
+  test "the installable app's files: manifest, service worker, offline page, icons" do
+    {200, manifest} = request("GET", "/manifest.webmanifest")
+
+    assert %{"name" => "Aperture", "start_url" => "/", "display" => "standalone"} =
+             JSON.decode!(manifest)
+
+    {200, sw} = request("GET", "/sw.js")
+    assert sw =~ "/offline.html"
+    {200, offline} = request("GET", "/offline.html")
+    assert offline =~ "Aperture está desligado"
+
+    for icon <- JSON.decode!(manifest)["icons"],
+        do: assert({200, _} = request("GET", icon["src"]))
+
+    # only those files: nothing else under priv/static, no traversal
+    assert {404, _} = request("GET", "/app.js")
+
+    for path <- ["/icons/../../mix.exs", "/icons/%2e%2e/%2e%2e/mix.exs"] do
+      assert {status, _} = request("GET", path)
+      assert status in [400, 404]
+    end
   end
 
   test "the snapshot lists each agent with harness, model and live state" do

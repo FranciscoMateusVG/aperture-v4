@@ -63,8 +63,7 @@ function connect() {
     } else if (frame.type === "message") {
       if (!seen.has(frame.id)) {
         seen.add(frame.id);
-        const body = String(frame.body).replace(/\r?\n/g, "\\n");
-        process.stdout.write(`[aperture] message #${frame.id} from ${frame.from}: ${body}\n`);
+        process.stdout.write(formatLines(frame.id, frame.from, String(frame.body)));
       }
       ws.send(JSON.stringify({ type: "ack", id: frame.id }));
     } else if (frame.type === "error") {
@@ -80,6 +79,42 @@ function connect() {
     scheduleReconnect();
   };
   ws.onerror = () => {}; // onclose follows
+}
+
+// Claude Code's Monitor cuts every stdout line at 500 UTF-16 units and
+// appends "...(truncated)". A body that does not fit on one line is split
+// over several, each `[aperture] message #N (part i/n) from X: ...`, all
+// written at once so they arrive together. Newlines are escaped as \n and an
+// escape or a surrogate pair is never split.
+const MAX_LINE = 480;
+
+function formatLines(id, from, rawBody) {
+  const body = rawBody.replace(/\r?\n/g, "\\n");
+  const single = `[aperture] message #${id} from ${from}: ${body}`;
+  if (single.length <= MAX_LINE) return single + "\n";
+
+  // tokens: "\n" escapes or single code points
+  const tokens = body.match(/\\n|[\s\S]/gu) ?? [];
+  // generous prefix budget: assumes the part counter has the most digits n can have
+  const prefix = (i, n) => `[aperture] message #${id} (part ${i}/${n}) from ${from}: `;
+  let n = 1;
+  for (;;) {
+    const budget = MAX_LINE - prefix(n, n).length;
+    const chunks = [];
+    let cur = "";
+    for (const t of tokens) {
+      if (cur.length + t.length > budget) {
+        chunks.push(cur);
+        cur = "";
+      }
+      cur += t;
+    }
+    chunks.push(cur);
+    if (String(chunks.length).length <= String(n).length) {
+      return chunks.map((c, i) => prefix(i + 1, chunks.length) + c + "\n").join("");
+    }
+    n = chunks.length; // more parts than digits budgeted for; redo with a wider counter
+  }
 }
 
 function scheduleReconnect() {
