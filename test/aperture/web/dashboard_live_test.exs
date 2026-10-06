@@ -193,6 +193,105 @@ defmodule Aperture.Web.DashboardLiveTest do
     eventually(view, &(&1 =~ ~r/class="card focused"[^>]*id="agent-#{b}"/), "not highlighted")
   end
 
+  describe "chat" do
+    @png <<0x89, "PNG", 0x0D, 0x0A, 0x1A, 0x0A, "rest of a png">>
+
+    defp open_chat(view, name) do
+      view |> element("#agent-#{name} .chat-open") |> render_click()
+      assert has_element?(view, "#chat")
+    end
+
+    test "the operator sends with the composer; the agent gets it" do
+      name = AgentFixtures.define(AgentFixtures.unique("m"))
+      fa = FakeAgent.start(name)
+      {:ok, view, _} = page()
+      open_chat(view, name)
+      assert has_element?(view, "#convo-#{name}.active")
+
+      view |> form("#chat-form", %{"body" => "deploy it, please"}) |> render_submit()
+      assert FakeAgent.wait_for(fa, 1) == ["deploy it, please"]
+      assert render(view) =~ ~r/class="bubble out".*deploy it, please/s
+
+      # blank: nothing is sent
+      view |> form("#chat-form", %{"body" => "  "}) |> render_submit()
+      Process.sleep(100)
+      assert length(FakeAgent.received(fa)) == 1
+    end
+
+    test "an agent's message to the operator shows up live, with a badge until read" do
+      name = AgentFixtures.define(AgentFixtures.unique("r"))
+      other = AgentFixtures.define(AgentFixtures.unique("q"))
+      fa = FakeAgent.start(name)
+      {:ok, view, _} = page()
+
+      FakeAgent.send_message(fa, "operator", "need your decision on the deploy")
+      wait(fn -> render(view) =~ ~r/id="agent-#{name}".*class="badge">1</s end, "no card badge")
+      assert view |> element("#chat-button .badge") |> render() =~ ">1<"
+      assert page_title(view) =~ "(1) Aperture"
+
+      # reading it in the chat clears the badge
+      open_chat(view, name)
+      assert render(view) =~ "need your decision on the deploy"
+      assert Aperture.Chat.unread_counts()[name] == nil
+      refute has_element?(view, "#agent-#{name} .badge")
+
+      # while open on this agent, new messages arrive already read
+      FakeAgent.send_message(fa, "operator", "second thought")
+      wait(fn -> render(view) =~ "second thought" end, "not shown live")
+      assert Aperture.Chat.unread_counts()[name] == nil
+
+      # on another conversation, they stay unread
+      view |> element("#convo-#{other}") |> render_click()
+      FakeAgent.send_message(fa, "operator", "third")
+      wait(fn -> has_element?(view, "#convo-#{name} .badge") end, "no list badge")
+      refute render(view) =~ "third"
+
+      render_keydown(view |> element("#chat"), %{"key" => "Escape"})
+      refute has_element?(view, "#chat")
+    end
+
+    test "an image is previewed, then sent: stored, shown in the history, path given to the agent" do
+      name = AgentFixtures.define(AgentFixtures.unique("i"))
+      fa = FakeAgent.start(name)
+      {:ok, view, _} = page()
+      open_chat(view, name)
+
+      image =
+        file_input(view, "#chat-form", :images, [
+          %{name: "shot.png", content: @png, type: "image/png"}
+        ])
+
+      assert render_upload(image, "shot.png") =~ ~s(class="preview")
+
+      view |> form("#chat-form", %{"body" => "look"}) |> render_submit()
+      [text] = FakeAgent.wait_for(fa, 1)
+      [_, path] = Regex.run(~r/\[image attached: (\S+)\]/, text)
+      assert text =~ ~r/^look\n\n/
+      assert File.read!(path) == @png
+
+      html = render(view)
+      refute html =~ ~s(class="preview")
+      assert html =~ ~s(src="/uploads/#{Path.basename(path)}")
+    end
+
+    test "an image that is not really an image is refused" do
+      name = AgentFixtures.define(AgentFixtures.unique("x"))
+      fa = FakeAgent.start(name)
+      {:ok, view, _} = page()
+      open_chat(view, name)
+
+      fake =
+        file_input(view, "#chat-form", :images, [
+          %{name: "x.png", content: "#!/bin/sh\n", type: "image/png"}
+        ])
+
+      render_upload(fake, "x.png")
+      assert view |> form("#chat-form", %{"body" => "x"}) |> render_submit() =~ "image refused"
+      Process.sleep(100)
+      assert FakeAgent.received(fa) == []
+    end
+  end
+
   describe "teams" do
     defp git_repo do
       dir =

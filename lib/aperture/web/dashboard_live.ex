@@ -9,41 +9,59 @@ defmodule Aperture.Web.DashboardLive do
   undoes them.
 
   Destructive buttons (Stop, Dissolve) need a second click within 3s.
+
+  The Chat modal is the operator's conversation with each agent
+  (`Aperture.Chat`): history, unread badges, and images pasted (Cmd+V),
+  dropped or picked, previewed before sending. New messages arrive over
+  PubSub (`Aperture.Chat.subscribe/0`).
   """
   use Phoenix.LiveView
 
-  alias Aperture.{Agents, Launcher, Teams, Tmux}
+  alias Aperture.{Agents, Chat, Launcher, Teams, Tmux}
 
   @tick_ms 1_000
   @arm_ms 3_000
   @toast_ms 2_600
   @other "__other__"
+  @max_image_bytes 10 * 1024 * 1024
 
   # -- lifecycle ----------------------------------------------------------------
 
   @impl true
   def mount(_params, _session, socket) do
-    if connected?(socket), do: :timer.send_interval(@tick_ms, :tick)
+    if connected?(socket) do
+      :timer.send_interval(@tick_ms, :tick)
+      Chat.subscribe()
+    end
 
     {:ok,
      socket
      |> assign(drafts: %{}, armed: MapSet.new(), dissolving: MapSet.new(), toast: nil)
-     |> load()}
+     |> assign(chat_open: false, chat_agent: nil, unread: Chat.unread_counts())
+     |> stream(:messages, [])
+     |> allow_upload(:images,
+       accept: ~w(.png .jpg .jpeg .webp .gif),
+       max_entries: 6,
+       max_file_size: @max_image_bytes
+     )
+     |> load()
+     |> load_unread()}
   end
 
   defp load(socket) do
     snap = Aperture.UI.snapshot()
 
-    if socket.assigns[:snap] == snap do
-      socket
-    else
-      unread = Enum.sum(Enum.map(snap.agents, & &1.unread))
+    if socket.assigns[:snap] == snap, do: socket, else: assign(socket, snap: snap)
+  end
 
-      assign(socket,
-        snap: snap,
-        page_title: if(unread > 0, do: "(#{unread}) Aperture", else: "Aperture")
-      )
-    end
+  defp load_unread(socket) do
+    unread = Chat.unread_counts()
+    total = unread |> Map.values() |> Enum.sum()
+
+    assign(socket,
+      unread: unread,
+      page_title: if(total > 0, do: "(#{total}) Aperture", else: "Aperture")
+    )
   end
 
   @impl true
@@ -51,6 +69,20 @@ defmodule Aperture.Web.DashboardLive do
 
   def handle_info({:disarm, key}, socket),
     do: {:noreply, update(socket, :armed, &MapSet.delete(&1, key))}
+
+  def handle_info({:chat_message, m}, socket) do
+    socket =
+      if socket.assigns.chat_open and m.agent == socket.assigns.chat_agent do
+        if m.dir == :in, do: Chat.mark_read(m.agent)
+        stream_insert(socket, :messages, m)
+      else
+        socket
+      end
+
+    {:noreply, load_unread(socket)}
+  end
+
+  def handle_info({:chat_read, _agent}, socket), do: {:noreply, load_unread(socket)}
 
   def handle_info({:clear_toast, ref}, socket) do
     case socket.assigns.toast do
@@ -151,6 +183,68 @@ defmodule Aperture.Web.DashboardLive do
     end
   end
 
+  # -- chat -----------------------------------------------------------------------
+
+  def handle_event("chat_open", params, socket) do
+    agent =
+      params["agent"] || socket.assigns.chat_agent ||
+        Enum.find_value(
+          socket.assigns.snap.agents,
+          &(Map.has_key?(socket.assigns.unread, &1.name) && &1.name)
+        ) ||
+        socket.assigns.snap.agents |> List.first() |> then(&(&1 && &1.name))
+
+    {:noreply, socket |> assign(chat_open: true) |> select_chat(agent)}
+  end
+
+  def handle_event("chat_close", _params, socket) do
+    socket =
+      Enum.reduce(socket.assigns.uploads.images.entries, socket, fn e, s ->
+        cancel_upload(s, :images, e.ref)
+      end)
+
+    {:noreply, assign(socket, chat_open: false)}
+  end
+
+  def handle_event("chat_select", %{"agent" => agent}, socket),
+    do: {:noreply, select_chat(socket, agent)}
+
+  def handle_event("chat_validate", _params, socket), do: {:noreply, socket}
+
+  def handle_event("chat_cancel_upload", %{"ref" => ref}, socket),
+    do: {:noreply, cancel_upload(socket, :images, ref)}
+
+  def handle_event("chat_send", params, socket) do
+    agent = socket.assigns.chat_agent
+    body = String.trim_trailing(params["body"] || "")
+
+    stored =
+      consume_uploaded_entries(socket, :images, fn %{path: path}, _entry ->
+        {:ok, Chat.store_upload(path)}
+      end)
+
+    {ids, errors} =
+      Enum.reduce(stored, {[], []}, fn
+        {:ok, att}, {ids, errs} -> {[att.id | ids], errs}
+        {:error, reason}, {ids, errs} -> {ids, [reason | errs]}
+      end)
+
+    cond do
+      errors != [] ->
+        {:noreply,
+         toast(socket, "image refused: #{Enum.map_join(errors, ", ", &upload_error/1)}", :error)}
+
+      String.trim(body) == "" and ids == [] ->
+        {:noreply, socket}
+
+      true ->
+        case Chat.send(agent, body, Enum.reverse(ids)) do
+          {:ok, _m} -> {:noreply, push_event(socket, "chat:sent", %{})}
+          {:error, reason} -> {:noreply, toast(socket, reason, :error)}
+        end
+    end
+  end
+
   # -- teams ----------------------------------------------------------------------
 
   def handle_event("dissolve", %{"team" => team}, socket) do
@@ -205,6 +299,23 @@ defmodule Aperture.Web.DashboardLive do
   end
 
   # -- helpers ----------------------------------------------------------------------
+
+  defp select_chat(socket, nil), do: socket
+
+  defp select_chat(socket, agent) do
+    if socket.assigns.chat_open, do: Chat.mark_read(agent)
+
+    socket
+    |> assign(chat_agent: agent)
+    |> stream(:messages, Chat.history(agent), reset: true)
+    |> load_unread()
+  end
+
+  defp upload_error(:too_large), do: "over 10 MB"
+  defp upload_error(:bad_type), do: "only PNG, JPEG, WebP or GIF"
+  defp upload_error(:not_accepted), do: "only PNG, JPEG, WebP or GIF"
+  defp upload_error(:too_many_files), do: "at most 6 images"
+  defp upload_error(other), do: to_string(other)
 
   # launches and kills take seconds (tmux, Codex app-server): run them aside
   # and let the next ticks show the result
@@ -282,6 +393,10 @@ defmodule Aperture.Web.DashboardLive do
       <h1>Aperture</h1>
       <span class="live"><span class="on-text">live</span><span class="off-text">connecting…</span></span>
       <span class="hint">click an agent to jump to it in <code>tmux attach -t aperture-v4</code></span>
+      <button id="chat-button" class="chat-button" phx-click="chat_open">
+        Chat
+        <span :if={total(@unread) > 0} class="badge">{total(@unread)}</span>
+      </button>
     </header>
     <main>
       <section>
@@ -292,6 +407,7 @@ defmodule Aperture.Web.DashboardLive do
             a={a}
             draft={draft(@drafts, a)}
             snap={@snap}
+            unread={Map.get(@unread, a.name, 0)}
             armed={MapSet.member?(@armed, {:stop, a.name})}
           />
         </div>
@@ -315,12 +431,22 @@ defmodule Aperture.Web.DashboardLive do
               a={a}
               draft={draft(@drafts, a)}
               snap={@snap}
+              unread={Map.get(@unread, a.name, 0)}
               armed={MapSet.member?(@armed, {:stop, a.name})}
             />
           </div>
         </section>
       </section>
     </main>
+    <.chat
+      :if={@chat_open}
+      agents={@snap.agents}
+      teams={@snap.teams}
+      agent={Enum.find(@snap.agents, &(&1.name == @chat_agent))}
+      unread={@unread}
+      streams={@streams}
+      uploads={@uploads}
+    />
     <div :if={@toast} class={["toast", "show", @toast.kind == :error && "error"]} id="toast">
       {@toast.text}
     </div>
@@ -338,6 +464,7 @@ defmodule Aperture.Web.DashboardLive do
   attr(:a, :map, required: true)
   attr(:draft, :map, required: true)
   attr(:snap, :map, required: true)
+  attr(:unread, :integer, default: 0)
   attr(:armed, :boolean, default: false)
 
   defp card(assigns) do
@@ -361,13 +488,20 @@ defmodule Aperture.Web.DashboardLive do
             <span class="state">{@a.state} · {@a.harness} · {@a.model || "default"}</span>
           </div>
         </div>
-        <span
-          :if={@a.unread > 0}
-          class="badge"
-          title={"#{@a.unread} unread message#{if @a.unread == 1, do: "", else: "s"} for you"}
+        <button
+          type="button"
+          class={["ghost", "chat-open", @unread > 0 && "has-unread"]}
+          phx-click="chat_open"
+          phx-value-agent={@a.name}
+          title={
+            if @unread > 0,
+              do: "#{@unread} unread message#{if @unread == 1, do: "", else: "s"} for you",
+              else: "Chat with #{@a.display}"
+          }
         >
-          {@a.unread}
-        </span>
+          <span :if={@unread > 0} class="badge">{@unread}</span>
+          <span :if={@unread == 0}>Chat</span>
+        </button>
       </div>
       <p class="role">{@a.role}</p>
       <form
@@ -441,4 +575,137 @@ defmodule Aperture.Web.DashboardLive do
   end
 
   defp other, do: @other
+
+  defp total(unread), do: unread |> Map.values() |> Enum.sum()
+
+  # -- chat modal -------------------------------------------------------------------
+
+  attr(:agents, :list, required: true)
+  attr(:teams, :list, required: true)
+  attr(:agent, :map, default: nil)
+  attr(:unread, :map, required: true)
+  attr(:streams, :any, required: true)
+  attr(:uploads, :any, required: true)
+
+  defp chat(assigns) do
+    groups =
+      [{"Agents", Enum.filter(assigns.agents, &is_nil(&1.team))}] ++
+        for t <- assigns.teams,
+            members = Enum.filter(assigns.agents, &(&1.team == t.name)),
+            members != [],
+            do: {"Team #{t.name}", members}
+
+    assigns = assign(assigns, groups: groups)
+
+    ~H"""
+    <div class="modal-backdrop">
+      <div
+        id="chat"
+        class="modal chat"
+        role="dialog"
+        aria-label="Chat"
+        phx-click-away="chat_close"
+        phx-window-keydown="chat_close"
+        phx-key="Escape"
+      >
+        <nav class="convos">
+          <div :for={{label, members} <- @groups} class="convo-group">
+            <h2>{label}</h2>
+            <button
+              :for={a <- members}
+              type="button"
+              id={"convo-#{a.name}"}
+              class={["convo", @agent && @agent.name == a.name && "active"]}
+              phx-click="chat_select"
+              phx-value-agent={a.name}
+            >
+              <span class={["dot", a.state]}></span>
+              <span class="convo-name">{a.display}</span>
+              <span :if={Map.get(@unread, a.name, 0) > 0} class="badge">{@unread[a.name]}</span>
+            </button>
+          </div>
+        </nav>
+        <section class="thread" :if={@agent}>
+          <header class="thread-head">
+            <span class={["dot", @agent.state]}></span>
+            <strong>{@agent.display}</strong>
+            <span class="state">{@agent.state} · {@agent.harness} · {@agent.model || "default"}</span>
+            <span :if={@agent.team} class="note">reports to its lead; replies come through them</span>
+            <button type="button" class="ghost close" phx-click="chat_close" title="Close (Esc)">✕</button>
+          </header>
+          <div id="chat-history" class="history" phx-update="stream" phx-hook="ChatScroll">
+            <div id="chat-empty" class="empty only-child">No messages yet.</div>
+            <div :for={{id, m} <- @streams.messages} id={id} class={["bubble", m.dir]}>
+              <div :if={m.body != ""} class="body">{m.body}</div>
+              <a :for={att <- m.attachments} href={att.url} target="_blank" class="shot">
+                <img src={att.url} alt="image" loading="lazy" />
+              </a>
+              <time datetime={m.at} title={m.at}>{clock(m.at)}</time>
+            </div>
+          </div>
+          <form
+            id="chat-form"
+            class="composer"
+            phx-submit="chat_send"
+            phx-change="chat_validate"
+            phx-drop-target={@uploads.images.ref}
+          >
+            <div :if={@uploads.images.entries != []} class="previews">
+              <figure :for={e <- @uploads.images.entries} class="preview">
+                <.live_img_preview entry={e} />
+                <button
+                  type="button"
+                  class="remove"
+                  phx-click="chat_cancel_upload"
+                  phx-value-ref={e.ref}
+                  aria-label="remove image"
+                >
+                  ✕
+                </button>
+                <figcaption :for={err <- upload_errors(@uploads.images, e)} class="error">
+                  {upload_error(err)}
+                </figcaption>
+              </figure>
+            </div>
+            <p :for={err <- upload_errors(@uploads.images)} class="error">{upload_error(err)}</p>
+            <div class="compose-row">
+              <label class="attach" title="Attach images">
+                ＋ <.live_file_input upload={@uploads.images} />
+              </label>
+              <textarea
+                id="chat-input"
+                name="body"
+                rows="1"
+                phx-hook="ChatInput"
+                placeholder={"Message #{@agent.display}… (Enter sends, Shift+Enter new line, ⌘V pastes an image)"}
+              ></textarea>
+              <button type="submit" class="primary">Send</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+    """
+  end
+
+  # stored UTC -> this machine's local time ("22:54"; "06/10 22:54" if not today)
+  defp clock(at) do
+    with {:ok, dt, _} <- DateTime.from_iso8601(at) do
+      utc =
+        dt
+        |> DateTime.to_naive()
+        |> NaiveDateTime.to_erl()
+        |> then(fn {d, {h, m, s}} -> {d, {h, m, trunc(s)}} end)
+
+      {{y, mo, d}, {h, mi, _}} = :calendar.universal_time_to_local_time(utc)
+      {today, _} = :calendar.local_time()
+      hm = :io_lib.format("~2..0B:~2..0B", [h, mi]) |> IO.iodata_to_binary()
+
+      if {y, mo, d} == today,
+        do: hm,
+        else: (:io_lib.format("~2..0B/~2..0B ", [d, mo]) |> IO.iodata_to_binary()) <> hm
+    else
+      _ -> at
+    end
+  end
 end
