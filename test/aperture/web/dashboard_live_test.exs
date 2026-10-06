@@ -224,10 +224,13 @@ defmodule Aperture.Web.DashboardLiveTest do
       fa = FakeAgent.start(name)
       {:ok, view, _} = page()
 
+      # other tests' messages may be unread too: count from here
+      total = Aperture.Chat.unread_total() + 1
+
       FakeAgent.send_message(fa, "operator", "need your decision on the deploy")
       wait(fn -> render(view) =~ ~r/id="agent-#{name}".*class="badge">1</s end, "no card badge")
-      assert view |> element("#chat-button .badge") |> render() =~ ">1<"
-      assert page_title(view) =~ "(1) Aperture"
+      assert view |> element("#chat-button .badge") |> render() =~ ">#{total}<"
+      assert page_title(view) =~ "(#{total}) Aperture"
 
       # reading it in the chat clears the badge
       open_chat(view, name)
@@ -248,6 +251,7 @@ defmodule Aperture.Web.DashboardLiveTest do
 
       render_keydown(view |> element("#chat"), %{"key" => "Escape"})
       refute has_element?(view, "#chat")
+      Aperture.Chat.mark_read(name)
     end
 
     test "an image is previewed, then sent: stored, shown in the history, path given to the agent" do
@@ -289,6 +293,36 @@ defmodule Aperture.Web.DashboardLiveTest do
       assert view |> form("#chat-form", %{"body" => "x"}) |> render_submit() =~ "image refused"
       Process.sleep(100)
       assert FakeAgent.received(fa) == []
+    end
+  end
+
+  describe "installed app (PWA)" do
+    test "an agent's message is pushed to the browser for a notification, with the unread count for the badge" do
+      name = AgentFixtures.define(AgentFixtures.unique("n"), %{"display" => "Nina"})
+      fa = FakeAgent.start(name)
+      {:ok, view, _} = page()
+      on_exit(fn -> Aperture.Chat.mark_read(name) end)
+      total = Aperture.Chat.unread_total() + 1
+
+      FakeAgent.send_message(fa, "operator", "build is green")
+
+      assert_push_event(
+        view,
+        "chat:incoming",
+        %{agent: ^name, title: "Nina", body: "build is green"},
+        5_000
+      )
+
+      assert_push_event(view, "unread", %{total: ^total}, 5_000)
+    end
+
+    test "/?chat=<agent> opens that conversation (a notification clicked with no window open)" do
+      name = AgentFixtures.define(AgentFixtures.unique("p"))
+      {:ok, view, _} = live(build_conn(), "/?chat=#{name}")
+      assert has_element?(view, "#convo-#{name}.active")
+
+      {:ok, view, _} = live(build_conn(), "/?chat=nobody")
+      refute has_element?(view, "#chat")
     end
   end
 

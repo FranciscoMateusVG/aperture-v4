@@ -35,6 +35,15 @@ defmodule Aperture.Web.Endpoint do
 
   plug(Plug.Static, at: "/assets", from: {:aperture, "priv/static"}, only: ~w(app.css app.js))
 
+  # the installable app (PWA): the service worker must live at the root to
+  # control "/"
+  plug(Plug.Static,
+    at: "/",
+    from: {:aperture, "priv/static"},
+    only: ~w(manifest.webmanifest sw.js offline.html icons),
+    headers: %{"cache-control" => "no-cache"}
+  )
+
   plug(Plug.Parsers,
     parsers: [:urlencoded, :multipart],
     pass: ["*/*"]

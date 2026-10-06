@@ -55,6 +55,47 @@
     },
   };
 
+  // Installed-app behaviour: registers the service worker, keeps the Dock
+  // badge at the unread count, and shows a macOS notification for an agent's
+  // message while the window is in the background. Permission is asked only
+  // when the operator clicks "Enable notifications".
+  Hooks.Notifier = {
+    mounted() {
+      this.button = this.el.querySelector("button");
+      this.button.addEventListener("click", async () => {
+        await Notification.requestPermission();
+        this.showButton();
+      });
+      this.showButton();
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").catch((e) => console.warn("sw:", e));
+        navigator.serviceWorker.addEventListener("message", (e) => {
+          if (e.data?.type === "open-chat") this.pushEvent("chat_open", { agent: e.data.agent });
+        });
+      }
+
+      this.handleEvent("unread", ({ total }) => {
+        if (!("setAppBadge" in navigator)) return;
+        (total > 0 ? navigator.setAppBadge(total) : navigator.clearAppBadge()).catch(() => {});
+      });
+
+      this.handleEvent("chat:incoming", (m) => this.notify(m));
+    },
+    showButton() {
+      this.button.hidden = !("Notification" in window) || Notification.permission !== "default";
+    },
+    async notify({ id, agent, title, body }) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      if (document.visibilityState === "visible" && document.hasFocus()) return;
+      const opts = { body, tag: `msg-${id}`, data: { agent }, icon: "/icons/icon-192.png" };
+      const reg = "serviceWorker" in navigator && (await navigator.serviceWorker.getRegistration());
+      if (reg) return reg.showNotification(title, opts);
+      const n = new Notification(title, opts);
+      n.onclick = () => { window.focus(); this.pushEvent("chat_open", { agent }); n.close(); };
+    },
+  };
+
   const csrf = document.querySelector("meta[name='csrf-token']").getAttribute("content");
   const liveSocket = new LiveView.LiveSocket("/live", Phoenix.Socket, {
     params: { _csrf_token: csrf },

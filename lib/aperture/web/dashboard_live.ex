@@ -60,11 +60,23 @@ defmodule Aperture.Web.DashboardLive do
     unread = Chat.unread_counts()
     total = unread |> Map.values() |> Enum.sum()
 
-    assign(socket,
+    socket
+    |> assign(
       unread: unread,
       page_title: if(total > 0, do: "(#{total}) Aperture", else: "Aperture")
     )
+    |> push_event("unread", %{total: total})
   end
+
+  # /?chat=<agent> (a notification clicked while no window was open)
+  @impl true
+  def handle_params(%{"chat" => agent}, _uri, socket) when is_binary(agent) do
+    if agent(socket, agent),
+      do: handle_event("chat_open", %{"agent" => agent}, socket),
+      else: {:noreply, socket}
+  end
+
+  def handle_params(_params, _uri, socket), do: {:noreply, socket}
 
   @impl true
   def handle_info(:tick, socket) do
@@ -77,6 +89,21 @@ defmodule Aperture.Web.DashboardLive do
     do: {:noreply, update(socket, :armed, &MapSet.delete(&1, key))}
 
   def handle_info({:chat_message, m}, socket) do
+    # the browser decides whether to show it (only when the window is in the background)
+    socket =
+      if m.dir == :in do
+        display = with %{display: d} <- agent(socket, m.agent), do: d, else: (_ -> m.agent)
+
+        push_event(socket, "chat:incoming", %{
+          id: m.id,
+          agent: m.agent,
+          title: display,
+          body: String.slice(m.body, 0, 240)
+        })
+      else
+        socket
+      end
+
     socket =
       if socket.assigns.chat_open and m.agent == socket.assigns.chat_agent do
         if m.dir == :in, do: Chat.mark_read(m.agent)
@@ -410,6 +437,11 @@ defmodule Aperture.Web.DashboardLive do
       <h1>Aperture</h1>
       <span class="live"><span class="on-text">live</span><span class="off-text">connecting…</span></span>
       <span class="hint">click an agent to jump to it in <code>tmux attach -t aperture-v4</code></span>
+      <span id="notifier" phx-hook="Notifier" phx-update="ignore">
+        <button type="button" class="ghost" hidden title="Get a macOS notification when an agent writes to you">
+          Enable notifications
+        </button>
+      </span>
       <button id="chat-button" class="chat-button" phx-click="chat_open">
         Chat
         <span :if={total(@unread) > 0} class="badge">{total(@unread)}</span>
