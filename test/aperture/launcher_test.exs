@@ -72,7 +72,15 @@ defmodule Aperture.LauncherTest do
     fake = FakeCodex.start(socket, fake_opts)
     assert {:ok, :started} = Task.await(task, 15_000)
     assert ["--dangerously-bypass-approvals-and-sandbox", "app-server" | _] = server
-    assert "--dangerously-bypass-approvals-and-sandbox" in args("codex-resume-#{name}.args")
+    # Remote resume is only a viewer; permissions belong to the app-server.
+    # Codex 0.160 rejects permission overrides here before the TUI can attach.
+    resume = args("codex-resume-#{name}.args")
+    refute "--dangerously-bypass-approvals-and-sandbox" in resume
+    refute "--full-auto" in resume
+    refute "--ask-for-approval" in resume
+    refute "--sandbox" in resume
+    refute Map.has_key?(overrides(resume), "approval_policy")
+    refute Map.has_key?(overrides(resume), "sandbox_mode")
     {server, socket, fake}
   end
 
