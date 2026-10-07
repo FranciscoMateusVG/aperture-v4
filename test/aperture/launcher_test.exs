@@ -265,6 +265,66 @@ defmodule Aperture.LauncherTest do
     assert "--dangerously-skip-permissions" in args("claude-#{name}.args")
   end
 
+  test "fresh context archives the Codex pointer and starts a new thread; normal Restart resumes" do
+    name = AgentFixtures.define(AgentFixtures.unique("fresh"), %{"harness" => "codex"})
+    {_server, _socket, _first} = start_codex(name)
+    path = Codex.thread_id_path(name)
+    original = File.read!(path)
+    thread = String.trim(original)
+
+    for f <- ["codex-app-server-#{name}.args", "codex-resume-#{name}.args"],
+        do: File.rm!(Path.join(log_dir(), f))
+
+    {_server, _socket, normal} = start_codex(name, &Launcher.restart_agent/1, threads: [thread])
+    assert File.read!(path) == original
+
+    assert Enum.any?(
+             FakeCodex.calls(normal),
+             &match?({"thread/resume", %{"threadId" => ^thread}}, &1)
+           )
+
+    refute Enum.any?(FakeCodex.calls(normal), &match?({"thread/start", _}, &1))
+
+    for f <- ["codex-app-server-#{name}.args", "codex-resume-#{name}.args"],
+        do: File.rm!(Path.join(log_dir(), f))
+
+    {_server, _socket, fresh} =
+      start_codex(
+        name,
+        &Launcher.restart_agent(&1, fresh_context: true),
+        threads: [thread]
+      )
+
+    refute File.read!(path) == original
+    refute Enum.any?(FakeCodex.calls(fresh), &match?({"thread/resume", _}, &1))
+    assert Enum.any?(FakeCodex.calls(fresh), &match?({"thread/start", _}, &1))
+    [archived] = Path.wildcard(path <> ".archived-*")
+    assert File.read!(archived) == original
+    assert ["resume", new_thread | _] = args("codex-resume-#{name}.args")
+    assert new_thread == String.trim(File.read!(path))
+    refute new_thread == thread
+  end
+
+  test "Claude fresh context never supplies a session reuse flag and archives a parked Codex pointer" do
+    name = AgentFixtures.define(AgentFixtures.unique("freshc"))
+    assert {:ok, :started} = Launcher.start_agent(name)
+    path = Codex.thread_id_path(name)
+    File.write!(path, "parked-codex-thread\n")
+    _ = args("claude-#{name}.args")
+
+    for opts <- [[], [fresh_context: true]] do
+      File.rm!(Path.join(log_dir(), "claude-#{name}.args"))
+      assert {:ok, :started} = Launcher.restart_agent(name, opts)
+      argv = args("claude-#{name}.args")
+      for flag <- ["--resume", "--continue", "--session-id", "-r", "-c"], do: refute(flag in argv)
+      if opts == [], do: assert(File.read!(path) == "parked-codex-thread\n")
+    end
+
+    refute File.exists?(path)
+    [archived] = Path.wildcard(path <> ".archived-*")
+    assert File.read!(archived) == "parked-codex-thread\n"
+  end
+
   test "starting a running agent is a no-op; stopping takes it offline" do
     name = AgentFixtures.define(AgentFixtures.unique("s"))
     assert {:ok, :started} = Launcher.start_agent(name)

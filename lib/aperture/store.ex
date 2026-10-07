@@ -51,11 +51,19 @@ defmodule Aperture.Store do
 
   @doc """
   Messages between `a` and `b`, both directions, ascending by id: the last
-  `limit` of them, or the last `limit` before id `before`.
+  `limit` of them, or the last `limit` before id `before`, after `a`'s archive boundary.
   """
   @spec conversation(String.t(), String.t(), pos_integer(), integer() | nil) :: [row()]
   def conversation(a, b, limit, before \\ nil),
     do: GenServer.call(__MODULE__, {:conversation, a, b, limit, before})
+
+  @doc "Archives a viewer/peer conversation through the current log head; never changes messages."
+  def archive_conversation(viewer, peer),
+    do: GenServer.call(__MODULE__, {:archive_conversation, viewer, peer})
+
+  @doc "The last archived message id for this viewer/peer (zero before the first reset)."
+  def archived_through(viewer, peer),
+    do: GenServer.call(__MODULE__, {:archived_through, viewer, peer})
 
   @doc "The latest message `agent` exchanged with each peer, keyed by peer."
   @spec last_per_peer(String.t()) :: %{String.t() => row()}
@@ -119,6 +127,25 @@ defmodule Aperture.Store do
         PRIMARY KEY (message_id, position)
       )
       """)
+
+    # Append-only reset boundaries: audit survives repeated resets. Message rows,
+    # attachment files and delivery acknowledgements remain untouched.
+    :ok =
+      Sqlite3.execute(db, """
+      CREATE TABLE IF NOT EXISTS chat_archives (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        viewer TEXT NOT NULL,
+        peer TEXT NOT NULL,
+        through_id INTEGER NOT NULL,
+        inserted_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+      )
+      """)
+
+    :ok =
+      Sqlite3.execute(
+        db,
+        "CREATE INDEX IF NOT EXISTS chat_archives_pair ON chat_archives (viewer, peer, through_id)"
+      )
 
     {:ok, %{db: db}}
   end
@@ -186,12 +213,37 @@ defmodule Aperture.Store do
     {:reply, db |> to_rows(rows) |> List.first(), state}
   end
 
+  def handle_call({:archive_conversation, viewer, peer}, _from, %{db: db} = state) do
+    # One SQLite statement, serialized with message inserts: concurrent messages
+    # are unambiguously before or after this boundary.
+    run(
+      db,
+      "INSERT INTO chat_archives (viewer, peer, through_id) " <>
+        "SELECT ?1, ?2, coalesce(max(id), 0) FROM messages",
+      [viewer, peer]
+    )
+
+    {:reply, :ok, state}
+  end
+
+  def handle_call({:archived_through, viewer, peer}, _from, %{db: db} = state) do
+    [[id]] =
+      run(
+        db,
+        "SELECT coalesce(max(through_id), 0) FROM chat_archives WHERE viewer = ?1 AND peer = ?2",
+        [viewer, peer]
+      )
+
+    {:reply, id, state}
+  end
+
   def handle_call({:conversation, a, b, limit, before}, _from, %{db: db} = state) do
     rows =
       run(
         db,
         "SELECT #{@row_cols} FROM messages " <>
           "WHERE ((from_agent = ?1 AND to_agent = ?2) OR (from_agent = ?2 AND to_agent = ?1)) " <>
+          "AND id > (SELECT coalesce(max(through_id), 0) FROM chat_archives WHERE viewer = ?1 AND peer = ?2) " <>
           "AND id < ?3 ORDER BY id DESC LIMIT ?4",
         [a, b, before || 9_223_372_036_854_775_807, limit]
       )
@@ -204,7 +256,9 @@ defmodule Aperture.Store do
       run(
         db,
         "SELECT #{@row_cols} FROM messages WHERE id IN (" <>
-          "SELECT max(id) FROM messages WHERE from_agent = ?1 OR to_agent = ?1 " <>
+          "SELECT max(id) FROM messages WHERE (from_agent = ?1 OR to_agent = ?1) " <>
+          "AND id > (SELECT coalesce(max(through_id), 0) FROM chat_archives WHERE viewer = ?1 " <>
+          "AND peer = CASE WHEN from_agent = ?1 THEN to_agent ELSE from_agent END) " <>
           "GROUP BY CASE WHEN from_agent = ?1 THEN to_agent ELSE from_agent END)",
         [agent]
       )
@@ -220,7 +274,9 @@ defmodule Aperture.Store do
       run(
         db,
         "SELECT from_agent, count(*) FROM messages " <>
-          "WHERE to_agent = ?1 AND acked_at IS NULL GROUP BY from_agent",
+          "WHERE to_agent = ?1 AND acked_at IS NULL " <>
+          "AND id > (SELECT coalesce(max(through_id), 0) FROM chat_archives WHERE viewer = ?1 AND peer = from_agent) " <>
+          "GROUP BY from_agent",
         [agent]
       )
 

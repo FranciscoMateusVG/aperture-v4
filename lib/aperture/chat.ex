@@ -17,6 +17,7 @@ defmodule Aperture.Chat do
   Live updates go out on `Aperture.PubSub`, topic `"chat"`:
     * `{:chat_message, message}` for every new message, either direction
     * `{:chat_read, agent}` when that agent's unread count went down
+    * `{:chat_reset, agent}` when a conversation was archived
   """
 
   alias Aperture.{Router, Store}
@@ -50,6 +51,22 @@ defmodule Aperture.Chat do
     |> Store.conversation(agent, limit, opts[:before])
     |> Enum.map(&to_message/1)
   end
+
+  @doc """
+  Archives this conversation in the hub, without deleting or acknowledging any
+  message. History, previews and badges begin after the durable reset boundary.
+  This does not cancel pending deliveries or stop an agent's work.
+  """
+  @spec reset(String.t()) :: :ok | {:error, String.t()}
+  def reset(agent) do
+    with :ok <- check_agent(agent),
+         :ok <- Store.archive_conversation(@operator, agent) do
+      broadcast({:chat_reset, agent})
+    end
+  end
+
+  @doc "Rejects delayed PubSub messages from before a reset."
+  def archived?(agent, id), do: id <= Store.archived_through(@operator, agent)
 
   @doc "Every defined agent with its unread count and last message, latest activity first."
   @spec conversations() :: [

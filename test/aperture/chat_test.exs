@@ -58,6 +58,55 @@ defmodule Aperture.ChatTest do
     refute_receive {:chat_read, ^a}, 100
   end
 
+  test "resetting an empty conversation leaves later messages visible", %{a: a} do
+    assert :ok = Chat.reset(a)
+    assert Chat.history(a) == []
+    assert {:error, _} = Chat.reset("operator")
+    assert {:error, _} = Chat.reset("invalid/name")
+    {:ok, msg} = Chat.send(a, "first after empty reset")
+    assert [%{id: id}] = Chat.history(a)
+    assert id == msg.id
+  end
+
+  test "archive persists a boundary without changing messages, attachments or delivery", %{a: a} do
+    a = AgentFixtures.define(a)
+    {:ok, image} = Chat.store_upload_binary(@png)
+    {:ok, out} = Chat.send(a, "pending outgoing", [image.id])
+    {:ok, incoming} = Aperture.Store.insert(a, "operator", "unread archived")
+    {:ok, unrelated} = Aperture.Store.insert("peer", a, "agent to agent")
+    original = Aperture.Store.get(incoming.id)
+    assert :ok = Chat.reset(a)
+    assert_receive {:chat_reset, ^a}
+    assert Chat.history(a) == []
+    assert Chat.history(a, 200, before: out.id + 1) == []
+    assert Chat.unread_counts()[a] == nil
+    assert Enum.find(Chat.conversations(), &(&1.agent == a)).last == nil
+    assert Aperture.Store.get(incoming.id) == original
+    assert Aperture.Store.get(out.id).attachments == [Map.take(image, [:id, :path, :mime, :size])]
+    assert File.read!(image.path) == @png
+    assert Enum.map(Aperture.Store.unacked(a), & &1.id) == [out.id, unrelated.id]
+
+    # Independent SQLite connection proves this is durable, not LiveView/GenServer state.
+    {:ok, db} = Exqlite.Sqlite3.open(Application.fetch_env!(:aperture, :db_path))
+
+    {:ok, stmt} =
+      Exqlite.Sqlite3.prepare(db, "SELECT through_id FROM chat_archives WHERE peer = ?1")
+
+    :ok = Exqlite.Sqlite3.bind(stmt, [a])
+    {:ok, [[cutoff]]} = Exqlite.Sqlite3.fetch_all(db, stmt)
+    assert cutoff >= incoming.id
+    Exqlite.Sqlite3.release(db, stmt)
+    Exqlite.Sqlite3.close(db)
+
+    {:ok, fresh} = Aperture.Store.insert(a, "operator", "fresh unread")
+    assert [%{id: id}] = Chat.history(a)
+    assert id == fresh.id
+    assert Chat.unread_counts()[a] == 1
+    assert :ok = Chat.reset(a)
+    assert Chat.history(a) == []
+    assert Aperture.Store.get(fresh.id).body == "fresh unread"
+  end
+
   test "mark_read up_to: only what the operator has seen is read", %{a: a} do
     fa = FakeAgent.start(a)
     for i <- 1..3, do: FakeAgent.send_message(fa, "operator", "r#{i}")

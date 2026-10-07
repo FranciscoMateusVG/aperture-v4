@@ -203,6 +203,95 @@ defmodule Aperture.Web.DashboardLiveTest do
       assert has_element?(view, "#chat")
     end
 
+    test "reset requires confirmation, archives just this conversation and updates other tabs" do
+      name = AgentFixtures.define(AgentFixtures.unique("reset"))
+      other = AgentFixtures.define(AgentFixtures.unique("keep"))
+      fa = FakeAgent.start(name)
+      {:ok, old} = Aperture.Store.insert(name, "operator", "old reset history")
+      {:ok, kept} = Aperture.Store.insert(other, "operator", "other history")
+      {:ok, view, _} = page()
+      {:ok, tab, _} = page()
+      open_chat(view, name)
+      open_chat(tab, name)
+
+      # A forged/stale confirm without first opening the confirmation cannot reset.
+      render_submit(view, "chat_reset_confirm", %{"agent" => name})
+      assert has_element?(view, "#messages-#{old.id}")
+      view |> element("#chat-reset") |> render_click()
+      assert has_element?(view, "#chat-reset-confirm")
+      assert has_element?(view, "#messages-#{old.id}")
+      view |> element("#chat-reset-cancel") |> render_click()
+      refute has_element?(view, "#chat-reset-confirm")
+      assert Aperture.Chat.history(name) != []
+
+      view |> element("#chat-reset") |> render_click()
+      view |> form("#chat-reset-confirm") |> render_submit()
+      refute has_element?(view, "#messages-#{old.id}")
+      wait(fn -> not has_element?(tab, "#messages-#{old.id}") end, "other tab kept old messages")
+      assert Aperture.Store.get(old.id).body == "old reset history"
+      assert Aperture.Store.get(kept.id).body == "other history"
+      assert Aperture.Chat.history(name) == []
+      assert [%{id: id}] = Aperture.Chat.history(other)
+      assert id == kept.id
+
+      # Late PubSub from before the reset may not resurrect archived content.
+      send(view.pid, {:chat_message, %{id: old.id, agent: name, dir: :in, body: old.body}})
+      refute render(view) =~ "old reset history"
+      view |> element("button[phx-click=chat_close]") |> render_click()
+      open_chat(view, name)
+      refute render(view) =~ "old reset history"
+      {:ok, refreshed, _} = live(build_conn(), "/?chat=#{name}")
+      refute render(refreshed) =~ "old reset history"
+
+      FakeAgent.send_message(fa, "operator", "new after reset")
+      wait(fn -> render(view) =~ "new after reset" end, "new message missing")
+      view |> form("#chat-form", %{"body" => "new outgoing"}) |> render_submit()
+      assert FakeAgent.wait_for(fa, 1) == ["new outgoing"]
+
+      assert Enum.map(Aperture.Chat.history(name), & &1.body) == [
+               "new after reset",
+               "new outgoing"
+             ]
+    end
+
+    test "reset confirmation is scoped to its conversation and cancelled on switching or closing" do
+      a = AgentFixtures.define(AgentFixtures.unique("ra"))
+      b = AgentFixtures.define(AgentFixtures.unique("rb"))
+      Aperture.Store.insert(a, "operator", "keep a")
+      Aperture.Store.insert(b, "operator", "keep b")
+      {:ok, view, _} = page()
+      open_chat(view, a)
+      view |> element("#chat-reset") |> render_click()
+      view |> element("#convo-#{b}") |> render_click()
+      refute has_element?(view, "#chat-reset-confirm")
+      render_submit(view, "chat_reset_confirm", %{"agent" => a, "restart" => "true"})
+      assert length(Aperture.Chat.history(a)) == 1
+      assert length(Aperture.Chat.history(b)) == 1
+      view |> element("#chat-reset") |> render_click()
+      view |> element("button[phx-click=chat_close]") |> render_click()
+      open_chat(view, b)
+      refute has_element?(view, "#chat-reset-confirm")
+    end
+
+    test "reset leaves the agent running unless restart is checked, then actually relaunches" do
+      name = started("rr")
+      {:ok, view, _} = page()
+      open_chat(view, name)
+      File.rm!(args_file(name))
+      view |> element("#chat-reset") |> render_click()
+      view |> form("#chat-reset-confirm") |> render_submit()
+      render_async(view)
+      refute File.exists?(args_file(name))
+      assert Presence.state(name) != :offline
+
+      view |> element("#chat-reset") |> render_click()
+      view |> form("#chat-reset-confirm", %{"restart" => "true"}) |> render_submit()
+      assert render_async(view) =~ "restarted with fresh context"
+      args = wait_relaunch(name)
+      refute "--resume" in args
+      refute "--continue" in args
+    end
+
     test "the operator sends with the composer; the agent gets it" do
       name = AgentFixtures.define(AgentFixtures.unique("m"))
       fa = FakeAgent.start(name)
