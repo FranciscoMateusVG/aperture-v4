@@ -39,7 +39,7 @@ defmodule Aperture.Web.DashboardLive do
     {:ok,
      socket
      |> assign(drafts: %{}, armed: MapSet.new(), dissolving: MapSet.new(), toast: nil)
-     |> assign(chat_open: false, chat_agent: nil, unread: Chat.unread_counts())
+     |> assign(chat_open: false, chat_agent: nil, chat_reset: nil, unread: Chat.unread_counts())
      # the open conversation's oldest loaded id, its loaded unread ids, and
      # whether the operator is looking at the page (reported by the browser)
      # not visible until the connected browser says so: a plain render (or a
@@ -94,33 +94,19 @@ defmodule Aperture.Web.DashboardLive do
   def handle_info({:disarm, key}, socket),
     do: {:noreply, update(socket, :armed, &MapSet.delete(&1, key))}
 
+  def handle_info({:chat_reset, name}, socket) do
+    socket =
+      if socket.assigns.chat_open and socket.assigns.chat_agent == name,
+        do: select_chat(socket, name),
+        else: load_unread(socket)
+
+    {:noreply, socket}
+  end
+
   def handle_info({:chat_message, m}, socket) do
-    # the browser decides whether to show it (only when the window is in the background)
-    socket =
-      if m.dir == :in do
-        display = with %{display: d} <- agent(socket, m.agent), do: d, else: (_ -> m.agent)
-
-        push_event(socket, "chat:incoming", %{
-          id: m.id,
-          agent: m.agent,
-          title: display,
-          body: String.slice(m.body, 0, 240)
-        })
-      else
-        socket
-      end
-
-    socket =
-      if socket.assigns.chat_open and m.agent == socket.assigns.chat_agent do
-        socket
-        |> stream_insert(:messages, m)
-        |> add_unseen([m])
-        |> mark_shown_read()
-      else
-        socket
-      end
-
-    {:noreply, load_unread(socket)}
+    if Chat.archived?(m.agent, m.id),
+      do: {:noreply, load_unread(socket)},
+      else: show_chat_message(m, socket)
   end
 
   def handle_info({:chat_read, _agent}, socket), do: {:noreply, load_unread(socket)}
@@ -239,10 +225,47 @@ defmodule Aperture.Web.DashboardLive do
   end
 
   def handle_event("chat_close", _params, socket),
-    do: {:noreply, socket |> cancel_uploads() |> assign(chat_open: false)}
+    do: {:noreply, socket |> cancel_uploads() |> assign(chat_open: false, chat_reset: nil)}
 
   def handle_event("chat_select", %{"agent" => agent}, socket),
     do: {:noreply, select_chat(socket, agent)}
+
+  def handle_event("chat_reset", _params, socket) do
+    name = socket.assigns.chat_agent
+
+    if socket.assigns.chat_open and agent(socket, name),
+      do: {:noreply, assign(socket, chat_reset: name)},
+      else: {:noreply, socket}
+  end
+
+  def handle_event("chat_reset_cancel", _params, socket),
+    do: {:noreply, assign(socket, chat_reset: nil)}
+
+  def handle_event("chat_reset_confirm", %{"agent" => name} = params, socket) do
+    if socket.assigns.chat_open and socket.assigns.chat_reset == name and
+         socket.assigns.chat_agent == name and agent(socket, name) do
+      case Chat.reset(name) do
+        :ok ->
+          socket =
+            socket |> select_chat(name) |> toast("Conversation archived; no messages deleted")
+
+          socket =
+            if params["restart"] == "true",
+              do:
+                start_async(socket, {:chat_restart, name}, fn ->
+                  Launcher.restart_agent(name, fresh_context: true)
+                end),
+              else: socket
+
+          {:noreply, socket}
+
+        {:error, reason} ->
+          {:noreply, toast(socket, reason, :error)}
+      end
+    else
+      {:noreply, toast(socket, "Reset cancelled: conversation changed or not confirmed", :error)}
+    end
+  end
 
   def handle_event("chat_older", _params, socket) do
     %{chat_agent: agent, chat_oldest: oldest} = socket.assigns
@@ -350,6 +373,24 @@ defmodule Aperture.Web.DashboardLive do
   end
 
   @impl true
+  def handle_async({:chat_restart, name}, result, socket) do
+    socket =
+      case result do
+        {:ok, {:ok, _}} ->
+          toast(socket, "#{name} restarted with fresh context")
+
+        _ ->
+          toast(
+            socket,
+            "Conversation archived, but #{name} restart failed; check agent status",
+            :error,
+            9_000
+          )
+      end
+
+    {:noreply, load(socket)}
+  end
+
   def handle_async({:dissolve, team}, result, socket) do
     socket = update(socket, :dissolving, &MapSet.delete(&1, team))
 
@@ -383,6 +424,35 @@ defmodule Aperture.Web.DashboardLive do
 
   # -- helpers ----------------------------------------------------------------------
 
+  defp show_chat_message(m, socket) do
+    # the browser decides whether to show it (only when the window is in the background)
+    socket =
+      if m.dir == :in do
+        display = with %{display: d} <- agent(socket, m.agent), do: d, else: (_ -> m.agent)
+
+        push_event(socket, "chat:incoming", %{
+          id: m.id,
+          agent: m.agent,
+          title: display,
+          body: String.slice(m.body, 0, 240)
+        })
+      else
+        socket
+      end
+
+    socket =
+      if socket.assigns.chat_open and m.agent == socket.assigns.chat_agent do
+        socket
+        |> stream_insert(:messages, m)
+        |> add_unseen([m])
+        |> mark_shown_read()
+      else
+        socket
+      end
+
+    {:noreply, load_unread(socket)}
+  end
+
   defp select_chat(socket, nil), do: socket
 
   defp select_chat(socket, agent) do
@@ -392,6 +462,7 @@ defmodule Aperture.Web.DashboardLive do
     |> then(&if(agent != &1.assigns.chat_agent, do: cancel_uploads(&1), else: &1))
     |> assign(
       chat_agent: agent,
+      chat_reset: nil,
       chat_oldest: history |> List.first() |> then(&(&1 && &1.id)),
       chat_more: length(history) == @page,
       chat_unseen: []
@@ -587,6 +658,7 @@ defmodule Aperture.Web.DashboardLive do
       streams={@streams}
       uploads={@uploads}
       more={@chat_more}
+      resetting={@chat_reset}
     />
     <div :if={@toast} class={["toast", "show", @toast.kind == :error && "error"]} id="toast">
       {@toast.text}
@@ -809,6 +881,7 @@ defmodule Aperture.Web.DashboardLive do
   attr(:streams, :any, required: true)
   attr(:uploads, :any, required: true)
   attr(:more, :boolean, default: false)
+  attr(:resetting, :string, default: nil)
 
   defp chat(assigns) do
     groups =
@@ -854,8 +927,22 @@ defmodule Aperture.Web.DashboardLive do
             <strong>{@agent.display}</strong>
             <span class="state">{@agent.state} · {@agent.harness} · {@agent.model || "default"}</span>
             <span :if={@agent.team} class="note">reports to its lead; replies come through them</span>
+            <button id="chat-reset" type="button" class="ghost" phx-click="chat_reset">Reset</button>
             <button type="button" class="ghost close" phx-click="chat_close" title="Close (Esc)">✕</button>
           </header>
+          <form :if={@resetting == @agent.name} id="chat-reset-confirm" class="reset-confirm"
+            phx-submit="chat_reset_confirm" aria-label="Confirm conversation reset">
+            <input type="hidden" name="agent" value={@agent.name} />
+            <p>Reset the conversation with <strong>{@agent.display}</strong>?</p>
+            <p>History will be archived, not deleted. Pending messages still deliver.</p>
+            <label><input type="checkbox" name="restart" value="true" />
+              Also restart agent with fresh context (interrupts current work)
+            </label>
+            <div>
+              <button type="submit" class="primary" phx-disable-with="Resetting…">Confirm reset</button>
+              <button id="chat-reset-cancel" type="button" class="ghost" phx-click="chat_reset_cancel">Cancel</button>
+            </div>
+          </form>
           <div id="chat-scroll" class="history" phx-hook="ChatScroll">
             <button :if={@more} id="chat-older" type="button" class="ghost older" phx-click="chat_older">
               Older messages

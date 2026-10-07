@@ -154,3 +154,11 @@ button:disabled { opacity: .45; cursor: default; }
   .member-row { grid-template-columns: 10px 1fr auto auto; }
   .m-model, .m-branch, .m-task, .m-state { display: none; }
 }
+
+/* Reset is scoped and confirmed inside the current conversation. */
+.reset-confirm { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.reset-confirm p { margin: 0 0 8px; }
+.reset-confirm label { display: block; margin-bottom: 10px; }
+.reset-confirm input[type="checkbox"] { width: auto; }
+.reset-confirm > div { display: flex; gap: 8px; }
+.thread-head { flex-wrap: wrap; }

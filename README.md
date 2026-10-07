@@ -30,6 +30,24 @@ One page, served by the hub, updated live (Server-Sent Events, no build step;
 - message any agent as yourself (it arrives `from operator`)
 - **Inbox**: what agents sent to `operator`, with a badge per agent; **Mark read** clears it
 
+In the LiveView **Chat**, **Reset** opens a confirmation for the selected
+conversation. **Confirm reset** archives its history; **Cancel**, closing the
+chat, or selecting another agent cancels the confirmation. Nothing is deleted:
+SQLite `chat_archives` records an append-only message-id boundary, and message
+rows, attachments and delivery acknowledgements stay intact. Old history and
+unread badges are hidden across open tabs and reloads; new messages work as
+before. There is no archive browser yet; archived rows remain in `messages`.
+Unsent drafts and pending deliveries are not cancelled by resetting history.
+
+The optional **Also restart agent with fresh context** checkbox interrupts the
+agent's current work. It calls `Launcher.restart_agent(name, fresh_context:
+true)`: after stopping the bridge, the old Codex `.thread-id` pointer is renamed
+to `.thread-id.archived-<unique suffix>` in the same run directory, without
+removing any transcript, and a new thread starts. Claude launches without
+`--resume`, `--continue` or a session id (as it already does on normal Restart).
+Normal Codex **Restart** and **Apply** continue to resume the owned thread.
+If restart fails, the chat reports it separately; the archive remains saved.
+
 Only this machine can use it: the hub refuses requests whose Host isn't
 loopback (DNS rebinding) or whose browser Origin isn't this page (other
 websites posting to localhost).

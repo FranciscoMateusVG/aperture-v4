@@ -28,7 +28,21 @@ defmodule Aperture.Launcher do
 
   def start_agent(name), do: GenServer.call(__MODULE__, {:start, name}, :infinity)
   def stop_agent(name), do: GenServer.call(__MODULE__, {:stop, name}, :infinity)
-  def restart_agent(name), do: GenServer.call(__MODULE__, {:restart, name}, :infinity)
+
+  @doc """
+  Restarts an agent. Codex normally resumes its owned thread; `fresh_context:
+  true` archives the pointer after stopping the bridge, so it creates a new
+  thread. Transcripts are never deleted. Claude always launches a new session
+  (no --resume, --continue or --session-id); any parked Codex pointer is also
+  archived on a fresh reset, so a later harness switch cannot resurrect it.
+  """
+  def restart_agent(name, opts \\ []),
+    do:
+      GenServer.call(
+        __MODULE__,
+        {:restart, name, Keyword.get(opts, :fresh_context, false)},
+        :infinity
+      )
 
   @doc "Start several agents at once (a new team), in parallel. Returns %{name => result}."
   def start_many(names), do: GenServer.call(__MODULE__, {:start_many, names}, :infinity)
@@ -68,16 +82,29 @@ defmodule Aperture.Launcher do
 
   def handle_call({:stop, name}, _from, state), do: {:reply, with_agent(name, &stop/1), state}
 
-  def handle_call({:restart, name}, _from, state) do
+  def handle_call({:restart, name, fresh_context}, _from, state) do
     trust(List.wrap(Agents.get(name)))
 
     reply =
       with_agent(name, fn agent ->
         stop(agent)
-        start(agent)
+        with :ok <- archive_thread_pointer(agent, fresh_context), do: start(agent)
       end)
 
     {:reply, reply, state}
+  end
+
+  defp archive_thread_pointer(_agent, false), do: :ok
+
+  defp archive_thread_pointer(agent, true) do
+    path = Codex.thread_id_path(agent.name)
+    suffix = Base.url_encode64(:crypto.strong_rand_bytes(12), padding: false)
+
+    case File.rename(path, path <> ".archived-" <> suffix) do
+      :ok -> :ok
+      {:error, :enoent} -> :ok
+      {:error, reason} -> {:error, {:thread_archive_failed, reason}}
+    end
   end
 
   # different agents touch different windows and files, so they can launch
