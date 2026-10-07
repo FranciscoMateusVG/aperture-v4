@@ -12,7 +12,7 @@ defmodule Aperture.Launcher do
     `codex --dangerously-bypass-approvals-and-sandbox app-server --listen unix://<sock> -c ...` (model, prompt, sandbox,
     the aperture MCP server, personal MCP servers disabled), then the hub's
     bridge binds the agent's thread, then your pane runs
-    `codex resume <thread> --remote unix://<sock> --dangerously-bypass-approvals-and-sandbox`.
+    `codex resume <thread> --remote unix://<sock>`.
 
   Launches run one at a time. Every generated file lives in `run_dir`.
   """
@@ -248,6 +248,8 @@ defmodule Aperture.Launcher do
          :ok <-
            wait_until(fn -> agent.name in Aperture.Router.connected_agents() end, "bridge bind"),
          {:ok, thread} <- File.read(Codex.thread_id_path(agent.name)) do
+      # The remote TUI attaches to the server-owned session. Permission
+      # overrides here are rejected by Codex 0.160; keep them on the server.
       pane =
         [
           Application.fetch_env!(:aperture, :codex_bin),
@@ -255,7 +257,6 @@ defmodule Aperture.Launcher do
           String.trim(thread),
           "--remote",
           "unix://" <> sock,
-          "--dangerously-bypass-approvals-and-sandbox",
           "-c",
           "check_for_update_on_startup=false"
         ] ++ if(agent.model, do: ["-m", agent.model], else: [])
