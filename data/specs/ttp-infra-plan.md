@@ -243,3 +243,64 @@ On staging failure: retain evidence and last good artifact; rollback only throug
 the approved path, no deletion of Dokploy services. Never change production to fix
 a staging problem. Escalate missing narrowly scoped credentials, unsupported exact
 SHA pinning, insufficient capacity or required new tooling before proceeding.
+
+## 8. Implemented security review and initial staging inventory (2026-10-08)
+
+The independent security review (#1289, #1296) supersedes the initial single-job
+shape: **checks** has contents:read only, no Environment, no OIDC and no GH_TOKEN
+in its subprocess environment. **deploy** needs checks, runs only on branch push,
+uses the staging Environment/OIDC, and scopes GH_TOKEN to webhook polling/report.
+The real repository fork-PR approval policy is now `all_external_contributors`,
+verified via API readback. The workflow's same-repo/owner guard is defence in depth,
+not a fork security boundary. Artifact/metadata failures remain visible.
+
+PR/push cache keys and native cache paths are separated. Deploy uses clean source
+without restoring native build caches. Each deployment cleans up only its own CI
+image tag in an always step (no prune). Infrastructure self-tests are outside the
+measured portal tests stage. Timing JSON lives outside source, in RUNNER_TEMP;
+the initial CI lint failure and its real-process regression/fix were retained.
+
+Concurrency is event+branch only: a PR cannot cancel a merged deploy. There is no
+global GitHub job group, because its single pending slot silently cancels older
+pending jobs. Cross-arm serialization is the one dedicated runner plus the
+protocol's one-trial-at-a-time rule. Cancellations remain explicit evidence.
+Residual risk: checks and deploy share a persistent OS user; a compromised approved
+dependency could leave a process to inspect later env. Separate users/ephemeral
+runners are not approved in this scope. HTTP admin endpoints are tailnet-only.
+
+Dokploy project `Ew-3xWGpFl_C6WSdbBT5z` / staging environment
+`O9-2FEfSP5thqnvvf17RE`:
+
+| Arm | Compose ID | appName | Source branch |
+| --- | --- | --- | --- |
+| TS | b4pfCd9tQzxb895kNUz2M | frame-ttp-ts-0wfyq1 | portal-ts |
+| Rust | 4jcXyzl-pQGGM4keBTATn | frame-ttp-rust-kb6dww | portal-rust |
+| Phoenix | -VZ3xccHfAJbpIWROr4sf | frame-ttp-phoenix-zmbtfj | portal-phoenix |
+| Shared fake | Rgwavc94qNGNuSqLy4HVj | frame-ttp-fake-htlpkm | staging/ttp-fake |
+
+The fake ref is frozen at `2b317be330432b40b48fec3a4bb0d108dc299da4`,
+autoDeploy=false. Canonical fixture SHA256:
+`9d1ab88ca294c4a446cce579e21a538e6a78f430b45770a71022c0a344093f6d`.
+Every manifest records both. The private header/body fixture-hash probe runs at
+acceptance and before each trial block (#1292); the BFF does not forward the
+header and CI cannot claim that probe without an administrative observation.
+
+Private internal bridge `frame-ttp-private` is `192.168.160.0/20`. Three isolated
+public-ingress bridges are `frame-ttp-ts-0wfyq1` (192.168.176.0/20),
+`frame-ttp-rust-kb6dww` (192.168.192.0/20), `frame-ttp-phoenix-zmbtfj`
+(192.168.208.0/20). The fake joins ONLY the internal network. No Hono/prod network.
+
+Approved additive Traefik pre-connect (#1298): same container `e3d6c3a386ea`, no
+restart/redeploy/config edit. Before: dokploy-network, infra-minio-6b6568,
+zz-iso-canary-twgimo. After: same three (IPs unchanged) plus only the three staging
+ingress bridges. Actual proxy addresses are 192.168.176.2 / 192.168.192.2 /
+192.168.208.2, stored as **exact IPs** in respective portal envs; Rust rejects CIDR.
+All five prod routes before/after returned 200 (financeiro/GP/secretaria via /auth,
+KR Digital via /login). Existing production portal was not redeployed.
+
+TS infra PR #9 merged at `7c52fc62a865267d259cab8ff36342a67153bcb0` after
+exact-head checks passed; first push pipeline is in progress. Rust/Phoenix DRAFTs
+#10/#11 await final checks. No claim of completed portal pilot yet: actual OIDC,
+matching deployed revision, timing JSON, trivial uncounted PR/merge, and browser
+acceptance remain required. The private fake itself is running healthy; authenticated
+internal GET returned the one synthetic order and the expected header/body hash.
