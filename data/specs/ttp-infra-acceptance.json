@@ -1,0 +1,242 @@
+{
+  "task": "aperture-h4yif",
+  "status": "accepted_infrastructure",
+  "generated_at": "2026-10-08T18:01:16.201060+00:00",
+  "campaign_trials": 0,
+  "pilots_uncounted": true,
+  "pilots": {
+    "ts": {
+      "source_sha": "bdf3f78eb98ebe4e7c9d6988e75c3ef044256240",
+      "run_id": "37813047465",
+      "artifact": "../reports/h4yif/pilot-ts-37813047465/ttp-timings.enriched.json",
+      "stages_ms": {
+        "install": 3022,
+        "lint-format": 3570,
+        "typecheck-compile": 1646,
+        "tests": 5295,
+        "image-build": 3906,
+        "staging-deploy": 26160,
+        "staging-smoke": 2991
+      },
+      "timing_breakdown": {
+        "status": "complete",
+        "start_at": "2026-10-08T16:59:11Z",
+        "end_at": "2026-10-08T17:04:08.024376Z",
+        "total_ms": 297024.376,
+        "buckets_ms": {
+          "cache_restore": 13000.0,
+          "cache_save": 0.0,
+          "dispatch": 3000.0,
+          "evidence_report_upload": 3059.917,
+          "handoff": 5000.0,
+          "job_finalization": 12000.0,
+          "job_overhead": 4408.813,
+          "job_teardown": 0.0,
+          "queue": 193000.0,
+          "setup": 17000.0,
+          "timed_stages": 46555.646,
+          "unattributed": 0.0
+        },
+        "source": "GitHub merged PR timestamp + workflow/jobs/steps API + local stage/smoke timestamps",
+        "precision": "GitHub job/step timestamps are whole seconds; adjacent setup/overhead buckets inherit that uncertainty",
+        "notes": [
+          "Buckets partition the interval without double counting",
+          "Dokploy queue/rebuild/readiness are already inside staging-deploy; not an extra bucket",
+          "Monotonic stage duration sum can differ slightly from clipped wall intervals",
+          "Image cleanup/final artifact upload after smoke are excluded from merge-to-smoke",
+          "Queue and handoff include scheduling delays; do not claim all are runner occupancy"
+        ]
+      },
+      "smoke": {
+        "started_at": "2026-10-08T17:04:06.742504Z",
+        "status": "success",
+        "oidc_scope_denial_proven": true,
+        "health": 200,
+        "login": 200,
+        "orders_html": 200,
+        "orders_api": 200,
+        "fixture_match": true,
+        "completed_at": "2026-10-08T17:04:08.024376Z",
+        "logout": true,
+        "visually_verified": false,
+        "phoenix_ws": "not_applicable"
+      },
+      "fake_upstream": {
+        "source_sha": "2b317be330432b40b48fec3a4bb0d108dc299da4",
+        "fixture_sha256": "9d1ab88ca294c4a446cce579e21a538e6a78f430b45770a71022c0a344093f6d",
+        "delay_ms": 0,
+        "provenance": "pinned staging configuration; administrative readback at acceptance"
+      }
+    },
+    "rust": {
+      "source_sha": "2d32a0395b1bae90cbd6a600b7cb802603ea795d",
+      "run_id": "37819626377",
+      "artifact": "../reports/h4yif/pilot-rust-37819626377/ttp-timings.json",
+      "stages_ms": {
+        "install": 317,
+        "lint-format": 3344,
+        "typecheck-compile": 701,
+        "tests": 5798,
+        "image-build": 32671,
+        "staging-deploy": 84481,
+        "staging-smoke": 2977
+      },
+      "timing_breakdown": {
+        "status": "complete",
+        "start_at": "2026-10-08T17:50:09Z",
+        "end_at": "2026-10-08T17:53:42.010391Z",
+        "total_ms": 213010.391,
+        "buckets_ms": {
+          "cache_restore": 46000.0,
+          "cache_save": 1000.0,
+          "dispatch": 3000.0,
+          "evidence_report_upload": 2237.55,
+          "handoff": 5000.0,
+          "job_finalization": 4000.0,
+          "job_overhead": 3520.046,
+          "job_teardown": 0.0,
+          "queue": 4000.0,
+          "setup": 14000.0,
+          "timed_stages": 130252.795,
+          "unattributed": 0.0
+        },
+        "source": "GitHub merged PR timestamp + workflow/jobs/steps API + local stage/smoke timestamps",
+        "precision": "GitHub job/step timestamps are whole seconds; adjacent setup/overhead buckets inherit that uncertainty",
+        "notes": [
+          "Buckets partition the interval without double counting",
+          "Dokploy queue/rebuild/readiness are already inside staging-deploy; not an extra bucket",
+          "Monotonic stage duration sum can differ slightly from clipped wall intervals",
+          "Image cleanup/final artifact upload after smoke are excluded from merge-to-smoke",
+          "Queue and handoff include scheduling delays; do not claim all are runner occupancy"
+        ]
+      },
+      "smoke": {
+        "started_at": "2026-10-08T17:53:39.124580Z",
+        "status": "success",
+        "checkpoint": "complete",
+        "oidc_scope_denial_proven": true,
+        "authentication_transport": "json_session_api",
+        "health": 200,
+        "login": 200,
+        "orders_html": 200,
+        "orders_api": 200,
+        "fixture_match": true,
+        "logout_attempted": true,
+        "logout": true,
+        "completed_at": "2026-10-08T17:53:42.010391Z",
+        "visually_verified": false,
+        "phoenix_ws": "not_applicable"
+      },
+      "fake_upstream": {
+        "source_sha": "2b317be330432b40b48fec3a4bb0d108dc299da4",
+        "fixture_sha256": "9d1ab88ca294c4a446cce579e21a538e6a78f430b45770a71022c0a344093f6d",
+        "delay_ms": 0,
+        "provenance": "pinned staging configuration; administrative readback at acceptance"
+      }
+    },
+    "phoenix": {
+      "source_sha": "204b1b80abfc47d8855b5423a8ccf5b87f7a2922",
+      "run_id": "37820307470",
+      "artifact": "../reports/h4yif/pilot-phoenix-37820307470/ttp-timings.json",
+      "stages_ms": {
+        "install": 1216,
+        "lint-format": 2062,
+        "typecheck-compile": 1467,
+        "tests": 5366,
+        "image-build": 6833,
+        "staging-deploy": 21440,
+        "staging-smoke": 2951
+      },
+      "timing_breakdown": {
+        "status": "complete",
+        "start_at": "2026-10-08T17:55:26Z",
+        "end_at": "2026-10-08T17:56:49.057921Z",
+        "total_ms": 83057.921,
+        "buckets_ms": {
+          "cache_restore": 5000.0,
+          "cache_save": 0.0,
+          "dispatch": 3000.0,
+          "evidence_report_upload": 2197.322,
+          "handoff": 4000.0,
+          "job_finalization": 4000.0,
+          "job_overhead": 4559.087,
+          "job_teardown": 1000.0,
+          "queue": 4000.0,
+          "setup": 14000.0,
+          "timed_stages": 41301.512,
+          "unattributed": 0.0
+        },
+        "source": "GitHub merged PR timestamp + workflow/jobs/steps API + local stage/smoke timestamps",
+        "precision": "GitHub job/step timestamps are whole seconds; adjacent setup/overhead buckets inherit that uncertainty",
+        "notes": [
+          "Buckets partition the interval without double counting",
+          "Dokploy queue/rebuild/readiness are already inside staging-deploy; not an extra bucket",
+          "Monotonic stage duration sum can differ slightly from clipped wall intervals",
+          "Image cleanup/final artifact upload after smoke are excluded from merge-to-smoke",
+          "Queue and handoff include scheduling delays; do not claim all are runner occupancy"
+        ]
+      },
+      "smoke": {
+        "started_at": "2026-10-08T17:56:46.196499Z",
+        "status": "success",
+        "checkpoint": "complete",
+        "oidc_scope_denial_proven": true,
+        "authentication_transport": "json_session_api",
+        "health": 200,
+        "login": 200,
+        "orders_html": 200,
+        "orders_api": 200,
+        "fixture_match": true,
+        "logout_attempted": true,
+        "logout": true,
+        "completed_at": "2026-10-08T17:56:49.057921Z",
+        "visually_verified": false,
+        "phoenix_ws": "separate_acceptance_probe"
+      },
+      "fake_upstream": {
+        "source_sha": "2b317be330432b40b48fec3a4bb0d108dc299da4",
+        "fixture_sha256": "9d1ab88ca294c4a446cce579e21a538e6a78f430b45770a71022c0a344093f6d",
+        "delay_ms": 0,
+        "provenance": "pinned staging configuration; administrative readback at acceptance"
+      }
+    }
+  },
+  "live_readback": "../reports/h4yif/acceptance/server-readback.json",
+  "http_readback": "../reports/h4yif/acceptance/http-readback.json",
+  "limitations": [
+    "These documentation-only pilots validate delivery, not comparative language performance. Cache states and historical queue differ.",
+    "TS pilot timing was enriched after completion using the same helper; original retained. Later TS push validates common JSON-session smoke.",
+    "Stage durations are monotonic; breakdown partitions wall time ending at smoke completion. GitHub steps have whole-second resolution.",
+    "CI-built image is not deployed: Dokploy rebuilds. CI image ID is known; remote deployment/image IDs not exposed to scoped webhook; separate administrative RO correlation retained.",
+    "Persistent runner OS user shared by checks/deploy is an accepted residual risk. HTTP control plane only over Tailscale.",
+    "Browser visually verified login pages only; authenticated orders through real HTTP and Phoenix LiveView WS, not visual."
+  ],
+  "current_revisions": {
+    "ts": {
+      "revision": "26dadebbfc725fb0db56c3f139bac0888fa2fb9e",
+      "healthz": 200,
+      "login": 200,
+      "tls_verified": true
+    },
+    "rust": {
+      "revision": "2d32a0395b1bae90cbd6a600b7cb802603ea795d",
+      "healthz": 200,
+      "login": 200,
+      "tls_verified": true
+    },
+    "phoenix": {
+      "revision": "204b1b80abfc47d8855b5423a8ccf5b87f7a2922",
+      "healthz": 200,
+      "login": 200,
+      "tls_verified": true
+    }
+  },
+  "production": {
+    "branch": "release/portal-phoenix",
+    "sha": "d3660de5f2d3ae1261265917b219da2c5a69dab7",
+    "last_deployment": "JX_rYv9E0gzCeNObpsEVe",
+    "container_unchanged": true,
+    "image_unchanged": true,
+    "no_production_redeploy": true
+  }
+}

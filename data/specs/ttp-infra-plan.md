@@ -304,3 +304,24 @@ exact-head checks passed; first push pipeline is in progress. Rust/Phoenix DRAFT
 matching deployed revision, timing JSON, trivial uncounted PR/merge, and browser
 acceptance remain required. The private fake itself is running healthy; authenticated
 internal GET returned the one synthetic order and the expected header/body hash.
+
+## Final infrastructure acceptance — 2026-10-08 18:00 UTC
+
+All three uncounted pilots are green. TS #12/run37813047465 (post-hoc timing
+enrichment retained separately), Rust #17/run37819626377, Phoenix #18/run37820307470.
+The shared JSON-session smoke correction and automatic timing are deployed to
+all three. Every complete timing partition has unattributed=0. No campaign
+feature trial has run; these pilot times are not comparative language results.
+
+Consolidated evidence: [ttp-infra-acceptance.md](ttp-infra-acceptance.md) and
+[ttp-infra-acceptance.json](ttp-infra-acceptance.json). Final RO server readback
+proves all four staging containers healthy, intended limits/networks, current
+service credential values absent from logs; production deployment/container/
+image unchanged. Current branch revisions: TS26dadebb, Rust2d32a039, Phoenix204b1b80.
+Frozen fake2b317be and production release d3660de5 unchanged. Phoenix real TLS/
+HTTP/LiveView join and Origin rejection proven. Login pages visually verified;
+authenticated orders HTTP/WS-only, accepted by GLaDOS#1325.
+
+Retain the failed Rust bootstrap37815283038: it exposed an infra smoke assumption,
+not an application fault. The same live artifact failed the old form probe and
+passed the common JSON-session probe. No application code was changed.

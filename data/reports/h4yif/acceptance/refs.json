@@ -1,0 +1,6 @@
+{
+  "observed_at": "2026-10-08T18:00Z",
+  "release/portal-phoenix": "d3660de5f2d3ae1261265917b219da2c5a69dab7",
+  "staging/ttp-fake": "2b317be330432b40b48fec3a4bb0d108dc299da4",
+  "source": "git ls-remote"
+}

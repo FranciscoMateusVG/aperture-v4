@@ -1,0 +1,727 @@
+{
+  "schema_version": 1,
+  "fake_upstream": {
+    "source_sha": "2b317be330432b40b48fec3a4bb0d108dc299da4",
+    "fixture_sha256": "9d1ab88ca294c4a446cce579e21a538e6a78f430b45770a71022c0a344093f6d",
+    "delay_ms": 0,
+    "provenance": "pinned staging configuration; administrative readback at acceptance"
+  },
+  "variant": "rust",
+  "source_sha": "1e6a2fc3998610b643e2791f95c5a68c3238b6ce",
+  "repo": "FranciscoMateusVG/frame",
+  "event": "push",
+  "branch": "portal-rust",
+  "run_id": "37818054858",
+  "run_attempt": "1",
+  "runner": "frame-ttp-mini",
+  "setup_at": "2026-10-08T17:38:04.917497Z",
+  "toolchains": [
+    "rustc 1.94.1 (e408947bf 2026-03-25)",
+    "cargo 1.94.1 (29ea6fb6a 2026-03-24)"
+  ],
+  "stages": [
+    {
+      "id": "install",
+      "started_at": "2026-10-08T17:38:50.076633Z",
+      "finished_at": "2026-10-08T17:38:50.390511Z",
+      "duration_ms": 314,
+      "status": "success",
+      "exit_code": 0,
+      "admission_wait": {
+        "started_at": "2026-10-08T17:38:50.049049Z",
+        "finished_at": "2026-10-08T17:38:50.076617Z"
+      },
+      "external_contention": false
+    },
+    {
+      "id": "lint-format",
+      "started_at": "2026-10-08T17:38:50.509786Z",
+      "finished_at": "2026-10-08T17:38:54.037313Z",
+      "duration_ms": 3528,
+      "status": "success",
+      "exit_code": 0,
+      "admission_wait": {
+        "started_at": "2026-10-08T17:38:50.482503Z",
+        "finished_at": "2026-10-08T17:38:50.509758Z"
+      },
+      "external_contention": false
+    },
+    {
+      "id": "typecheck-compile",
+      "started_at": "2026-10-08T17:38:54.157659Z",
+      "finished_at": "2026-10-08T17:38:54.744297Z",
+      "duration_ms": 587,
+      "status": "success",
+      "exit_code": 0,
+      "admission_wait": {
+        "started_at": "2026-10-08T17:38:54.129424Z",
+        "finished_at": "2026-10-08T17:38:54.157632Z"
+      },
+      "external_contention": false
+    },
+    {
+      "id": "tests",
+      "started_at": "2026-10-08T17:38:54.862632Z",
+      "finished_at": "2026-10-08T17:39:00.519236Z",
+      "duration_ms": 5657,
+      "status": "success",
+      "exit_code": 0,
+      "admission_wait": {
+        "started_at": "2026-10-08T17:38:54.835710Z",
+        "finished_at": "2026-10-08T17:38:54.862613Z"
+      },
+      "external_contention": false
+    },
+    {
+      "id": "image-build",
+      "started_at": "2026-10-08T17:39:37.560365Z",
+      "finished_at": "2026-10-08T17:40:10.808892Z",
+      "duration_ms": 33249,
+      "status": "success",
+      "exit_code": 0,
+      "admission_wait": {
+        "started_at": "2026-10-08T17:39:37.533009Z",
+        "finished_at": "2026-10-08T17:39:37.560343Z"
+      },
+      "external_contention": false
+    },
+    {
+      "id": "staging-deploy",
+      "started_at": "2026-10-08T17:40:10.951268Z",
+      "finished_at": "2026-10-08T17:41:34.719342Z",
+      "duration_ms": 83769,
+      "status": "success",
+      "exit_code": 0,
+      "admission_wait": {
+        "started_at": "2026-10-08T17:40:10.924129Z",
+        "finished_at": "2026-10-08T17:40:10.951253Z"
+      },
+      "external_contention": false
+    },
+    {
+      "id": "staging-smoke",
+      "started_at": "2026-10-08T17:41:34.864347Z",
+      "finished_at": "2026-10-08T17:41:37.833584Z",
+      "duration_ms": 2969,
+      "status": "success",
+      "exit_code": 0,
+      "admission_wait": {
+        "started_at": "2026-10-08T17:41:34.838114Z",
+        "finished_at": "2026-10-08T17:41:34.864327Z"
+      },
+      "external_contention": false
+    }
+  ],
+  "comparison_valid": true,
+  "cache_hit": "true",
+  "job_status_at_report": "success",
+  "image": {
+    "local_id": "sha256:f64b0189e0afda2ee5ccf577913d6dc747f9a46e4afc86bb728696ac1fd22af8",
+    "publish": "not_performed",
+    "platform": "linux/arm64"
+  },
+  "deployment": {
+    "requested_sha": "1e6a2fc3998610b643e2791f95c5a68c3238b6ce",
+    "requested_at": "2026-10-08T17:40:12.695595Z",
+    "deployment_id": null,
+    "remote_image_id": null,
+    "finished_at": null,
+    "remote_metadata_status": "not_exposed",
+    "healthy_at": "2026-10-08T17:41:34.683157Z",
+    "accepted_at": "2026-10-08T17:40:13.245173Z",
+    "observed_sha": "1e6a2fc3998610b643e2791f95c5a68c3238b6ce",
+    "status": "healthy_revision_observed"
+  },
+  "smoke": {
+    "started_at": "2026-10-08T17:41:34.920453Z",
+    "status": "success",
+    "checkpoint": "complete",
+    "oidc_scope_denial_proven": true,
+    "authentication_transport": "json_session_api",
+    "health": 200,
+    "login": 200,
+    "orders_html": 200,
+    "orders_api": 200,
+    "fixture_match": true,
+    "logout_attempted": true,
+    "logout": true,
+    "completed_at": "2026-10-08T17:41:37.800660Z",
+    "visually_verified": false,
+    "phoenix_ws": "not_applicable"
+  },
+  "report_at": "2026-10-08T17:41:38.147297Z",
+  "workflow_created_at": "2026-10-08T17:37:53Z",
+  "workflow_started_at": "2026-10-08T17:37:53Z",
+  "github_jobs": [
+    {
+      "name": "checks",
+      "started_at": "2026-10-08T17:37:56Z",
+      "completed_at": "2026-10-08T17:39:24Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "started_at": "2026-10-08T17:37:59Z",
+          "completed_at": "2026-10-08T17:38:02Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "started_at": "2026-10-08T17:38:02Z",
+          "completed_at": "2026-10-08T17:38:04Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "setup",
+          "started_at": "2026-10-08T17:38:04Z",
+          "completed_at": "2026-10-08T17:38:04Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "infrastructure-self-tests",
+          "started_at": "2026-10-08T17:38:04Z",
+          "completed_at": "2026-10-08T17:38:05Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "cache",
+          "started_at": "2026-10-08T17:38:05Z",
+          "completed_at": "2026-10-08T17:38:49Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "install",
+          "started_at": "2026-10-08T17:38:49Z",
+          "completed_at": "2026-10-08T17:38:50Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint-format",
+          "started_at": "2026-10-08T17:38:50Z",
+          "completed_at": "2026-10-08T17:38:54Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "typecheck-compile",
+          "started_at": "2026-10-08T17:38:54Z",
+          "completed_at": "2026-10-08T17:38:54Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "tests",
+          "started_at": "2026-10-08T17:38:54Z",
+          "completed_at": "2026-10-08T17:39:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "timing-report",
+          "started_at": "2026-10-08T17:39:00Z",
+          "completed_at": "2026-10-08T17:39:01Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "timing-artifact",
+          "started_at": "2026-10-08T17:39:01Z",
+          "completed_at": "2026-10-08T17:39:03Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post cache",
+          "started_at": "2026-10-08T17:39:03Z",
+          "completed_at": "2026-10-08T17:39:04Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "started_at": "2026-10-08T17:39:04Z",
+          "completed_at": "2026-10-08T17:39:04Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "started_at": "2026-10-08T17:39:04Z",
+          "completed_at": "2026-10-08T17:39:05Z",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "deploy",
+      "started_at": "2026-10-08T17:39:28Z",
+      "completed_at": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "started_at": "2026-10-08T17:39:30Z",
+          "completed_at": "2026-10-08T17:39:33Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "started_at": "2026-10-08T17:39:33Z",
+          "completed_at": "2026-10-08T17:39:35Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "setup",
+          "started_at": "2026-10-08T17:39:35Z",
+          "completed_at": "2026-10-08T17:39:35Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "checks-evidence",
+          "started_at": "2026-10-08T17:39:35Z",
+          "completed_at": "2026-10-08T17:39:37Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "validate-checks-evidence",
+          "started_at": "2026-10-08T17:39:37Z",
+          "completed_at": "2026-10-08T17:39:37Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "image-build",
+          "started_at": "2026-10-08T17:39:37Z",
+          "completed_at": "2026-10-08T17:40:10Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "staging-deploy",
+          "started_at": "2026-10-08T17:40:10Z",
+          "completed_at": "2026-10-08T17:41:34Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "staging-smoke",
+          "started_at": "2026-10-08T17:41:34Z",
+          "completed_at": "2026-10-08T17:41:37Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "image-cleanup",
+          "started_at": "2026-10-08T17:41:37Z",
+          "completed_at": "2026-10-08T17:41:38Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "timing-report",
+          "started_at": "2026-10-08T17:41:38Z",
+          "completed_at": null,
+          "conclusion": null
+        },
+        {
+          "name": "timing-artifact",
+          "started_at": null,
+          "completed_at": null,
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "started_at": null,
+          "completed_at": null,
+          "conclusion": null
+        }
+      ]
+    }
+  ],
+  "github_job": {
+    "started_at": "2026-10-08T17:39:28Z",
+    "completed_at": null,
+    "steps": [
+      {
+        "name": "Set up job",
+        "started_at": "2026-10-08T17:39:30Z",
+        "completed_at": "2026-10-08T17:39:33Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "started_at": "2026-10-08T17:39:33Z",
+        "completed_at": "2026-10-08T17:39:35Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "setup",
+        "started_at": "2026-10-08T17:39:35Z",
+        "completed_at": "2026-10-08T17:39:35Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "checks-evidence",
+        "started_at": "2026-10-08T17:39:35Z",
+        "completed_at": "2026-10-08T17:39:37Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "validate-checks-evidence",
+        "started_at": "2026-10-08T17:39:37Z",
+        "completed_at": "2026-10-08T17:39:37Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "image-build",
+        "started_at": "2026-10-08T17:39:37Z",
+        "completed_at": "2026-10-08T17:40:10Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "staging-deploy",
+        "started_at": "2026-10-08T17:40:10Z",
+        "completed_at": "2026-10-08T17:41:34Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "staging-smoke",
+        "started_at": "2026-10-08T17:41:34Z",
+        "completed_at": "2026-10-08T17:41:37Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "image-cleanup",
+        "started_at": "2026-10-08T17:41:37Z",
+        "completed_at": "2026-10-08T17:41:38Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "timing-report",
+        "started_at": "2026-10-08T17:41:38Z",
+        "completed_at": null,
+        "conclusion": null
+      },
+      {
+        "name": "timing-artifact",
+        "started_at": null,
+        "completed_at": null,
+        "conclusion": null
+      },
+      {
+        "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "started_at": null,
+        "completed_at": null,
+        "conclusion": null
+      }
+    ]
+  },
+  "merged_at": "2026-10-08T17:37:49Z",
+  "timing_breakdown": {
+    "status": "complete",
+    "start_at": "2026-10-08T17:37:49Z",
+    "end_at": "2026-10-08T17:41:37.800660Z",
+    "total_ms": 228800.66,
+    "buckets_ms": {
+      "cache_restore": 44000.0,
+      "cache_save": 1000.0,
+      "dispatch": 4000.0,
+      "evidence_report_upload": 2480.764,
+      "handoff": 4000.0,
+      "job_finalization": 19000.0,
+      "job_overhead": 7282.335,
+      "job_teardown": 1000.0,
+      "queue": 3000.0,
+      "setup": 13000.0,
+      "timed_stages": 130037.561,
+      "unattributed": 0.0
+    },
+    "source": "GitHub merged PR timestamp + workflow/jobs/steps API + local stage/smoke timestamps",
+    "precision": "GitHub job/step timestamps are whole seconds; adjacent setup/overhead buckets inherit that uncertainty",
+    "notes": [
+      "Buckets partition the interval without double counting",
+      "Dokploy queue/rebuild/readiness are already inside staging-deploy; not an extra bucket",
+      "Monotonic stage duration sum can differ slightly from clipped wall intervals",
+      "Image cleanup/final artifact upload after smoke are excluded from merge-to-smoke",
+      "Queue and handoff include scheduling delays; do not claim all are runner occupancy"
+    ]
+  },
+  "checks_job": {
+    "schema_version": 1,
+    "fake_upstream": {
+      "source_sha": "2b317be330432b40b48fec3a4bb0d108dc299da4",
+      "fixture_sha256": "9d1ab88ca294c4a446cce579e21a538e6a78f430b45770a71022c0a344093f6d",
+      "delay_ms": 0,
+      "provenance": "pinned staging configuration; administrative readback at acceptance"
+    },
+    "variant": "rust",
+    "source_sha": "1e6a2fc3998610b643e2791f95c5a68c3238b6ce",
+    "repo": "FranciscoMateusVG/frame",
+    "event": "push",
+    "branch": "portal-rust",
+    "run_id": "37818054858",
+    "run_attempt": "1",
+    "runner": "frame-ttp-mini",
+    "setup_at": "2026-10-08T17:38:04.917497Z",
+    "toolchains": [
+      "rustc 1.94.1 (e408947bf 2026-03-25)",
+      "cargo 1.94.1 (29ea6fb6a 2026-03-24)"
+    ],
+    "stages": [
+      {
+        "id": "install",
+        "started_at": "2026-10-08T17:38:50.076633Z",
+        "finished_at": "2026-10-08T17:38:50.390511Z",
+        "duration_ms": 314,
+        "status": "success",
+        "exit_code": 0,
+        "admission_wait": {
+          "started_at": "2026-10-08T17:38:50.049049Z",
+          "finished_at": "2026-10-08T17:38:50.076617Z"
+        },
+        "external_contention": false
+      },
+      {
+        "id": "lint-format",
+        "started_at": "2026-10-08T17:38:50.509786Z",
+        "finished_at": "2026-10-08T17:38:54.037313Z",
+        "duration_ms": 3528,
+        "status": "success",
+        "exit_code": 0,
+        "admission_wait": {
+          "started_at": "2026-10-08T17:38:50.482503Z",
+          "finished_at": "2026-10-08T17:38:50.509758Z"
+        },
+        "external_contention": false
+      },
+      {
+        "id": "typecheck-compile",
+        "started_at": "2026-10-08T17:38:54.157659Z",
+        "finished_at": "2026-10-08T17:38:54.744297Z",
+        "duration_ms": 587,
+        "status": "success",
+        "exit_code": 0,
+        "admission_wait": {
+          "started_at": "2026-10-08T17:38:54.129424Z",
+          "finished_at": "2026-10-08T17:38:54.157632Z"
+        },
+        "external_contention": false
+      },
+      {
+        "id": "tests",
+        "started_at": "2026-10-08T17:38:54.862632Z",
+        "finished_at": "2026-10-08T17:39:00.519236Z",
+        "duration_ms": 5657,
+        "status": "success",
+        "exit_code": 0,
+        "admission_wait": {
+          "started_at": "2026-10-08T17:38:54.835710Z",
+          "finished_at": "2026-10-08T17:38:54.862613Z"
+        },
+        "external_contention": false
+      },
+      {
+        "id": "image-build",
+        "status": "skipped"
+      },
+      {
+        "id": "staging-deploy",
+        "status": "skipped"
+      },
+      {
+        "id": "staging-smoke",
+        "status": "skipped"
+      }
+    ],
+    "comparison_valid": true,
+    "cache_hit": "true",
+    "job_status_at_report": "success",
+    "image": null,
+    "deployment": null,
+    "smoke": null,
+    "report_at": "2026-10-08T17:39:00.632130Z",
+    "workflow_created_at": "2026-10-08T17:37:53Z",
+    "workflow_started_at": "2026-10-08T17:37:53Z",
+    "github_jobs": [
+      {
+        "name": "checks",
+        "started_at": "2026-10-08T17:37:56Z",
+        "completed_at": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "started_at": "2026-10-08T17:37:59Z",
+            "completed_at": "2026-10-08T17:38:02Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "started_at": "2026-10-08T17:38:02Z",
+            "completed_at": "2026-10-08T17:38:04Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "setup",
+            "started_at": "2026-10-08T17:38:04Z",
+            "completed_at": "2026-10-08T17:38:04Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "infrastructure-self-tests",
+            "started_at": "2026-10-08T17:38:04Z",
+            "completed_at": "2026-10-08T17:38:05Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "cache",
+            "started_at": "2026-10-08T17:38:05Z",
+            "completed_at": "2026-10-08T17:38:49Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "install",
+            "started_at": "2026-10-08T17:38:49Z",
+            "completed_at": "2026-10-08T17:38:50Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "lint-format",
+            "started_at": "2026-10-08T17:38:50Z",
+            "completed_at": "2026-10-08T17:38:54Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "typecheck-compile",
+            "started_at": "2026-10-08T17:38:54Z",
+            "completed_at": "2026-10-08T17:38:54Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "tests",
+            "started_at": "2026-10-08T17:38:54Z",
+            "completed_at": "2026-10-08T17:39:00Z",
+            "conclusion": "success"
+          },
+          {
+            "name": "timing-report",
+            "started_at": "2026-10-08T17:39:00Z",
+            "completed_at": null,
+            "conclusion": null
+          },
+          {
+            "name": "timing-artifact",
+            "started_at": null,
+            "completed_at": null,
+            "conclusion": null
+          },
+          {
+            "name": "Post cache",
+            "started_at": null,
+            "completed_at": null,
+            "conclusion": null
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "started_at": null,
+            "completed_at": null,
+            "conclusion": null
+          }
+        ]
+      }
+    ],
+    "github_job": {
+      "started_at": "2026-10-08T17:37:56Z",
+      "completed_at": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "started_at": "2026-10-08T17:37:59Z",
+          "completed_at": "2026-10-08T17:38:02Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "started_at": "2026-10-08T17:38:02Z",
+          "completed_at": "2026-10-08T17:38:04Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "setup",
+          "started_at": "2026-10-08T17:38:04Z",
+          "completed_at": "2026-10-08T17:38:04Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "infrastructure-self-tests",
+          "started_at": "2026-10-08T17:38:04Z",
+          "completed_at": "2026-10-08T17:38:05Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "cache",
+          "started_at": "2026-10-08T17:38:05Z",
+          "completed_at": "2026-10-08T17:38:49Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "install",
+          "started_at": "2026-10-08T17:38:49Z",
+          "completed_at": "2026-10-08T17:38:50Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint-format",
+          "started_at": "2026-10-08T17:38:50Z",
+          "completed_at": "2026-10-08T17:38:54Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "typecheck-compile",
+          "started_at": "2026-10-08T17:38:54Z",
+          "completed_at": "2026-10-08T17:38:54Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "tests",
+          "started_at": "2026-10-08T17:38:54Z",
+          "completed_at": "2026-10-08T17:39:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "timing-report",
+          "started_at": "2026-10-08T17:39:00Z",
+          "completed_at": null,
+          "conclusion": null
+        },
+        {
+          "name": "timing-artifact",
+          "started_at": null,
+          "completed_at": null,
+          "conclusion": null
+        },
+        {
+          "name": "Post cache",
+          "started_at": null,
+          "completed_at": null,
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "started_at": null,
+          "completed_at": null,
+          "conclusion": null
+        }
+      ]
+    },
+    "timing_breakdown": {
+      "status": "unavailable",
+      "reason": "merge/workflow/jobs/smoke metadata missing"
+    },
+    "checks_job": null,
+    "image_cleanup": null,
+    "limits": [
+      "GitHub concurrency may cancel pending runs; retain cancellation metadata, not replacement samples",
+      "CI image is not the image rebuilt by Dokploy",
+      "Webhook does not expose deployment ID, remote image ID, or internal finishedAt",
+      "Artifact upload and workflow completion occur after this report; retain GitHub run metadata",
+      "Runner death/offline can prevent artifact publication; missing evidence is not success"
+    ]
+  },
+  "image_cleanup": {
+    "completed_at": "2026-10-08T17:41:38.050670Z",
+    "status": "removed"
+  },
+  "limits": [
+    "GitHub concurrency may cancel pending runs; retain cancellation metadata, not replacement samples",
+    "CI image is not the image rebuilt by Dokploy",
+    "Webhook does not expose deployment ID, remote image ID, or internal finishedAt",
+    "Artifact upload and workflow completion occur after this report; retain GitHub run metadata",
+    "Runner death/offline can prevent artifact publication; missing evidence is not success"
+  ]
+}
