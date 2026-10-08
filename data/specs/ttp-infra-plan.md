@@ -76,6 +76,12 @@ credentials. Trusted post-merge deployment needs a staging-only operational iden
 an admin production credential must not be placed on the runner or in repo code.
 Runner registration and token lifetime must be handled without secret output.
 
+Milestone 2: `frame-ttp-mini` is now registered and online, labels
+`self-hosted/macOS/ARM64/frame-ttp`, at `mini:~/actions-runner-frame`. It uses the
+native user LaunchAgent and the existing 2.337.0 distribution, without copying
+another runner's configuration or credentials. Incluir runners were untouched.
+The registration token was consumed ephemerally by the native config command.
+
 ## 3. Three staging services and one shared fake
 
 Approved proposed hosts:
@@ -85,14 +91,18 @@ Approved proposed hosts:
 - `staging-grafica-phoenix.programaincluir.org`
 
 Create three new Dokploy compose services and one shared upstream fake after a
-read-only capacity inventory of Xerox. Set equal resource limits adequate for all
-three runtimes; do not blindly copy production Phoenix's 256 MiB cap to TypeScript.
+read-only capacity inventory of Xerox. Inventory: approximately 12.3 GiB available
+RAM and 46 GiB free disk on Xerox; 29 GiB free disk on the Mini. GLaDOS #1258 approved
+512 MiB and 0.5 CPU per portal, 256 MiB and 0.5 CPU for the fake; builds serialized.
 One replica per portal, in-memory session state, no production database.
 
 Use a dedicated private TTP network, never the Incluir/Hono network. The fake has
 no public route or published host port. Portals use only the fake's internal origin,
 with synthetic credentials distinct from production. Verify effective environment
 and network membership, not merely the compose source.
+Use Dokploy's native `isolatedDeployment=true` for each portal's ingress network,
+so Traefik can reach it without attaching it to the shared production network.
+The external shared `frame-ttp-private` network must remain internal to TTP.
 
 Reuse `fake-print-upstream` from the benchmark, with a minimal versioned container
 entrypoint, frozen synthetic fixtures and recorded source/fixture hashes. Same fake,
@@ -102,9 +112,13 @@ changes rather than infra packaging, ask GLaDOS to assign the builder.
 
 ## 4. Deployment gate and artifact truth
 
-Staging `autoDeploy=false`: a branch webhook must not race ahead of CI. The approved
-workflow triggers the corresponding staging compose only after gates pass, follows
-its deployment ID, then verifies the actual running source/artifact.
+**Amendment approved in GLaDOS #1266:** the installed Dokploy v0.30.2 rejects its
+per-compose webhook when `autoDeploy=false`. New staging services instead use
+`sourceType=git`, the public repository URL, no GitHub App linkage, and
+`autoDeploy=true` to accept only the service-specific webhook. The global GitHub
+App handler selects `sourceType=github`, so ordinary pushes do not bypass CI on
+these services. The workflow invokes the scoped webhook after gates pass and
+verifies the source revision of the actual running app.
 
 Initial proposal preserves Dokploy's native build path: CI `image-build` validates
 the Dockerfile on the Mini; Dokploy rebuilds during `staging-deploy`. Report that
@@ -112,9 +126,18 @@ second build explicitly. This is **not** immutable promotion of the CI-built ima
 No new registry is assumed or silently introduced. Image publish is recorded as
 `not_performed`, not assigned a fictional zero-duration successful event.
 
-Verify the installed Dokploy version's exact-SHA targeting capability before
-implementation. Concurrent branch changes or a served SHA different from the
-requested SHA must fail/invalidate the run, never be silently reported as success.
+Source audit of v0.30.2: the webhook's SHA is log metadata, NOT a checkout pin;
+the build clones the configured branch HEAD. Concurrent branch changes or a served
+SHA different from the requested SHA must fail/invalidate the run, never be
+silently reported as success. The compose builder does not automatically inject
+that source SHA as a build arg.
+
+Wheatley owns `aperture-v5zq0`: `GET /version` returns `{revision}` from a constant
+baked into each image. CI passes `--build-arg BUILD_SHA=$GITHUB_SHA`; when no arg
+is supplied, the Dockerfile derives it from narrowly admitted `.git/HEAD`, refs
+and packed-refs metadata. Never admit `.git/config`, follow worktree pointer files,
+or include any `.git` in final images. Assert that absence in the image test.
+Runtime env cannot override the version. Unknown revisions fail staging smoke.
 If immutable image promotion requires another service/tool, propose it separately.
 
 ## 5. Secrets and smoke
@@ -123,6 +146,26 @@ Generate staging passwords/tokens, store only in Dokploy/Infisical, fetch epheme
 in the trusted smoke path. No values in YAML, command arguments, logs, report JSON,
 screenshots or task notes. Confirm a staging-scoped access mechanism before wiring
 the workflow; do not solve access by lending it the production admin token.
+
+OIDC is supported by the existing Infisical and configured without a bootstrap
+secret in GitHub. Configuration is not yet a successful workflow authentication:
+that remains a pilot acceptance gate.
+
+- Isolated project: `frame-ttp-staging`, ID `a6731202-78c1-47b0-b440-7175362284d5`.
+- Machine identity: `frame-ttp-ci`, ID `17fac71f-97ad-4e77-b4bd-4aab818968ae`;
+  organization role `no-access`.
+- Custom role `ttp-staging-reader`: read/readValue of secrets only at `/` in the
+  project's `staging` environment, no writes or production-project membership.
+- OIDC issuer/discovery: `https://token.actions.githubusercontent.com`;
+  audience `https://github.com/FranciscoMateusVG`; subject
+  `repo:FranciscoMateusVG/frame:environment:ttp-staging`; bound repository,
+  event `push`, and ref `refs/heads/portal-*`; token TTL/max TTL 600 seconds.
+- GitHub Environment `ttp-staging` has exact deployment branch policies for
+  `portal-ts`, `portal-rust`, `portal-phoenix`. No GitHub secret was stored;
+  environment variables hold only endpoint/identity/project/environment metadata.
+- Three generated portal password keys and one fake service-token key were stored
+  directly in Infisical staging and round-trip verified without emitting values.
+- Prove OIDC login and scope-denial behavior in the real pilot before claiming ready.
 
 Common smoke:
 
@@ -161,6 +204,23 @@ Use UTC timestamps and monotonic local duration measurements. Distinguish queue,
 execution, deployment, readiness and smoke completion. Setup, cache restore/save,
 artifact upload and any Dokploy rebuild must not disappear from end-to-end totals.
 Clock uncertainty between GitHub, Mini and Xerox is documented rather than hidden.
+
+**Observability limit, agreed with Wheatley #1274:** the scoped webhook response
+does not expose deployment ID or internal timestamps; `/version` proves source
+revision, not image identity. CI therefore records those unavailable fields as
+null with `not_exposed`, never estimates them as exact events. Webhook requested/
+accepted, first matching health+revision (`healthy_at`), and `smoke.completed_at`
+are directly observable. Accepted-to-healthy includes the opaque Dokploy rebuild.
+The local CI image ID is known. Administrative read-only correlation of remote
+deployment/image records is a separate acceptance observation, not a reason to
+give CI a general Dokploy token.
+
+Source references for the installed version's behavior:
+
+- [Per-compose webhook](https://github.com/Dokploy/dokploy/blob/v0.30.2/apps/dokploy/pages/api/deploy/compose/%5BrefreshToken%5D.ts)
+- [Global GitHub handler](https://github.com/Dokploy/dokploy/blob/v0.30.2/apps/dokploy/pages/api/deploy/github.ts)
+- [Compose builder](https://github.com/Dokploy/dokploy/blob/v0.30.2/packages/server/src/utils/builders/compose.ts)
+- [Infisical OIDC](https://infisical.com/docs/documentation/platform/identities/oidc-auth/general)
 
 ## 7. Acceptance, operations and remaining gates
 
