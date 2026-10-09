@@ -60,3 +60,17 @@ New approved SHA **662d6bbcc8a4b3cb268b8bb05cb747a3c9e7f4c5**, Addendum 4 PASS. 
 662d6bb OFF probes: tool pass:true (6821 ms; admitted/after=1, full context); none pass:true (3909 ms); both openclaw. Exact inventories 25/1; probe transcripts cleaned. Abort remains pass:false/no_tool_call, but settles 138 ms after cancellation with inflight=0 (known flake authorized in #1751). Metadata-only evidence: probes-662d6bb.json.
 
 **662d6bb ON at 2026-10-09T18:21:02.465Z**: plugin loaded, Slack configured/running, no SERVICE_DOWN since final startup, no codex-home; activation-662d6bb.json. Supervised live canonical-equality/PRIVATE follow-up gate remains pending. GLaDOS notified; no inferred live acceptance.
+
+## Supervised attempt — NOT accepted (GLaDOS #1757)
+
+Read-only log check after 662d6bb ON:
+- 18:24:19.553Z: done, kind=dm, reason=ok.
+- 18:24:19.557Z: job profile=PUBLIC, outcome=ok, 6913ms.
+- 18:25:04.915Z: drop reason=stale. No second PRIVATE job in this interval.
+
+Read-only GET of the latest 10 self-chat messages + SQLite query-only/HMAC lookup at 18:30:16.790Z:
+- The new API reply timestamped 18:24:18Z has exact AND canonical sent-ledger hit, recorded after this deploy. This proves the new canonical receipt lookup against actual history, but not PRIVATE routing of a follow-up.
+- Two entries matching the authorized neutral synthetic text (timestamps 18:09:25Z and 18:11:04Z) remain in the last 10. They now report **source=app**, whereas the unique recent matches immediately after each send reported **source=api**. Raw IDs were not retained to compare across these snapshots; identification uses the neutral text and send-time window. This is a serious provenance-stability anomaly, not a proven safe G-src.
+- No IDs, HMAC digests, keys, body contents or credentials retained. Metadata-only readback in live-smoke-readback-1.json.
+- Reported immediately to GLaDOS #1759 and Wheatley #1760; requested authorization to switch OFF. No remedial mutation performed pending authorization.
+- Task remains OPEN/in_progress; no claim of successful PRIVATE follow-up.
