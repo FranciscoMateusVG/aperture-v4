@@ -39,3 +39,24 @@ Existing surgical script dry-run and apply exit 0; config comparison confirms on
 Pending: supervised group-history question and PRIVATE ask → actual registered answer → follow-up PRIVATE with omission/digest-hit proof. The send/history shape mismatch is a known remaining risk; installation/ON is not full functional acceptance. vision_verified:false, visually_verified:false.
 
 Final gateway readback: started enabled:true at **2026-10-09T18:11:31.928Z**, plugin loaded, Slack configured/running; zero SERVICE_DOWN since this startup, no codex-home. Readback completed 18:11:51.796851Z. Config reload caused an earlier ON start at 18:11:14.946Z before the explicit restart; the final fresh process is the 18:11:31.928Z one.
+
+## Canonical receipt update — authorization #1751
+
+New approved SHA **662d6bbcc8a4b3cb268b8bb05cb747a3c9e7f4c5**, Addendum 4 PASS. Read the complete context/service delta: raw receipts are bound only at successful send to the code-owned self-chat destination; lookup never borrows a raw stanza. Existing raw rows are not backfilled.
+
+- Exact-source isolated suite on actual gateway Node v25.9.0: **164/164 pass**, 0 fail/cancel/skip, 4005.3785 ms, exit 0.
+- OFF/quiescent; state integrity ok, 8 done + 2 failed claims, 0 effects/active claims/open handles; no gateway listener.
+- Fresh protected Mini backups, mode 0600:
+  - ~/.openclaw/openclaw.json.pre-t23ld-662-on-20261009-181927Z
+  - ~/.openclaw/openclaw.json.pre-t23ld-662-off-20261009-181931Z
+  - ~/openclaw-migration-backups/hermes-t23ld-662-src-20261009-181931Z.tgz (28511 bytes)
+  - ~/openclaw-migration-backups/hermes-t23ld-662-state-20261009-181931Z.tgz (2261 bytes)
+- All 12 deployed modules hash-matched approved source; transform installed, restarted OFF.
+  - context.mjs SHA256: 69d69a808d2e73b30d4b243643d6b0e7bf82768a7804d4bf4959789d4560e57c
+  - service.mjs SHA256: 210b2dda620788c9f25915ca55dccf4486214c5257ce14864d1d11826222e700
+- Prior live G-src source=api evidence reused; no third synthetic message sent.
+- Previous synthetic API messages AND old raw-receipt replies must leave the last-ten window before the private follow-up smoke. No ledger backfill or history deletion.
+
+662d6bb OFF probes: tool pass:true (6821 ms; admitted/after=1, full context); none pass:true (3909 ms); both openclaw. Exact inventories 25/1; probe transcripts cleaned. Abort remains pass:false/no_tool_call, but settles 138 ms after cancellation with inflight=0 (known flake authorized in #1751). Metadata-only evidence: probes-662d6bb.json.
+
+**662d6bb ON at 2026-10-09T18:21:02.465Z**: plugin loaded, Slack configured/running, no SERVICE_DOWN since final startup, no codex-home; activation-662d6bb.json. Supervised live canonical-equality/PRIVATE follow-up gate remains pending. GLaDOS notified; no inferred live acceptance.

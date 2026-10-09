@@ -1,0 +1,13 @@
+{
+  "checked_at": "2026-10-09T18:21:10.052216+00:00",
+  "started_at": "2026-10-09T15:21:02.465-03:00",
+  "enabled": true,
+  "plugin_loaded": true,
+  "slack": {
+    "configured": true,
+    "running": true
+  },
+  "service_down_since_start": 0,
+  "codex_home_absent": true,
+  "source_sha": "662d6bbcc8a4b3cb268b8bb05cb747a3c9e7f4c5"
+}
