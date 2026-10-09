@@ -1,0 +1,5 @@
+{
+  "checked_at": "2026-10-09T15:25:51.187348+00:00",
+  "runs": [],
+  "scope": "Incluir Actions since T0 + each stage admission/contention probes; not proof against arbitrary unmonitored manual workloads"
+}

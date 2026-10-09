@@ -1,0 +1,151 @@
+{
+  "trial_id": "ttp1-ts",
+  "result": "accepted_http_feature_smoke",
+  "task_id": "aperture-kbqjh",
+  "start_message_id": 1580,
+  "T0": "2026-10-09T14:48:41.788Z",
+  "T1": "2026-10-09T15:24:13.730151Z",
+  "ttp_seconds": 2131.942151,
+  "merge_at": "2026-10-09T15:22:44Z",
+  "merge_to_smoke_seconds": 89.73015099999999,
+  "baseline_sha": "4eb141d7d9a5bfac57c4972480a4b5bec8bcd4dd",
+  "head_sha": "884e977abea3487513e0e63d9a6c1bb78835a888",
+  "merge_sha": "8ab20741e8bfec807cec4b5d844edca94040d322",
+  "pull_request": 23,
+  "push_run_id": 37951288414,
+  "run_attempt": 1,
+  "comparison_valid_in_measured_boundaries": true,
+  "cache_profile": "baseline-warm",
+  "cache_hit": "true",
+  "stage_seconds": {
+    "install": 2.898,
+    "lint-format": 3.47,
+    "typecheck-compile": 1.617,
+    "tests": 5.361,
+    "image-build": 5.143,
+    "staging-deploy": 14.744,
+    "staging-smoke": 3.677
+  },
+  "merge_to_smoke_buckets_seconds": {
+    "cache_restore": 12.0,
+    "cache_save": 0.0,
+    "dispatch": 3.0,
+    "evidence_report_upload": 2.876,
+    "handoff": 4.0,
+    "job_finalization": 4.0,
+    "job_overhead": 4.980373999999999,
+    "job_teardown": 1.0,
+    "queue": 3.0,
+    "setup": 18.0,
+    "timed_stages": 36.873777000000004,
+    "unattributed": 0.0
+  },
+  "ci_attempts": [
+    {
+      "id": 37951288414,
+      "event": "push",
+      "head_branch": "portal-ts",
+      "head_sha": "8ab20741e8bfec807cec4b5d844edca94040d322",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-10-09T15:22:47Z",
+      "updated_at": "2026-10-09T15:24:22Z",
+      "run_started_at": "2026-10-09T15:22:47Z",
+      "html_url": "https://github.com/FranciscoMateusVG/frame/actions/runs/37951288414"
+    },
+    {
+      "id": 37950889682,
+      "event": "pull_request",
+      "head_branch": "team/ttp1-ts/coder",
+      "head_sha": "884e977abea3487513e0e63d9a6c1bb78835a888",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-10-09T15:19:39Z",
+      "updated_at": "2026-10-09T15:20:38Z",
+      "run_started_at": "2026-10-09T15:19:39Z",
+      "html_url": "https://github.com/FranciscoMateusVG/frame/actions/runs/37950889682"
+    },
+    {
+      "id": 37950816761,
+      "event": "pull_request",
+      "head_branch": "team/ttp1-ts/coder",
+      "head_sha": "0610cc5466420583574547be35a9f330f0e8ea20",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-10-09T15:19:03Z",
+      "updated_at": "2026-10-09T15:19:51Z",
+      "run_started_at": "2026-10-09T15:19:03Z",
+      "html_url": "https://github.com/FranciscoMateusVG/frame/actions/runs/37950816761"
+    },
+    {
+      "id": 37949507128,
+      "event": "pull_request",
+      "head_branch": "team/ttp1-ts/coder",
+      "head_sha": "6d02fd4bfb25fd68c3c4e30adfceb72b8c5ebc7c",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-10-09T15:08:42Z",
+      "updated_at": "2026-10-09T15:09:32Z",
+      "run_started_at": "2026-10-09T15:08:42Z",
+      "html_url": "https://github.com/FranciscoMateusVG/frame/actions/runs/37949507128"
+    }
+  ],
+  "fake_upstream": {
+    "source_sha": "74e677c764a0dc11d3ec6ce61e62f10df417a2c2",
+    "fixture_sha256": "550698df3fa1e2e42a710ec6ca5d995ed1c5fe9d3a32c520c1f0c11c6430c85e",
+    "fixture_kind": "v2_bundle",
+    "delay_ms": 0,
+    "provenance": "pinned staging configuration; administrative readback at acceptance"
+  },
+  "smoke_config_sha256": "6353182b592e7670e6c9e575c88a47e705a62d89e365ac03820ff73dfae554c1",
+  "fake_state_unchanged": true,
+  "image_ci": {
+    "local_id": "sha256:d51510c43a4838d01fcbfca9c6cf498774317ccd71f7fd9e77d4628d0d38b4aa",
+    "publish": "not_performed",
+    "platform": "linux/arm64"
+  },
+  "live_deployment": {
+    "checked_at": "2026-10-09T15:24:52.283078+00:00",
+    "version": {
+      "revision": "8ab20741e8bfec807cec4b5d844edca94040d322"
+    },
+    "healthz": 200,
+    "verified_tls": true,
+    "fake_manifest_unchanged": true,
+    "container": {
+      "image": "sha256:3b76eb81255ffdd66984820489204d6f7974d5e57d5fe662d9a331751d1c2141",
+      "running": true,
+      "started_at": "2026-10-09T15:24:03.114443495Z",
+      "memory": 536870912,
+      "nano_cpus": 500000000
+    },
+    "dokploy": {
+      "deployment_id": "svkuF9UoYu2zjLWAjFlEZ",
+      "status": "done",
+      "created_at": "2026-10-09T15:23:57.636Z",
+      "finished_at": "2026-10-09T15:24:03.352Z"
+    },
+    "visually_verified": false
+  },
+  "reviews": {
+    "data/reports/ttp1-ts/review-6d02fd4.md": "a2c9c0b3811efdf5b8ac8370df9e52fa0264ec410980013e57050d11961f88a7",
+    "data/reports/ttp1-ts/review-884e977.md": "743fa06909466e7251c0760f2c4373c14b67a7bc7c45cd98183959ce8f29a825"
+  },
+  "visual_acceptance": "separate; not performed by infrastructure",
+  "visually_verified": false,
+  "usage_coder": null,
+  "usage_reviewer": null,
+  "usage_status": "not_exposed_to_infra; do not infer from transcript size",
+  "TTP_scope": "staging production-like, not KR Digital prod",
+  "caveats": [
+    "Timing API steps precision1s",
+    "Dokploy rebuilds source; CI image not promoted/published",
+    "Feature smoke HTML markers+real PDF HTTP, not browser interaction",
+    "External contention probes allfalse; Incluir run API empty across measured interval",
+    "Action Node20 metadata forced to Node24 by GitHub; same pinned actions across arms"
+  ]
+}

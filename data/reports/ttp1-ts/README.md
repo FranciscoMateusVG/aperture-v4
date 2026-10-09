@@ -18,3 +18,13 @@ Both repo variables were changed together before T0: TTP_FAKE_SHA to the v2 SHA 
 Cache profile **baseline-warm** for all three: existing baseline outputs/layers permitted, PR/push stores isolated, no prior task1 outputs; actual hit/miss recorded. No cold/warm pooling. Single frame runner + serial protocol; frame and both Incluir runners online/idle, no active/queued runs at readback. Incluir priority: preserve any contaminated trial and report interference, never silently discard code failures.
 
 Exact workflow, locks, smoke and spec hashes recorded in preflight.json. Configuration and state are synthetic/non-secret. visually_verified:false; HTTP proof only, visual acceptance separate. No TTP result/duration claimed yet.
+
+## Completed TS trial
+
+T0 `2026-10-09T14:48:41.788Z` (#1580) → T1 `2026-10-09T15:24:13.730151Z` (`smoke.completed_at`): **2131.942s (35m31.942s)**. PR#23 head884e977 approved after one CHANGES review; squash merge `8ab20741e8bfec807cec4b5d844edca94040d322`. Three PR CI attempts and pushrun37951288414 attempt1 archived, all green; deploy skipped on PR by design. No attempt dropped.
+
+Live `/version` exact merge, health200, Dokploy done and container running; authenticated v2 home LOT-0003, four downloads with exact frozen hashes, action marker and logout pass. Config snapshot matches independent preflight archive; fake manifest/boot/gen unchanged. No fake reset/variable advance.
+
+Merge→smoke 89.730s; stages 36.910s, unattributed0. Full stage/bucket table in summary.json. API timestamps second precision. Cache profile baseline-warm, hittrue; no measured external contention. CI image and rebuilt Dokploy image IDs recorded separately.
+
+Infra visual check not performed; operator/reviewer visual acceptance remains separate. Usage counters unavailable to infra (null, not0). Runtime/source secrets and raw agent transcripts not archived.

@@ -1,0 +1,13 @@
+{
+  "id": "tests",
+  "started_at": "2026-10-09T15:20:24.433281Z",
+  "finished_at": "2026-10-09T15:20:29.776524Z",
+  "duration_ms": 5344,
+  "status": "success",
+  "exit_code": 0,
+  "admission_wait": {
+    "started_at": "2026-10-09T15:20:24.407677Z",
+    "finished_at": "2026-10-09T15:20:24.433263Z"
+  },
+  "external_contention": false
+}

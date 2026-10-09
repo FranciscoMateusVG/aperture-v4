@@ -1,0 +1,13 @@
+{
+  "id": "lint-format",
+  "started_at": "2026-10-09T15:20:19.181851Z",
+  "finished_at": "2026-10-09T15:20:22.618527Z",
+  "duration_ms": 3437,
+  "status": "success",
+  "exit_code": 0,
+  "admission_wait": {
+    "started_at": "2026-10-09T15:20:19.155500Z",
+    "finished_at": "2026-10-09T15:20:19.181835Z"
+  },
+  "external_contention": false
+}

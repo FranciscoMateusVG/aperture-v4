@@ -1,0 +1,12 @@
+{
+  "number": 23,
+  "html_url": "https://github.com/FranciscoMateusVG/frame/pull/23",
+  "state": "closed",
+  "created_at": "2026-10-09T15:08:38Z",
+  "updated_at": "2026-10-09T15:22:44Z",
+  "merged_at": "2026-10-09T15:22:44Z",
+  "merge_commit_sha": "8ab20741e8bfec807cec4b5d844edca94040d322",
+  "head_sha": "884e977abea3487513e0e63d9a6c1bb78835a888",
+  "head_ref": "team/ttp1-ts/coder",
+  "base_ref": "portal-ts"
+}

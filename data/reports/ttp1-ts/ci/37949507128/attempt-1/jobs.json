@@ -1,0 +1,178 @@
+{
+  "total_count": 2,
+  "jobs": [
+    {
+      "id": 113884303746,
+      "run_id": 37949507128,
+      "workflow_name": "TTP",
+      "head_branch": "team/ttp1-ts/coder",
+      "run_url": "https://api.github.com/repos/FranciscoMateusVG/frame/actions/runs/37949507128",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSNHUrc8AAAAahAiRgg",
+      "head_sha": "6d02fd4bfb25fd68c3c4e30adfceb72b8c5ebc7c",
+      "url": "https://api.github.com/repos/FranciscoMateusVG/frame/actions/jobs/113884303746",
+      "html_url": "https://github.com/FranciscoMateusVG/frame/actions/runs/37949507128/job/113884303746",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-10-09T15:08:43Z",
+      "started_at": "2026-10-09T15:08:45Z",
+      "completed_at": "2026-10-09T15:09:31Z",
+      "name": "checks",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-10-09T15:08:46Z",
+          "completed_at": "2026-10-09T15:08:50Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-10-09T15:08:50Z",
+          "completed_at": "2026-10-09T15:08:52Z"
+        },
+        {
+          "name": "setup",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-10-09T15:08:52Z",
+          "completed_at": "2026-10-09T15:08:53Z"
+        },
+        {
+          "name": "infrastructure-self-tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-10-09T15:08:53Z",
+          "completed_at": "2026-10-09T15:08:54Z"
+        },
+        {
+          "name": "cache",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-10-09T15:08:54Z",
+          "completed_at": "2026-10-09T15:08:55Z"
+        },
+        {
+          "name": "install",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-10-09T15:08:55Z",
+          "completed_at": "2026-10-09T15:08:58Z"
+        },
+        {
+          "name": "lint-format",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-10-09T15:08:58Z",
+          "completed_at": "2026-10-09T15:09:02Z"
+        },
+        {
+          "name": "typecheck-compile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-10-09T15:09:02Z",
+          "completed_at": "2026-10-09T15:09:04Z"
+        },
+        {
+          "name": "tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-10-09T15:09:04Z",
+          "completed_at": "2026-10-09T15:09:10Z"
+        },
+        {
+          "name": "timing-report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-10-09T15:09:10Z",
+          "completed_at": "2026-10-09T15:09:11Z"
+        },
+        {
+          "name": "timing-artifact",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-10-09T15:09:11Z",
+          "completed_at": "2026-10-09T15:09:13Z"
+        },
+        {
+          "name": "Post cache",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-10-09T15:09:13Z",
+          "completed_at": "2026-10-09T15:09:27Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-10-09T15:09:27Z",
+          "completed_at": "2026-10-09T15:09:27Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-10-09T15:09:27Z",
+          "completed_at": "2026-10-09T15:09:27Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/FranciscoMateusVG/frame/check-runs/113884303746",
+      "labels": [
+        "self-hosted",
+        "macOS",
+        "ARM64",
+        "frame-ttp"
+      ],
+      "runner_id": 2,
+      "runner_name": "frame-ttp-mini",
+      "runner_group_id": 1,
+      "runner_group_name": "Default"
+    },
+    {
+      "id": 113884656583,
+      "run_id": 37949507128,
+      "workflow_name": "TTP",
+      "head_branch": "team/ttp1-ts/coder",
+      "run_url": "https://api.github.com/repos/FranciscoMateusVG/frame/actions/runs/37949507128",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSNHUrc8AAAAahA3zxw",
+      "head_sha": "6d02fd4bfb25fd68c3c4e30adfceb72b8c5ebc7c",
+      "url": "https://api.github.com/repos/FranciscoMateusVG/frame/actions/jobs/113884656583",
+      "html_url": "https://github.com/FranciscoMateusVG/frame/actions/runs/37949507128/job/113884656583",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-10-09T15:09:32Z",
+      "started_at": "2026-10-09T15:09:32Z",
+      "completed_at": "2026-10-09T15:09:32Z",
+      "name": "deploy",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/FranciscoMateusVG/frame/check-runs/113884656583",
+      "labels": [
+        "self-hosted",
+        "macOS",
+        "ARM64",
+        "frame-ttp"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    }
+  ]
+}
