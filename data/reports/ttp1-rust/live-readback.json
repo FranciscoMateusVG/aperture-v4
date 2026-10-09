@@ -1,0 +1,23 @@
+{
+  "checked_at": "2026-10-09T16:13:49.531525+00:00",
+  "version": {
+    "revision": "922b4bf5bda22f8a0f67a2121904be2831ed122e"
+  },
+  "healthz": 200,
+  "verified_tls": true,
+  "fake_manifest_unchanged": true,
+  "container": {
+    "image": "sha256:e33e70639ee3553ccaf54ec18acbb6505228f923e387438f38b8dd12ceb4b026",
+    "running": true,
+    "started_at": "2026-10-09T16:12:52.506288961Z",
+    "memory": 536870912,
+    "nano_cpus": 500000000
+  },
+  "dokploy": {
+    "deployment_id": "lAlg6tsPPDuetPhj-f0h1",
+    "status": "done",
+    "created_at": "2026-10-09T16:11:21.545Z",
+    "finished_at": "2026-10-09T16:12:52.742Z"
+  },
+  "visually_verified": false
+}

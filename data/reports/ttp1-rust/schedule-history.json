@@ -1,0 +1,170 @@
+[
+  {
+    "id": 37954659874,
+    "created_at": "2026-10-09T15:50:06Z",
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "name": "e2e (Playwright, scheduled)",
+        "started_at": "2026-10-09T15:50:09Z",
+        "completed_at": "2026-10-09T15:57:02Z",
+        "runner_name": "mac-mini-runner-2",
+        "conclusion": "failure"
+      }
+    ]
+  },
+  {
+    "id": 37927209260,
+    "created_at": "2026-10-09T12:00:07Z",
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "name": "e2e (Playwright, scheduled)",
+        "started_at": "2026-10-09T12:00:10Z",
+        "completed_at": "2026-10-09T12:07:35Z",
+        "runner_name": "mac-mini-runner",
+        "conclusion": "failure"
+      }
+    ]
+  },
+  {
+    "id": 37897332941,
+    "created_at": "2026-10-09T07:08:29Z",
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "name": "e2e (Playwright, scheduled)",
+        "started_at": "2026-10-09T07:08:32Z",
+        "completed_at": "2026-10-09T07:14:50Z",
+        "runner_name": "mac-mini-runner",
+        "conclusion": "failure"
+      }
+    ]
+  },
+  {
+    "id": 37849467133,
+    "created_at": "2026-10-08T21:49:44Z",
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "name": "e2e (Playwright, scheduled)",
+        "started_at": "2026-10-08T21:49:47Z",
+        "completed_at": "2026-10-08T21:58:43Z",
+        "runner_name": "mac-mini-runner",
+        "conclusion": "failure"
+      }
+    ]
+  },
+  {
+    "id": 37806447339,
+    "created_at": "2026-10-08T16:08:30Z",
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "name": "e2e (Playwright, scheduled)",
+        "started_at": "2026-10-08T16:08:33Z",
+        "completed_at": "2026-10-08T16:16:17Z",
+        "runner_name": "mac-mini-runner-2",
+        "conclusion": "failure"
+      }
+    ]
+  },
+  {
+    "id": 37774835782,
+    "created_at": "2026-10-08T12:08:56Z",
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "name": "e2e (Playwright, scheduled)",
+        "started_at": "2026-10-08T12:08:59Z",
+        "completed_at": "2026-10-08T12:17:33Z",
+        "runner_name": "mac-mini-runner-2",
+        "conclusion": "failure"
+      }
+    ]
+  },
+  {
+    "id": 37740801504,
+    "created_at": "2026-10-08T07:00:19Z",
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "name": "e2e (Playwright, scheduled)",
+        "started_at": "2026-10-08T07:00:22Z",
+        "completed_at": "2026-10-08T07:08:55Z",
+        "runner_name": "mac-mini-runner-2",
+        "conclusion": "failure"
+      }
+    ]
+  },
+  {
+    "id": 37691768422,
+    "created_at": "2026-10-07T21:46:40Z",
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "name": "e2e (Playwright, scheduled)",
+        "started_at": "2026-10-07T21:46:44Z",
+        "completed_at": "2026-10-07T21:54:12Z",
+        "runner_name": "mac-mini-runner",
+        "conclusion": "failure"
+      }
+    ]
+  },
+  {
+    "id": 37649409713,
+    "created_at": "2026-10-07T16:06:18Z",
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "name": "e2e (Playwright, scheduled)",
+        "started_at": "2026-10-07T16:06:21Z",
+        "completed_at": "2026-10-07T16:15:54Z",
+        "runner_name": "mac-mini-runner-2",
+        "conclusion": "failure"
+      }
+    ]
+  },
+  {
+    "id": 37617185002,
+    "created_at": "2026-10-07T11:53:43Z",
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "name": "e2e (Playwright, scheduled)",
+        "started_at": "2026-10-07T11:53:46Z",
+        "completed_at": "2026-10-07T12:03:12Z",
+        "runner_name": "mac-mini-runner",
+        "conclusion": "failure"
+      }
+    ]
+  },
+  {
+    "id": 37583866481,
+    "created_at": "2026-10-07T06:51:41Z",
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "name": "e2e (Playwright, scheduled)",
+        "started_at": "2026-10-07T06:51:45Z",
+        "completed_at": "2026-10-07T06:59:53Z",
+        "runner_name": "mac-mini-runner",
+        "conclusion": "failure"
+      }
+    ]
+  },
+  {
+    "id": 37533886262,
+    "created_at": "2026-10-06T21:26:20Z",
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "name": "e2e (Playwright, scheduled)",
+        "started_at": "2026-10-06T21:26:23Z",
+        "completed_at": "2026-10-06T21:32:36Z",
+        "runner_name": "mac-mini-runner-2",
+        "conclusion": "failure"
+      }
+    ]
+  }
+]

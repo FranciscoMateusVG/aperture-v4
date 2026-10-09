@@ -1,0 +1,13 @@
+{
+  "id": 37954710977,
+  "event": "pull_request",
+  "head_branch": "team/ttp1-rust/coder",
+  "head_sha": "03b3b3c892c06c4483239bf7c50dd90f9f4c83ee",
+  "status": "completed",
+  "conclusion": "success",
+  "run_attempt": 1,
+  "created_at": "2026-10-09T15:50:30Z",
+  "updated_at": "2026-10-09T15:53:16Z",
+  "run_started_at": "2026-10-09T15:50:30Z",
+  "html_url": "https://github.com/FranciscoMateusVG/frame/actions/runs/37954710977"
+}

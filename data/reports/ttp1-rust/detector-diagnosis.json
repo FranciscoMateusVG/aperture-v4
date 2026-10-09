@@ -1,0 +1,13 @@
+{
+  "confirmed_bug": true,
+  "code": "infra/ttp/pipeline.py incluir_busy",
+  "pattern": "/actions-runner(?:-2)?/bin/Runner[.]Worker\\b",
+  "actual_executable": "/Users/franciscogoncalves/actions-runner-2/bin.2.337.0/Runner.Worker",
+  "matches": false,
+  "source_log": "Mini actions-runner-2/_diag/Runner_20260930-160239-utc.log",
+  "launch_at": "2026-10-09T15:50:10Z",
+  "worker_pid": 48971,
+  "runner_registration_id": 22,
+  "cause": "Runner auto-update uses versioned bin.2.337.0 directory; regex recognizes only literal bin",
+  "changed": false
+}

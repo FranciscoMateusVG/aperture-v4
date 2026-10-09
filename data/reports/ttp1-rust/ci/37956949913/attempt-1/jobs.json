@@ -1,0 +1,283 @@
+{
+  "total_count": 2,
+  "jobs": [
+    {
+      "id": 113909757021,
+      "run_id": 37956949913,
+      "workflow_name": "TTP",
+      "head_branch": "portal-rust",
+      "run_url": "https://api.github.com/repos/FranciscoMateusVG/frame/actions/runs/37956949913",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSNHUrc8AAAAahYz0XQ",
+      "head_sha": "922b4bf5bda22f8a0f67a2121904be2831ed122e",
+      "url": "https://api.github.com/repos/FranciscoMateusVG/frame/actions/jobs/113909757021",
+      "html_url": "https://github.com/FranciscoMateusVG/frame/actions/runs/37956949913/job/113909757021",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-10-09T16:08:40Z",
+      "started_at": "2026-10-09T16:08:42Z",
+      "completed_at": "2026-10-09T16:10:05Z",
+      "name": "checks",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-10-09T16:08:44Z",
+          "completed_at": "2026-10-09T16:08:47Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-10-09T16:08:47Z",
+          "completed_at": "2026-10-09T16:08:49Z"
+        },
+        {
+          "name": "setup",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-10-09T16:08:49Z",
+          "completed_at": "2026-10-09T16:08:50Z"
+        },
+        {
+          "name": "infrastructure-self-tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-10-09T16:08:50Z",
+          "completed_at": "2026-10-09T16:08:51Z"
+        },
+        {
+          "name": "cache",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-10-09T16:08:51Z",
+          "completed_at": "2026-10-09T16:09:39Z"
+        },
+        {
+          "name": "install",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-10-09T16:09:39Z",
+          "completed_at": "2026-10-09T16:09:40Z"
+        },
+        {
+          "name": "lint-format",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-10-09T16:09:40Z",
+          "completed_at": "2026-10-09T16:09:45Z"
+        },
+        {
+          "name": "typecheck-compile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-10-09T16:09:45Z",
+          "completed_at": "2026-10-09T16:09:47Z"
+        },
+        {
+          "name": "tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-10-09T16:09:47Z",
+          "completed_at": "2026-10-09T16:09:57Z"
+        },
+        {
+          "name": "timing-report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-10-09T16:09:57Z",
+          "completed_at": "2026-10-09T16:09:58Z"
+        },
+        {
+          "name": "timing-artifact",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-10-09T16:09:58Z",
+          "completed_at": "2026-10-09T16:10:00Z"
+        },
+        {
+          "name": "Post cache",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-10-09T16:10:00Z",
+          "completed_at": "2026-10-09T16:10:00Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-10-09T16:10:00Z",
+          "completed_at": "2026-10-09T16:10:00Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-10-09T16:10:00Z",
+          "completed_at": "2026-10-09T16:10:01Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/FranciscoMateusVG/frame/check-runs/113909757021",
+      "labels": [
+        "self-hosted",
+        "macOS",
+        "ARM64",
+        "frame-ttp"
+      ],
+      "runner_id": 2,
+      "runner_name": "frame-ttp-mini",
+      "runner_group_id": 1,
+      "runner_group_name": "Default"
+    },
+    {
+      "id": 113910356344,
+      "run_id": 37956949913,
+      "workflow_name": "TTP",
+      "head_branch": "portal-rust",
+      "run_url": "https://api.github.com/repos/FranciscoMateusVG/frame/actions/runs/37956949913",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSNHUrc8AAAAahZYZeA",
+      "head_sha": "922b4bf5bda22f8a0f67a2121904be2831ed122e",
+      "url": "https://api.github.com/repos/FranciscoMateusVG/frame/actions/jobs/113910356344",
+      "html_url": "https://github.com/FranciscoMateusVG/frame/actions/runs/37956949913/job/113910356344",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-10-09T16:10:06Z",
+      "started_at": "2026-10-09T16:10:10Z",
+      "completed_at": "2026-10-09T16:13:13Z",
+      "name": "deploy",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-10-09T16:10:11Z",
+          "completed_at": "2026-10-09T16:10:14Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-10-09T16:10:14Z",
+          "completed_at": "2026-10-09T16:10:16Z"
+        },
+        {
+          "name": "setup",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-10-09T16:10:16Z",
+          "completed_at": "2026-10-09T16:10:16Z"
+        },
+        {
+          "name": "checks-evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-10-09T16:10:16Z",
+          "completed_at": "2026-10-09T16:10:18Z"
+        },
+        {
+          "name": "validate-checks-evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-10-09T16:10:18Z",
+          "completed_at": "2026-10-09T16:10:18Z"
+        },
+        {
+          "name": "image-build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-10-09T16:10:18Z",
+          "completed_at": "2026-10-09T16:11:19Z"
+        },
+        {
+          "name": "staging-deploy",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-10-09T16:11:19Z",
+          "completed_at": "2026-10-09T16:13:01Z"
+        },
+        {
+          "name": "staging-smoke",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-10-09T16:13:01Z",
+          "completed_at": "2026-10-09T16:13:04Z"
+        },
+        {
+          "name": "image-cleanup",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-10-09T16:13:04Z",
+          "completed_at": "2026-10-09T16:13:05Z"
+        },
+        {
+          "name": "timing-report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-10-09T16:13:05Z",
+          "completed_at": "2026-10-09T16:13:06Z"
+        },
+        {
+          "name": "timing-artifact",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-10-09T16:13:06Z",
+          "completed_at": "2026-10-09T16:13:08Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-10-09T16:13:08Z",
+          "completed_at": "2026-10-09T16:13:09Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-10-09T16:13:09Z",
+          "completed_at": "2026-10-09T16:13:09Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/FranciscoMateusVG/frame/check-runs/113910356344",
+      "labels": [
+        "self-hosted",
+        "macOS",
+        "ARM64",
+        "frame-ttp"
+      ],
+      "runner_id": 2,
+      "runner_name": "frame-ttp-mini",
+      "runner_group_id": 1,
+      "runner_group_name": "Default"
+    }
+  ]
+}
