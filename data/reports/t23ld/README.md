@@ -74,3 +74,17 @@ Read-only GET of the latest 10 self-chat messages + SQLite query-only/HMAC looku
 - No IDs, HMAC digests, keys, body contents or credentials retained. Metadata-only readback in live-smoke-readback-1.json.
 - Reported immediately to GLaDOS #1759 and Wheatley #1760; requested authorization to switch OFF. No remedial mutation performed pending authorization.
 - Task remains OPEN/in_progress; no claim of successful PRIVATE follow-up.
+
+## Failed / rollback authorized #1762
+
+v1.1 stopped immediately; protected config backup:
+~/.openclaw/openclaw.json.pre-t23ld-rollback-20261009-183107Z.
+Quiescent state: 9 done / 2 failed claims, zero effects/open handles.
+Rejected source preserved at:
+~/openclaw-migration-backups/hermes-t23ld-rejected-662-20261009-183107Z.
+
+Restored **c4c5e41b9c843d6d99bc8ee777c72e424453afc9**, all 9 file hashes exact. Config structurally equal to the previous v1 OFF snapshot, no unrelated changes. HMAC state/ledger kept intact. Gateway started OFF for probes; then ON is explicitly authorized. Task remains failed/rolled back and OPEN, not accepted or closed.
+
+Rollback OFF probes **all pass:true**: tool 6778ms (full context, admitted/after=1); none 3106ms; abort 6071ms, settled 2069ms after abort, admitted/after=1 and inflight=0. Harness openclaw throughout. This rollback's abort truly passed (unlike prior flake). Evidence rollback-probes-c4c5e41.json.
+
+**Rollback complete: v1 c4c5e41 ON at 2026-10-09T18:32:38.056Z**, verified 18:32:45.663657Z. Plugin loaded; Slack configured/running; zero SERVICE_DOWN since final startup; no codex-home. See rollback-on-c4c5e41.json. No WAHA session/webhook, .env, Node, history or ledger changes. v1.1 remains FAILED/ROLLED BACK; task intentionally open per #1762.
