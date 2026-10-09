@@ -1,0 +1,107 @@
+{
+  "checked_at": "2026-10-09T18:30:16.790Z",
+  "limit": 10,
+  "count": 10,
+  "rows": [
+    {
+      "at": "2026-10-09T18:25:05.000Z",
+      "source": "app",
+      "fromMe": true,
+      "canonical_eligible": true,
+      "exact_ledger_hit": false,
+      "canonical_ledger_hit": false,
+      "ledger_recorded_after_deploy": false,
+      "synthetic_gate_text": false
+    },
+    {
+      "at": "2026-10-09T18:24:18.000Z",
+      "source": "api",
+      "fromMe": true,
+      "canonical_eligible": true,
+      "exact_ledger_hit": true,
+      "canonical_ledger_hit": true,
+      "ledger_recorded_after_deploy": true,
+      "synthetic_gate_text": false
+    },
+    {
+      "at": "2026-10-09T18:24:12.000Z",
+      "source": "app",
+      "fromMe": true,
+      "canonical_eligible": true,
+      "exact_ledger_hit": false,
+      "canonical_ledger_hit": false,
+      "ledger_recorded_after_deploy": false,
+      "synthetic_gate_text": false
+    },
+    {
+      "at": "2026-10-09T18:11:04.000Z",
+      "source": "app",
+      "fromMe": true,
+      "canonical_eligible": true,
+      "exact_ledger_hit": false,
+      "canonical_ledger_hit": false,
+      "ledger_recorded_after_deploy": false,
+      "synthetic_gate_text": true
+    },
+    {
+      "at": "2026-10-09T18:09:25.000Z",
+      "source": "app",
+      "fromMe": true,
+      "canonical_eligible": true,
+      "exact_ledger_hit": false,
+      "canonical_ledger_hit": false,
+      "ledger_recorded_after_deploy": false,
+      "synthetic_gate_text": true
+    },
+    {
+      "at": "2026-10-09T17:50:38.000Z",
+      "source": "app",
+      "fromMe": true,
+      "canonical_eligible": true,
+      "exact_ledger_hit": false,
+      "canonical_ledger_hit": false,
+      "ledger_recorded_after_deploy": false,
+      "synthetic_gate_text": false
+    },
+    {
+      "at": "2026-10-09T17:50:26.000Z",
+      "source": "app",
+      "fromMe": true,
+      "canonical_eligible": true,
+      "exact_ledger_hit": false,
+      "canonical_ledger_hit": false,
+      "ledger_recorded_after_deploy": false,
+      "synthetic_gate_text": false
+    },
+    {
+      "at": "2026-10-09T17:38:19.000Z",
+      "source": "app",
+      "fromMe": true,
+      "canonical_eligible": true,
+      "exact_ledger_hit": false,
+      "canonical_ledger_hit": false,
+      "ledger_recorded_after_deploy": false,
+      "synthetic_gate_text": false
+    },
+    {
+      "at": "2026-10-09T17:38:19.000Z",
+      "source": "app",
+      "fromMe": true,
+      "canonical_eligible": true,
+      "exact_ledger_hit": false,
+      "canonical_ledger_hit": false,
+      "ledger_recorded_after_deploy": false,
+      "synthetic_gate_text": false
+    },
+    {
+      "at": "2026-10-09T17:38:07.000Z",
+      "source": "app",
+      "fromMe": true,
+      "canonical_eligible": true,
+      "exact_ledger_hit": false,
+      "canonical_ledger_hit": false,
+      "ledger_recorded_after_deploy": false,
+      "synthetic_gate_text": false
+    }
+  ]
+}
