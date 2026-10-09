@@ -39,3 +39,15 @@ LiveView websocket proof. Before/after fake manifest correlation remains a separ
 required administrative gate; CI cannot attest private lifecycle metadata itself.
 
 Marker handout: `data/specs/ttp-smoke-markers.md`.
+
+## Draft review handoff
+
+- TS: https://github.com/FranciscoMateusVG/frame/pull/21 — e652c9f7e250485ca6bc4179b2416dd9f3bca97f
+- Rust: https://github.com/FranciscoMateusVG/frame/pull/22 — 78988e2fd78d4e4da18f827639a4a0e724a2c4a1
+- Phoenix: https://github.com/FranciscoMateusVG/frame/pull/20 — 9d67eceb9801cef83898ee74891101f6afaa0f08
+
+All 19 changed files checked byte-identical across the three commits. TS and Phoenix
+PR checks + GitGuardian green; Rust checks in progress at handoff. Rust's local
+canonical pre-push gate also passed (227.12s, clippy/real-Postgres codegen drift,
+workspace coverage, tests, examples and hooks), without bypass. All remain drafts;
+no merge, deployment or live selector enablement performed.
