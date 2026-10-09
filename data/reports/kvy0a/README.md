@@ -81,3 +81,27 @@ GitHub jobs/steps API confirms checks and GitGuardian green on each exact head;
 deploy skipped as expected for draft PRs. TS before/after: 43 s → 1 s at GitHub's
 whole-second timestamp resolution. `review-fixes.json` contains timestamps and
 file hashes. No merge, deploy, live variable change or GO was performed.
+
+## Final serial merge acceptance (#1532)
+
+All three push workflows finished green through default v1 staging-smoke before
+merging the next arm. These are the task-1 baselines:
+
+| Arm | Merge SHA | Push run |
+|---|---|---|
+| ts | 4eb141d7d9a5bfac57c4972480a4b5bec8bcd4dd | 37937423977 |
+| rust | ac6560f5d715fe98c4d64ca6d9dbe983f8c488e8 | 37937762498 |
+| phoenix | 69b5400404bd69383b572e50a71ac55a09278f93 | 37938457182 |
+
+`baselines.json` preserves the final artifact's bounded acceptance fields. Each
+webhook was accepted, each endpoint became healthy at the exact merge SHA, and
+real login → orders HTML/API → fixture match → logout passed. Public `/version`
+was independently read back over verified HTTPS after each completed run.
+Container health was not separately inspected; the gate is public readiness and
+flow evidence, not a claim based on Docker status. No browser check was added:
+**visually verified: no** (the approved HTTP-only acceptance scope). Phoenix
+websocket acceptance is separate, as recorded by the pipeline.
+
+Readback after all three: `TTP_SMOKE_CONFIG` still absent, `TTP_FAKE_SHA` unchanged
+at `2b317be330432b40b48fec3a4bb0d108dc299da4`. No variable changes, fake reset,
+production deploy or T0 enablement. v2 remains opt-in and OFF by default.

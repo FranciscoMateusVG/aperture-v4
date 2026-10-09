@@ -1,0 +1,165 @@
+{
+  "serial_merges": true,
+  "baselines": [
+    {
+      "arm": "ts",
+      "pr": 21,
+      "run_id": 37937423977,
+      "run_url": "https://github.com/FranciscoMateusVG/frame/actions/runs/37937423977",
+      "source_sha": "4eb141d7d9a5bfac57c4972480a4b5bec8bcd4dd",
+      "merged_at": "2026-10-09T13:31:12Z",
+      "smoke_config": {
+        "mode": "v1"
+      },
+      "smoke_config_sha256": "f8f63bc002f76774b6714d4ae7a72ba072de6902d08dc9daacbe0923dacc53d5",
+      "fake_upstream": {
+        "source_sha": "2b317be330432b40b48fec3a4bb0d108dc299da4",
+        "fixture_sha256": "9d1ab88ca294c4a446cce579e21a538e6a78f430b45770a71022c0a344093f6d",
+        "fixture_kind": "v1_fixture",
+        "delay_ms": 0,
+        "provenance": "pinned staging configuration; administrative readback at acceptance"
+      },
+      "deployment": {
+        "requested_sha": "4eb141d7d9a5bfac57c4972480a4b5bec8bcd4dd",
+        "requested_at": "2026-10-09T13:33:12.391738Z",
+        "deployment_id": null,
+        "remote_image_id": null,
+        "finished_at": null,
+        "remote_metadata_status": "not_exposed",
+        "healthy_at": "2026-10-09T13:33:25.405342Z",
+        "accepted_at": "2026-10-09T13:33:12.995044Z",
+        "observed_sha": "4eb141d7d9a5bfac57c4972480a4b5bec8bcd4dd",
+        "status": "healthy_revision_observed"
+      },
+      "smoke": {
+        "started_at": "2026-10-09T13:33:25.679236Z",
+        "status": "success",
+        "checkpoint": "complete",
+        "oidc_scope_denial_proven": true,
+        "authentication_transport": "json_session_api",
+        "smoke_config": {
+          "mode": "v1"
+        },
+        "visually_verified": false,
+        "health": 200,
+        "login": 200,
+        "orders_html": 200,
+        "orders_api": 200,
+        "fixture_match": true,
+        "logout_attempted": true,
+        "logout": true,
+        "completed_at": "2026-10-09T13:33:28.646460Z",
+        "phoenix_ws": "not_applicable"
+      },
+      "comparison_valid": true
+    },
+    {
+      "arm": "rust",
+      "pr": 22,
+      "run_id": 37937762498,
+      "run_url": "https://github.com/FranciscoMateusVG/frame/actions/runs/37937762498",
+      "source_sha": "ac6560f5d715fe98c4d64ca6d9dbe983f8c488e8",
+      "merged_at": "2026-10-09T13:34:03Z",
+      "smoke_config": {
+        "mode": "v1"
+      },
+      "smoke_config_sha256": "f8f63bc002f76774b6714d4ae7a72ba072de6902d08dc9daacbe0923dacc53d5",
+      "fake_upstream": {
+        "source_sha": "2b317be330432b40b48fec3a4bb0d108dc299da4",
+        "fixture_sha256": "9d1ab88ca294c4a446cce579e21a538e6a78f430b45770a71022c0a344093f6d",
+        "fixture_kind": "v1_fixture",
+        "delay_ms": 0,
+        "provenance": "pinned staging configuration; administrative readback at acceptance"
+      },
+      "deployment": {
+        "requested_sha": "ac6560f5d715fe98c4d64ca6d9dbe983f8c488e8",
+        "requested_at": "2026-10-09T13:36:38.726442Z",
+        "deployment_id": null,
+        "remote_image_id": null,
+        "finished_at": null,
+        "remote_metadata_status": "not_exposed",
+        "healthy_at": "2026-10-09T13:38:18.272085Z",
+        "accepted_at": "2026-10-09T13:36:39.238868Z",
+        "observed_sha": "ac6560f5d715fe98c4d64ca6d9dbe983f8c488e8",
+        "status": "healthy_revision_observed"
+      },
+      "smoke": {
+        "started_at": "2026-10-09T13:38:18.509057Z",
+        "status": "success",
+        "checkpoint": "complete",
+        "oidc_scope_denial_proven": true,
+        "authentication_transport": "json_session_api",
+        "smoke_config": {
+          "mode": "v1"
+        },
+        "visually_verified": false,
+        "health": 200,
+        "login": 200,
+        "orders_html": 200,
+        "orders_api": 200,
+        "fixture_match": true,
+        "logout_attempted": true,
+        "logout": true,
+        "completed_at": "2026-10-09T13:38:21.407389Z",
+        "phoenix_ws": "not_applicable"
+      },
+      "comparison_valid": true
+    },
+    {
+      "arm": "phoenix",
+      "pr": 20,
+      "run_id": 37938457182,
+      "run_url": "https://github.com/FranciscoMateusVG/frame/actions/runs/37938457182",
+      "source_sha": "69b5400404bd69383b572e50a71ac55a09278f93",
+      "merged_at": "2026-10-09T13:39:53Z",
+      "smoke_config": {
+        "mode": "v1"
+      },
+      "smoke_config_sha256": "f8f63bc002f76774b6714d4ae7a72ba072de6902d08dc9daacbe0923dacc53d5",
+      "fake_upstream": {
+        "source_sha": "2b317be330432b40b48fec3a4bb0d108dc299da4",
+        "fixture_sha256": "9d1ab88ca294c4a446cce579e21a538e6a78f430b45770a71022c0a344093f6d",
+        "fixture_kind": "v1_fixture",
+        "delay_ms": 0,
+        "provenance": "pinned staging configuration; administrative readback at acceptance"
+      },
+      "deployment": {
+        "requested_sha": "69b5400404bd69383b572e50a71ac55a09278f93",
+        "requested_at": "2026-10-09T13:41:16.449837Z",
+        "deployment_id": null,
+        "remote_image_id": null,
+        "finished_at": null,
+        "remote_metadata_status": "not_exposed",
+        "healthy_at": "2026-10-09T13:41:58.224267Z",
+        "accepted_at": "2026-10-09T13:41:16.961561Z",
+        "observed_sha": "69b5400404bd69383b572e50a71ac55a09278f93",
+        "status": "healthy_revision_observed"
+      },
+      "smoke": {
+        "started_at": "2026-10-09T13:41:58.509614Z",
+        "status": "success",
+        "checkpoint": "complete",
+        "oidc_scope_denial_proven": true,
+        "authentication_transport": "json_session_api",
+        "smoke_config": {
+          "mode": "v1"
+        },
+        "visually_verified": false,
+        "health": 200,
+        "login": 200,
+        "orders_html": 200,
+        "orders_api": 200,
+        "fixture_match": true,
+        "logout_attempted": true,
+        "logout": true,
+        "completed_at": "2026-10-09T13:42:01.350605Z",
+        "phoenix_ws": "separate_acceptance_probe"
+      },
+      "comparison_valid": true
+    }
+  ],
+  "live_variables_unchanged": true,
+  "ttp_smoke_config_present": false,
+  "ttp_fake_sha": "2b317be330432b40b48fec3a4bb0d108dc299da4",
+  "visually_verified": false
+}
