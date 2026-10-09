@@ -37,3 +37,5 @@ GLaDOS #1737/#1742: finish and switch ON, without waiting for the separate ledge
 Existing surgical script dry-run and apply exit 0; config comparison confirms only enabled false→true. Gateway restart exit 0; checked ON 2026-10-09T18:11:31.486198Z.
 
 Pending: supervised group-history question and PRIVATE ask → actual registered answer → follow-up PRIVATE with omission/digest-hit proof. The send/history shape mismatch is a known remaining risk; installation/ON is not full functional acceptance. vision_verified:false, visually_verified:false.
+
+Final gateway readback: started enabled:true at **2026-10-09T18:11:31.928Z**, plugin loaded, Slack configured/running; zero SERVICE_DOWN since this startup, no codex-home. Readback completed 18:11:51.796851Z. Config reload caused an earlier ON start at 18:11:14.946Z before the explicit restart; the final fresh process is the 18:11:31.928Z one.
