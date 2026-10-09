@@ -1,0 +1,146 @@
+{
+  "batch": {
+    "id": "00000000-0000-4000-8000-000000000102",
+    "reference": "LOT-0003",
+    "status": "open",
+    "version": 1,
+    "itemCount": 2,
+    "createdAt": "2026-09-10T12:00:00.000Z",
+    "collectedAt": null,
+    "printedAt": null,
+    "receivedAt": null,
+    "approvedAmountCents": null,
+    "items": [
+      {
+        "orderId": "00000000-0000-4000-8000-000000000001",
+        "reference": "IMP-0001",
+        "title": "Materiais sint\u00e9ticos da turma",
+        "revision": 1,
+        "jobs": [
+          {
+            "id": "00000000-0000-4000-8000-00000000006f",
+            "title": "2.2 - Turma 9h - Revis\u00e3o Tucanos",
+            "copies": 24,
+            "instructions": "Frente e verso",
+            "file": {
+              "id": "00000000-0000-4000-8000-00000000000b",
+              "name": "2.2 - Turma 9h - Revis\u00e3o Tucanos-a1b2c3-1791384859851.pdf",
+              "mime": "application/pdf",
+              "bytes": 634,
+              "sha256": "01c5259f1937d0129049322831d14eb9b295293467fa9f9a7269f413d641f0a7"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000070",
+            "title": "3.1 - Turma 10h - Atividade Araras",
+            "copies": 12,
+            "instructions": "Colorido, uma face",
+            "file": {
+              "id": "00000000-0000-4000-8000-00000000000c",
+              "name": "3.1 - Turma 10h - Atividade Araras-d4e5f6-1791384859852.pdf",
+              "mime": "application/pdf",
+              "bytes": 634,
+              "sha256": "a51d09513d2635c869d545c6eb7238ba5d3588a5e2b516a832ce13f298bee385"
+            }
+          }
+        ],
+        "generalInstructions": {
+          "text": "Orienta\u00e7\u00e3o geral: entregar sem grampos.\n\nBloco sem arquivo\nC\u00f3pias: 3\nPapel reciclado",
+          "files": [
+            {
+              "id": "00000000-0000-4000-8000-00000000000d",
+              "name": "Documento sem bloco.pdf",
+              "mime": "application/pdf",
+              "bytes": 634,
+              "sha256": "768884ea95f392942d670ae34b999495fbc21d978025f566121ba8ab0fbf4a16"
+            }
+          ]
+        },
+        "previouslyCancelledIn": "LOT-0001"
+      },
+      {
+        "orderId": "00000000-0000-4000-8000-000000000002",
+        "reference": "IMP-0002",
+        "title": "Solicita\u00e7\u00e3o pendente posterior",
+        "revision": 1,
+        "jobs": [
+          {
+            "id": "00000000-0000-4000-8000-000000000079",
+            "title": "Atividade nova de Ci\u00eancias",
+            "copies": 8,
+            "instructions": "Uma face, preto e branco",
+            "file": {
+              "id": "00000000-0000-4000-8000-000000000015",
+              "name": "Atividade nova de Ci\u00eancias-g7h8j9-1791384859861.pdf",
+              "mime": "application/pdf",
+              "bytes": 634,
+              "sha256": "99f2220b01d0cd1214b4b2605d8ead1cbcee6e627529ec542f50dc45435ea099"
+            }
+          }
+        ]
+      }
+    ],
+    "currentQuote": null,
+    "cancellationReason": null
+  },
+  "history": {
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-000000000064",
+        "reference": "LOT-0001",
+        "status": "cancelled",
+        "version": 6,
+        "itemCount": 1,
+        "createdAt": "2026-09-10T12:00:00.000Z",
+        "collectedAt": "2026-09-10T12:00:00.000Z",
+        "printedAt": null,
+        "receivedAt": null,
+        "approvedAmountCents": 45900
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000102",
+        "reference": "LOT-0003",
+        "status": "open",
+        "version": 1,
+        "itemCount": 2,
+        "createdAt": "2026-09-10T12:00:00.000Z",
+        "collectedAt": null,
+        "printedAt": null,
+        "receivedAt": null,
+        "approvedAmountCents": null
+      }
+    ],
+    "nextCursor": null
+  },
+  "downloads": [
+    {
+      "id": "00000000-0000-4000-8000-00000000000b",
+      "bytes": 634,
+      "sha256": "01c5259f1937d0129049322831d14eb9b295293467fa9f9a7269f413d641f0a7",
+      "mime": "application/pdf"
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000000c",
+      "bytes": 634,
+      "sha256": "a51d09513d2635c869d545c6eb7238ba5d3588a5e2b516a832ce13f298bee385",
+      "mime": "application/pdf"
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000000d",
+      "bytes": 634,
+      "sha256": "768884ea95f392942d670ae34b999495fbc21d978025f566121ba8ab0fbf4a16",
+      "mime": "application/pdf"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000015",
+      "bytes": 634,
+      "sha256": "99f2220b01d0cd1214b4b2605d8ead1cbcee6e627529ec542f50dc45435ea099",
+      "mime": "application/pdf"
+    }
+  ],
+  "bundle": "550698df3fa1e2e42a710ec6ca5d995ed1c5fe9d3a32c520c1f0c11c6430c85e",
+  "checked_at": "2026-10-09T17:23:57.273037+00:00",
+  "matches_ts_rust_logical_seed": true,
+  "matches_frozen_rebatched": true,
+  "manifest_unchanged": true
+}
