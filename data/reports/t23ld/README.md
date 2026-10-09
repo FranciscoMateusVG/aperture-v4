@@ -88,3 +88,30 @@ Restored **c4c5e41b9c843d6d99bc8ee777c72e424453afc9**, all 9 file hashes exact. 
 Rollback OFF probes **all pass:true**: tool 6778ms (full context, admitted/after=1); none 3106ms; abort 6071ms, settled 2069ms after abort, admitted/after=1 and inflight=0. Harness openclaw throughout. This rollback's abort truly passed (unlike prior flake). Evidence rollback-probes-c4c5e41.json.
 
 **Rollback complete: v1 c4c5e41 ON at 2026-10-09T18:32:38.056Z**, verified 18:32:45.663657Z. Plugin loaded; Slack configured/running; zero SERVICE_DOWN since final startup; no codex-home. See rollback-on-c4c5e41.json. No WAHA session/webhook, .env, Node, history or ledger changes. v1.1 remains FAILED/ROLLED BACK; task intentionally open per #1762.
+
+## v1.2 replacement — authorization #1780
+
+Approved source **6f32350bfddcebce104632ea5cfa9b4e529b99e7**, review-hermes-wa-7c99ca3.md Addendum 1 PASS plus GLaDOS's read of the final catch→PUBLIC hardening. Full runtime delta read before deployment.
+
+Design supersedes the failed v1.1 acceptance: self-chat plain @hermes = PRIVATE trigger-only, zero history/quote; explicit @hermes contexto = PUBLIC with last 10; forwarded/unverified trigger = PUBLIC trigger-only. Groups keep history. No synthetic WAHA send or source-provenance gate: G-src does not authorize PRIVATE history anymore.
+
+Actual gateway Node25.9.0, isolated exact-source suite: **181/181 pass**, zero fail/cancel/skip; 4029.557208ms, exit0.
+OFF/quiescent: 9 done/2 failed claims, zero effects/open handles, integrity ok, listener stopped.
+Fresh protected Mini backups:
+- ~/.openclaw/openclaw.json.pre-t23ld-v12-on-20261009-184359Z
+- ~/.openclaw/openclaw.json.pre-t23ld-v12-off-20261009-184404Z
+- ~/openclaw-migration-backups/hermes-t23ld-v12-src-20261009-184404Z.tgz (20519 bytes; rollback c4c5e41)
+- ~/openclaw-migration-backups/hermes-t23ld-v12-state-20261009-184404Z.tgz (2368 bytes)
+All backup files mode0600. Exact 12 deployed source hashes verified, transform installed, gateway restarted OFF. No history/ledger reset, package install, .env/Node/WAHA change.
+
+v1.2 OFF probes:
+- harness pin true; tool pass:true, 6790ms, before/admitted/after=1, full context; none pass:true,3965ms, no tool hooks.
+- tools.effective exact PRIVATE25 / PUBLIC1; probe transcript files cleaned with bounded session-id filename rule; no codex-home.
+- First abort: pass:false/no_tool_call, inflight0, settledAfterAbort146ms. Unchanged retry: **pass:true**, admitted/after=1, inflight0, settled6062ms /2062ms after abort. Both results preserved; no hidden retry.
+- GLaDOS #1783 establishes standing exception only if unchanged repeat again returns no_tool_call with inflight0; no need for it this time because retry passed.
+
+## Final delivered state — v1.2 ON
+
+**6f32350bfddcebce104632ea5cfa9b4e529b99e7 ON at 2026-10-09T18:45:59.633Z**, checked18:46:07.179911Z. Plugin loaded, Slack configured/running, zero SERVICE_DOWN since final start, no codex-home. Surgical config comparison: only enabled false→true. Evidence activation-6f32350.json.
+
+Closed per GLaDOS #1780 after the revised acceptance gates. Earlier v1.1 failures and rollback are preserved as history, not silently reclassified as successes. No new synthetic WAHA message; production live multimodal/visual acceptance not performed in this rollout: **vision_verified:false; visually_verified:false**. The actual-host181 tests and real gateway probes are the verified boundary. Rollback c4c5e41 source/config/state backups remain protected.

@@ -1,0 +1,98 @@
+[
+  {
+    "harness_pinned": true,
+    "switch": false
+  },
+  {
+    "probe": {
+      "pass": true,
+      "failures": [],
+      "mode": "tool",
+      "profile": "PRIVATE",
+      "agentId": "hermes-wa",
+      "status": "ok",
+      "reason": null,
+      "harness": "openclaw",
+      "settledMs": 6790,
+      "settledAfterAbortMs": null,
+      "hooks": {
+        "before": 1,
+        "admitted": 1,
+        "blocked": 0,
+        "after": 1,
+        "ctxFields": [
+          "after:agentId",
+          "after:runId",
+          "after:sessionId",
+          "after:sessionKey",
+          "after:toolCallId",
+          "before:agentId",
+          "before:runId",
+          "before:sessionId",
+          "before:sessionKey",
+          "before:toolCallId"
+        ]
+      },
+      "inflightLeft": 0,
+      "replyChars": 2
+    }
+  },
+  {
+    "mode": "tool",
+    "tools_effective_count": 25,
+    "tools_effective_exact": true
+  },
+  {
+    "probe": {
+      "pass": true,
+      "failures": [],
+      "mode": "none",
+      "profile": "NONE",
+      "agentId": "hermes-wa-public",
+      "status": "ok",
+      "reason": null,
+      "harness": "openclaw",
+      "settledMs": 3965,
+      "settledAfterAbortMs": null,
+      "hooks": {
+        "before": 0,
+        "admitted": 0,
+        "blocked": 0,
+        "after": 0,
+        "ctxFields": []
+      },
+      "inflightLeft": 0,
+      "replyChars": 2
+    }
+  },
+  {
+    "mode": "none",
+    "tools_effective_count": 1,
+    "tools_effective_exact": true
+  },
+  {
+    "probe": {
+      "pass": false,
+      "failures": [
+        "no_tool_call"
+      ],
+      "mode": "abort",
+      "profile": "PUBLIC",
+      "agentId": "hermes-wa-public",
+      "status": "ok",
+      "reason": null,
+      "harness": "openclaw",
+      "settledMs": 4146,
+      "settledAfterAbortMs": 146,
+      "hooks": {
+        "before": 0,
+        "admitted": 0,
+        "blocked": 0,
+        "after": 0,
+        "ctxFields": []
+      },
+      "inflightLeft": 0,
+      "replyChars": 0
+    }
+  }
+]
