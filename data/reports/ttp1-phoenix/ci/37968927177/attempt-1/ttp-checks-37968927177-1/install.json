@@ -1,0 +1,13 @@
+{
+  "id": "install",
+  "started_at": "2026-10-09T17:49:13.866366Z",
+  "finished_at": "2026-10-09T17:49:15.647502Z",
+  "duration_ms": 1781,
+  "status": "success",
+  "exit_code": 0,
+  "admission_wait": {
+    "started_at": "2026-10-09T17:49:13.840148Z",
+    "finished_at": "2026-10-09T17:49:13.866346Z"
+  },
+  "external_contention": false
+}

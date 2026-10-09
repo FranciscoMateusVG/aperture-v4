@@ -1,0 +1,13 @@
+{
+  "id": "typecheck-compile",
+  "started_at": "2026-10-09T17:52:12.150867Z",
+  "finished_at": "2026-10-09T17:52:13.562135Z",
+  "duration_ms": 1411,
+  "status": "success",
+  "exit_code": 0,
+  "admission_wait": {
+    "started_at": "2026-10-09T17:52:12.123834Z",
+    "finished_at": "2026-10-09T17:52:12.150849Z"
+  },
+  "external_contention": false
+}

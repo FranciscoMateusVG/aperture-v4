@@ -1,0 +1,296 @@
+{
+  "schema_version": 1,
+  "smoke_config": {
+    "admin_manifest_sha256": "9c6cc407ea716e3aa5fd3c34918ba07c554b8bd1fc18c90ca4f4e7ed4c71c330",
+    "boot_id": "76fa9fb1-9749-4efb-bbca-8ef398789834",
+    "bundle_sha256": "550698df3fa1e2e42a710ec6ca5d995ed1c5fe9d3a32c520c1f0c11c6430c85e",
+    "checkpoint": "rebatched",
+    "fake_sha": "74e677c764a0dc11d3ec6ce61e62f10df417a2c2",
+    "freeze_sha": "270224676d61431c2d26a8e20ec911c328a1f5f3",
+    "generation": 6,
+    "mode": "task1-v2",
+    "scenario": "cancel",
+    "seed_sha256": "d0439cb9a8b053f8afd10a46ba8806e7b2bfa807b1ce0d16ebaede395b626d5b",
+    "trial_id": "ttp1-phoenix"
+  },
+  "smoke_config_sha256": "ceef6049a05f1875470c92aa80f60cecaa83f8032c6014757f6054eea7a7010b",
+  "fake_upstream": {
+    "source_sha": "74e677c764a0dc11d3ec6ce61e62f10df417a2c2",
+    "fixture_sha256": "550698df3fa1e2e42a710ec6ca5d995ed1c5fe9d3a32c520c1f0c11c6430c85e",
+    "fixture_kind": "v2_bundle",
+    "delay_ms": 0,
+    "provenance": "pinned staging configuration; administrative readback at acceptance"
+  },
+  "variant": "phoenix",
+  "source_sha": "58a5522ef283bb500671b9f84c1df2fe1bb8171d",
+  "repo": "FranciscoMateusVG/frame",
+  "event": "push",
+  "branch": "portal-phoenix",
+  "run_id": "37970307441",
+  "run_attempt": "1",
+  "runner": "frame-ttp-mini",
+  "setup_at": "2026-10-09T18:01:01.628849Z",
+  "toolchains": [
+    "Erlang/OTP 29 [erts-17.1] [source] [64-bit] [smp:8:8] [ds:8:8:10] [async-threads:1] [jit] [dtrace]\n\nElixir 1.20.4 (compiled with Erlang/OTP 29)",
+    "Erlang/OTP 29 [erts-17.1] [source] [64-bit] [smp:8:8] [ds:8:8:10] [async-threads:1] [jit] [dtrace]\n\nMix 1.20.4 (compiled with Erlang/OTP 29)"
+  ],
+  "stages": [
+    {
+      "id": "install",
+      "started_at": "2026-10-09T18:01:07.708734Z",
+      "finished_at": "2026-10-09T18:01:09.102220Z",
+      "duration_ms": 1394,
+      "status": "success",
+      "exit_code": 0,
+      "admission_wait": {
+        "started_at": "2026-10-09T18:01:07.682582Z",
+        "finished_at": "2026-10-09T18:01:07.708716Z"
+      },
+      "external_contention": false
+    },
+    {
+      "id": "lint-format",
+      "started_at": "2026-10-09T18:01:09.229958Z",
+      "finished_at": "2026-10-09T18:01:11.809190Z",
+      "duration_ms": 2579,
+      "status": "success",
+      "exit_code": 0,
+      "admission_wait": {
+        "started_at": "2026-10-09T18:01:09.203719Z",
+        "finished_at": "2026-10-09T18:01:09.229942Z"
+      },
+      "external_contention": false
+    },
+    {
+      "id": "typecheck-compile",
+      "started_at": "2026-10-09T18:01:11.938026Z",
+      "finished_at": "2026-10-09T18:01:13.522989Z",
+      "duration_ms": 1585,
+      "status": "success",
+      "exit_code": 0,
+      "admission_wait": {
+        "started_at": "2026-10-09T18:01:11.911858Z",
+        "finished_at": "2026-10-09T18:01:11.938010Z"
+      },
+      "external_contention": false
+    },
+    {
+      "id": "tests",
+      "started_at": "2026-10-09T18:01:13.644769Z",
+      "finished_at": "2026-10-09T18:01:18.884129Z",
+      "duration_ms": 5240,
+      "status": "success",
+      "exit_code": 0,
+      "admission_wait": {
+        "started_at": "2026-10-09T18:01:13.618155Z",
+        "finished_at": "2026-10-09T18:01:13.644752Z"
+      },
+      "external_contention": false
+    },
+    {
+      "id": "image-build",
+      "status": "skipped"
+    },
+    {
+      "id": "staging-deploy",
+      "status": "skipped"
+    },
+    {
+      "id": "staging-smoke",
+      "status": "skipped"
+    }
+  ],
+  "comparison_valid": true,
+  "cache_hit": "true",
+  "job_status_at_report": "success",
+  "image": null,
+  "deployment": null,
+  "smoke": null,
+  "report_at": "2026-10-09T18:01:18.977706Z",
+  "workflow_created_at": "2026-10-09T18:00:50Z",
+  "workflow_started_at": "2026-10-09T18:00:50Z",
+  "github_jobs": [
+    {
+      "name": "checks",
+      "started_at": "2026-10-09T18:00:53Z",
+      "completed_at": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "started_at": "2026-10-09T18:00:55Z",
+          "completed_at": "2026-10-09T18:00:58Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "started_at": "2026-10-09T18:00:58Z",
+          "completed_at": "2026-10-09T18:01:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "setup",
+          "started_at": "2026-10-09T18:01:00Z",
+          "completed_at": "2026-10-09T18:01:01Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "infrastructure-self-tests",
+          "started_at": "2026-10-09T18:01:01Z",
+          "completed_at": "2026-10-09T18:01:02Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "cache",
+          "started_at": "2026-10-09T18:01:02Z",
+          "completed_at": "2026-10-09T18:01:07Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "install",
+          "started_at": "2026-10-09T18:01:07Z",
+          "completed_at": "2026-10-09T18:01:09Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "lint-format",
+          "started_at": "2026-10-09T18:01:09Z",
+          "completed_at": "2026-10-09T18:01:11Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "typecheck-compile",
+          "started_at": "2026-10-09T18:01:11Z",
+          "completed_at": "2026-10-09T18:01:13Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "tests",
+          "started_at": "2026-10-09T18:01:13Z",
+          "completed_at": "2026-10-09T18:01:18Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "timing-report",
+          "started_at": "2026-10-09T18:01:18Z",
+          "completed_at": null,
+          "conclusion": null
+        },
+        {
+          "name": "timing-artifact",
+          "started_at": null,
+          "completed_at": null,
+          "conclusion": null
+        },
+        {
+          "name": "Post cache",
+          "started_at": null,
+          "completed_at": null,
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "started_at": null,
+          "completed_at": null,
+          "conclusion": null
+        }
+      ]
+    }
+  ],
+  "github_job": {
+    "started_at": "2026-10-09T18:00:53Z",
+    "completed_at": null,
+    "steps": [
+      {
+        "name": "Set up job",
+        "started_at": "2026-10-09T18:00:55Z",
+        "completed_at": "2026-10-09T18:00:58Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "started_at": "2026-10-09T18:00:58Z",
+        "completed_at": "2026-10-09T18:01:00Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "setup",
+        "started_at": "2026-10-09T18:01:00Z",
+        "completed_at": "2026-10-09T18:01:01Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "infrastructure-self-tests",
+        "started_at": "2026-10-09T18:01:01Z",
+        "completed_at": "2026-10-09T18:01:02Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "cache",
+        "started_at": "2026-10-09T18:01:02Z",
+        "completed_at": "2026-10-09T18:01:07Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "install",
+        "started_at": "2026-10-09T18:01:07Z",
+        "completed_at": "2026-10-09T18:01:09Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "lint-format",
+        "started_at": "2026-10-09T18:01:09Z",
+        "completed_at": "2026-10-09T18:01:11Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "typecheck-compile",
+        "started_at": "2026-10-09T18:01:11Z",
+        "completed_at": "2026-10-09T18:01:13Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "tests",
+        "started_at": "2026-10-09T18:01:13Z",
+        "completed_at": "2026-10-09T18:01:18Z",
+        "conclusion": "success"
+      },
+      {
+        "name": "timing-report",
+        "started_at": "2026-10-09T18:01:18Z",
+        "completed_at": null,
+        "conclusion": null
+      },
+      {
+        "name": "timing-artifact",
+        "started_at": null,
+        "completed_at": null,
+        "conclusion": null
+      },
+      {
+        "name": "Post cache",
+        "started_at": null,
+        "completed_at": null,
+        "conclusion": null
+      },
+      {
+        "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "started_at": null,
+        "completed_at": null,
+        "conclusion": null
+      }
+    ]
+  },
+  "timing_breakdown": {
+    "status": "unavailable",
+    "reason": "merge/workflow/jobs/smoke metadata missing"
+  },
+  "checks_job": null,
+  "image_cleanup": null,
+  "limits": [
+    "GitHub concurrency may cancel pending runs; retain cancellation metadata, not replacement samples",
+    "CI image is not the image rebuilt by Dokploy",
+    "Webhook does not expose deployment ID, remote image ID, or internal finishedAt",
+    "Artifact upload and workflow completion occur after this report; retain GitHub run metadata",
+    "Runner death/offline can prevent artifact publication; missing evidence is not success"
+  ]
+}

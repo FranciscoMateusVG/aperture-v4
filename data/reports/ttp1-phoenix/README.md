@@ -13,3 +13,13 @@ Expected CI17:50–18:20Z for T0~17:30. Avoiding completed observed~16Z E2E (end
 Watchdog every5min and GoogleUpdater hourly remain permanent load; backups (local05:30–06:45), weekly MinIO Sunday06:20 and housekeeping Sunday04:00 are outside expectedCI. Full inventory/history in ../ttp1-rust/mini-schedule-inventory.json and schedule-history.json. No workflows stopped or altered.
 
 Priority Hermes v1.1 installation7dl0c finished ON17:17:57.411Z before PhoenixT0; existing service background load remains, real vision pending live smoke. No frame source/workflow/fake change. visibly_verified:false / visually_verified:false; no claim of T1 yet.
+
+## Accepted T1
+
+T0 2026-10-09T17:30:07.055Z → T1 2026-10-09T18:02:51.694425Z: **1964.639425 s**. PR #25 at 4f3e4744e10d331b68fadab660a4aa8c29b7fe49, merge 58a5522ef283bb500671b9f84c1df2fe1bb8171d; 1 review/fix round (/open null after collect). All 3 PR attempts and push run 37970307441 green.
+
+Merge → smoke 124.694425 s, unattributed 0; stage and explicit overhead buckets in summary.json. TLS/version/health and Dokploy done independently read back; fake raw manifest unchanged. Login, open batch cards, 4 real PDF hashes, visible action and logout passed. visually_verified:false; LiveView/browser verification is separate. CI image differs from Dokploy rebuild as designed.
+
+Authoritative GitHub API audit across both Mini repositories found no external CI overlap throughout T0–T1, including earlier-created jobs. Detector false-negative bug remains documented; no code changed mid-campaign. Hermes rollback administrative window 17:39–17:42 retained in elapsed implementation time; it preceded all Phoenix CI. Permanent watchdog/updater background load remains. Usage counters unavailable, not zero.
+
+GLaDOS #1733 authorizes keeping v2 and the current seed after campaign; no reset to v1.

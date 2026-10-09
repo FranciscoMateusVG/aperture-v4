@@ -1,0 +1,113 @@
+{
+  "T0": "2026-10-09T17:30:07.055Z",
+  "T1": "2026-10-09T18:02:51.694425Z",
+  "checked_at": "2026-10-09T18:05:25.301803+00:00",
+  "method": "GitHub runs/jobs API across both registered repositories; scan through prior day to include earlier-created active jobs; Mini runners only; conservative entire trial overlap",
+  "runs_considered": [
+    {
+      "id": 37970307441,
+      "name": "TTP",
+      "event": "push",
+      "head_sha": "58a5522ef283bb500671b9f84c1df2fe1bb8171d",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-10-09T18:00:50Z",
+      "updated_at": "2026-10-09T18:03:01Z"
+    },
+    {
+      "id": 37970031238,
+      "name": "TTP",
+      "event": "pull_request",
+      "head_sha": "4f3e4744e10d331b68fadab660a4aa8c29b7fe49",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-10-09T17:58:29Z",
+      "updated_at": "2026-10-09T17:59:06Z"
+    },
+    {
+      "id": 37969259182,
+      "name": "TTP",
+      "event": "pull_request",
+      "head_sha": "63d20defa5bd856deb96cdcde74e66fe4b90b203",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-10-09T17:51:52Z",
+      "updated_at": "2026-10-09T17:52:28Z"
+    },
+    {
+      "id": 37968927177,
+      "name": "TTP",
+      "event": "pull_request",
+      "head_sha": "caffa8a7fec20731d701361aa9f1aef127ecd62c",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-10-09T17:49:01Z",
+      "updated_at": "2026-10-09T17:50:00Z"
+    }
+  ],
+  "mini_jobs": [
+    {
+      "id": 113954934037,
+      "name": "checks",
+      "runner_name": "frame-ttp-mini",
+      "started_at": "2026-10-09T18:00:53Z",
+      "completed_at": "2026-10-09T18:01:27Z",
+      "status": "completed",
+      "conclusion": "success",
+      "repo": "frame",
+      "run_id": 37970307441,
+      "own_trial": true
+    },
+    {
+      "id": 113955180481,
+      "name": "deploy",
+      "runner_name": "frame-ttp-mini",
+      "started_at": "2026-10-09T18:01:31Z",
+      "completed_at": "2026-10-09T18:03:00Z",
+      "status": "completed",
+      "conclusion": "success",
+      "repo": "frame",
+      "run_id": 37970307441,
+      "own_trial": true
+    },
+    {
+      "id": 113954000792,
+      "name": "checks",
+      "runner_name": "frame-ttp-mini",
+      "started_at": "2026-10-09T17:58:32Z",
+      "completed_at": "2026-10-09T17:59:05Z",
+      "status": "completed",
+      "conclusion": "success",
+      "repo": "frame",
+      "run_id": 37970031238,
+      "own_trial": true
+    },
+    {
+      "id": 113951384864,
+      "name": "checks",
+      "runner_name": "frame-ttp-mini",
+      "started_at": "2026-10-09T17:51:55Z",
+      "completed_at": "2026-10-09T17:52:27Z",
+      "status": "completed",
+      "conclusion": "success",
+      "repo": "frame",
+      "run_id": 37969259182,
+      "own_trial": true
+    },
+    {
+      "id": 113950261806,
+      "name": "checks",
+      "runner_name": "frame-ttp-mini",
+      "started_at": "2026-10-09T17:49:04Z",
+      "completed_at": "2026-10-09T17:49:59Z",
+      "status": "completed",
+      "conclusion": "success",
+      "repo": "frame",
+      "run_id": 37968927177,
+      "own_trial": true
+    }
+  ],
+  "external_overlaps": [],
+  "external_contention": false,
+  "known_detector_bug": "Versioned bin.2.337.0 Runner.Worker path missed by pipeline regex; API authoritative"
+}
