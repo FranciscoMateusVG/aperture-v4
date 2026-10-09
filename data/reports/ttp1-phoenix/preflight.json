@@ -1,7 +1,7 @@
 {
   "trial_id": "ttp1-phoenix",
   "checked_at": "2026-10-09T17:25:43.963311+00:00",
-  "T0": null,
+  "T0": "2026-10-09T17:30:07.055Z",
   "T1": null,
   "not_before_T0": "2026-10-09T17:30:00Z",
   "baseline_shas": {
@@ -154,5 +154,6 @@
     "note": "Hermes v1.1 installed before Phoenix; existing background service remains. Do not claim all background OS/service loads eliminated."
   },
   "visually_verified": false,
-  "prod_touched": false
+  "prod_touched": false,
+  "start_message_id": 1676
 }

@@ -1,0 +1,10 @@
+{
+  "id": 1676,
+  "from_agent": "glados",
+  "to_agent": "ttp1-phoenix-coder",
+  "body_sha256": "e4e1e39ef694cc5736edd30a93382f77246874be4d8f0151274c82652e1cbd3f",
+  "inserted_at": "2026-10-09T17:30:07.055Z",
+  "acked_at": "2026-10-09T17:30:07.057Z",
+  "source": "Aperture live SQLite messages row, mode=ro/query_only",
+  "T0": "2026-10-09T17:30:07.055Z"
+}
