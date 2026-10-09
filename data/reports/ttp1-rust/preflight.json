@@ -1,7 +1,7 @@
 {
   "trial_id": "ttp1-rust",
   "checked_at": "2026-10-09T15:27:55.740321+00:00",
-  "T0": null,
+  "T0": "2026-10-09T15:28:57.627Z",
   "T1": null,
   "baseline_shas": {
     "ts": "8ab20741e8bfec807cec4b5d844edca94040d322",
@@ -131,5 +131,6 @@
   "baseline_v1": "fresh real HTTP pass with explicit mode=v1; selector not consulted",
   "baseline_v2": "expected http_status_303 at home redirect, logout true; NOT pipeline failure or acceptance",
   "visually_verified": false,
-  "prod_touched": false
+  "prod_touched": false,
+  "start_message_id": 1601
 }
