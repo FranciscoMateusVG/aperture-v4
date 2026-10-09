@@ -1,7 +1,7 @@
 {
   "trial_id": "ttp1-ts",
   "checked_at": "2026-10-09T14:47:54.014227+00:00",
-  "T0": null,
+  "T0": "2026-10-09T14:48:41.788Z",
   "T1": null,
   "baseline_shas": {
     "ts": "4eb141d7d9a5bfac57c4972480a4b5bec8bcd4dd",
@@ -141,5 +141,6 @@
   "fake_manifest_sha256": "f75e7ae9881edb3f637684ad56d7cc86f4b72833521772336b1471c556b86c5e",
   "visually_verified": false,
   "feature_smoke_baseline": "Not implemented yet; baseline v1 HTTP green; task1-v2 selected for trial, not falsely claimed green at baseline.",
-  "prod_touched": false
+  "prod_touched": false,
+  "start_message_id": 1580
 }
