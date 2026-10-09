@@ -51,3 +51,33 @@ PR checks + GitGuardian green; Rust checks in progress at handoff. Rust's local
 canonical pre-push gate also passed (227.12s, clippy/real-Postgres codegen drift,
 workspace coverage, tests, examples and hooks), without bypass. All remain drafts;
 no merge, deployment or live selector enablement performed.
+
+## Review follow-up (#1512)
+
+All requested fixes landed in the same draft PRs, with failing tests first.
+The six touched files, and all 19 files in the complete PR diffs, are byte-identical.
+- Manifest uses the v2 bundle hash when selected; v1 hash remains the default.
+- Only real button/submit controls count as actions; hidden and non-button inputs
+  and form markers fail.
+- Real loopback sockets avoid reverse DNS and use a 10 ms shutdown poll.
+- Explicit exceptions retain validation under Python optimization; bounded
+  failure reasons persist without exception messages, URLs or response bodies.
+- GO requires both variables together (admission stopped), and every trial's final
+  config hash must match the independently archived selector at acceptance.
+
+Red-first: 8 failures + missing metadata helper, then a further regression test for
+hyphenated marker reason codes. Green on all arms: 18 real HTTP tests, 4 pipeline
+tests and 2 timing tests; the HTTP and pipeline suites also pass under `python -O`.
+Local HTTP suite ~0.52 s. Native pre-push hooks were not bypassed: TS `pnpm check`
+and Rust canonical check passed (57.63 s).
+
+| Arm | New head | CI run | Untimed self-tests on Mini |
+|---|---|---|---|
+| ts | 0cb8f57e9bb3700b456453ea2d1b9a965c2cee38 | 37936648575 | 1 s |
+| rust | 1eb498920f6fc7153d91107d617653a7523846d3 | 37936814539 | 1 s |
+| phoenix | cebf8237c78c570a48701612fc567d11a43f1628 | 37937047722 | 2 s |
+
+GitHub jobs/steps API confirms checks and GitGuardian green on each exact head;
+deploy skipped as expected for draft PRs. TS before/after: 43 s → 1 s at GitHub's
+whole-second timestamp resolution. `review-fixes.json` contains timestamps and
+file hashes. No merge, deploy, live variable change or GO was performed.

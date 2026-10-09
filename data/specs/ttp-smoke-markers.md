@@ -23,7 +23,7 @@ HTML must be balanced; whitespace in text assertions is normalized.
 | copies | Inside job file, decimal copies text; absent for residual files (do not invent copies) |
 | instructions | Inside job file, exact instructions (empty marker if absent); absent for residual files |
 | download | One `<a>` per file, text `Baixar arquivo`, real session-authenticated same-origin href |
-| action | One button/form/input, `data-action` per state below, real visible action label |
+| action | One `<button>` (default submit) or `<input>`, type `button` or `submit` only, `data-action` per state below, real visible action label |
 | status-message | Waiting text in pending/printed states, no action marker |
 | empty | When no current batch: `Nenhum pedido aguardando`; no batch/item/file/action markers |
 
@@ -34,7 +34,7 @@ printed → `Aguardando recebimento`. Inapplicable actions must not be rendered.
 A collect button may be disabled until confirmation; interaction is tested separately.
 No selector dictates classes, framework, layout or BFF URL paths.
 
-Hidden/aria-hidden/inline display:none or visibility:hidden/template/script/style
+Hidden inputs, non-button inputs, forms used as action markers, and hidden/aria-hidden/inline display:none or visibility:hidden/template/script/style
 ancestors fail. External stylesheets and browser layout are not evaluated. Downloads
 use the login cookie with no redirects/proxy, exact same origin (no userinfo or
 fragment), expected MIME, a byte cap, exact length and SHA256. Neither cookies,
@@ -45,3 +45,8 @@ Selector/checkpoint/provenance runbook: Frame `infra/ttp/FEATURE-SMOKE.md`.
 Default keeps the existing v1 smoke; only an explicitly selected task1-v2 trial
 substitutes home + per-file checks for the old /orders section. No state-changing
 feature action runs in this smoke.
+
+GO requires coordinated `TTP_SMOKE_CONFIG` and `TTP_FAKE_SHA` =
+`74e677c764a0dc11d3ec6ce61e62f10df417a2c2`, with admission stopped until both
+are read back. Archive the exact selector and canonical JSON SHA256 before the
+trial; compare every final artifact against that independent hash at acceptance.
