@@ -1,0 +1,21 @@
+[
+  {
+    "event": "hermes_activation_administration",
+    "task": "aperture-i2iru",
+    "authorization_message": 1607,
+    "started_at": "2026-10-09T15:32:29.321779+00:00",
+    "completed_at": "2026-10-09T15:33:21.088021+00:00",
+    "frame_runner_busy_before": false,
+    "frame_active_runs_before": [],
+    "scope": "OpenClaw switch ON and gateway restart only; no frame workload or fake mutation",
+    "classification": "administrative event during implementation, outside frame CI; retain in TTP elapsed time",
+    "frame_runner_busy_after": false,
+    "frame_active_runs_after": [],
+    "gateway_started_at": "2026-10-09T15:32:44.521Z",
+    "switch": true,
+    "config_change": "only plugins.entries.hermes-wa.config.enabled false\u2192true",
+    "backup": "/Users/franciscogoncalves/.openclaw/openclaw.json.pre-hermes-wa-enable-20261009-153229Z",
+    "code_sha": "c4c5e41b9c843d6d99bc8ee777c72e424453afc9",
+    "minor_issue": "shasum Perl locale panic before dry-run; native Python hash verified, no locale/config changed"
+  }
+]
