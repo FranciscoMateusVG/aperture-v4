@@ -45,7 +45,7 @@ Results after R1/R2: **20/20 BEADS tests pass** (including two real MCP transpor
 Full-suite exception: unchanged teams_test.exs:182 expects bypass on the remote Codex resume TUI. Launcher intentionally omits it (uguou fix). Same failure reproduced in detached baseline **d94b031** worktree with mix test test/aperture/teams_test.exs:113. Not fixed in this task.
 
 ## Rollout gate
-**Not installed / hub not restarted.** Review local branch first.
+**Reviewed and deployed in the authorized window below.** Future restarts still require coordination.
 After merge + agreed window: verify main SHA, compile there, confirm no in-flight bd operation, restart only com.aperture.server; check /health with **x-aperture-beads: ready**, inbox reconnection and read-only task list/show. No throwaway live task required.
 Existing MCP processes loaded the old script: normal MCP reconnect/restart is needed for structured 409 details **and the 48s transport fallback**. Until then a hub 409 still gives the explicit indeterminate warning (without readback), but connection loss still uses the old generic transport error. Do not claim the new transport guard live before reconnect.
 After deploy, record issues.jsonl mtime, perform one read-only list/show, compare mtime and inspect metadata-only queue/command logs. An unchanged mtime alone is not proof an export would otherwise have run (throttle/hash conditions may suppress it).
@@ -56,3 +56,14 @@ Only the direct bd PID is signaled, not an entire process group. A git/dolt chil
 If /health reports blocked, inspect the CLI/children and logs read-only; do not automatically restart the hub to clear it. A hard BEAM/queue kill cannot preserve its in-memory Port ledger. Any coordinated restart requires confirming old CLI/children are no longer active (or a separate operator decision), otherwise it can erase the fail-closed protection. No new process-tree termination permission is implied.
 
 No Dolt restart, compaction, purge, credential access or global bd setting change. Rollback = reviewed code revert + coordinated hub/MCP restart; no DB schema/config rollback needed.
+
+## Live acceptance — 2026-10-10 23:12 UTC
+- GLaDOS authorized window #1952; main clean at d540181c1fa65b2198f50474a9e02ab558b1eab4. Compile succeeded (existing unused Logger warning only); no bd CLI active before switch.
+- Only com.aperture.server restarted, once, 23:12:35–36Z. launchd PID 40529 → 93841. No agent/MCP/Dolt restart.
+- /health 200, x-aperture-beads: ready, body `ok; bd queue ready`.
+- list_agents: glados, peppy, wheatley. Both peers confirmed inbox receipts (#1956, #1957); Peppy remained connected.
+- Actual list_tasks + show_task(hs67j) succeeded. CLI timings 318ms / 81ms; queue wait 0ms each.
+- issues.jsonl before/after read pair: mtime_ns 1791673910124030002 and size 18593349, unchanged. This observation alone does not prove the export would otherwise have been due.
+- Four new bd log lines matched metadata-only allowlist; zero unexpected bd payload lines. No task content/credentials printed by new logging.
+- Existing MCP processes were NOT restarted: structured 409/48s transport fallback requires their later normal reconnect. Hub deadline/queue/export changes are live now.
+- visually verified: no (no UI change; acceptance exercised real HTTP, BEADS subprocesses and inbox reconnection).
