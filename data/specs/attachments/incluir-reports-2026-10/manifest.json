@@ -1,0 +1,125 @@
+{
+  "snapshot_at": "2026-10-10T11:37:09.737153+00:00",
+  "reports": 11,
+  "attachments": [],
+  "status_before": [
+    {
+      "id": "c57d1d0d-de80-40f2-84ab-b36040fe368d",
+      "status": "pending",
+      "updated_at": "2026-10-05T16:30:53.832674+00:00"
+    },
+    {
+      "id": "08d9b53e-ac06-443a-b154-4d7bbbd2e19d",
+      "status": "pending",
+      "updated_at": "2026-10-03T11:26:33.698814+00:00"
+    },
+    {
+      "id": "418fe614-4d98-4f1a-9cf8-bbe76d34f34b",
+      "status": "pending",
+      "updated_at": "2026-09-30T13:19:22.717247+00:00"
+    },
+    {
+      "id": "2f142b13-240f-4ba2-84b6-3b9c2cab22c7",
+      "status": "pending",
+      "updated_at": "2026-09-28T20:22:25.012532+00:00"
+    },
+    {
+      "id": "20c20bf4-8764-4a19-9b6b-d16853ce0d8c",
+      "status": "pending",
+      "updated_at": "2026-09-26T11:44:55.463335+00:00"
+    },
+    {
+      "id": "3b593dd6-47a2-46a0-bafb-f973e2ed1631",
+      "status": "pending",
+      "updated_at": "2026-09-26T11:42:14.815463+00:00"
+    },
+    {
+      "id": "56d7738e-ecef-4c43-9ede-c94cab3bfbd0",
+      "status": "pending",
+      "updated_at": "2026-09-23T14:03:21.614702+00:00"
+    },
+    {
+      "id": "3680fa52-97c6-4b1e-bf28-89dc070ca4b8",
+      "status": "pending",
+      "updated_at": "2026-09-26T11:30:12.562237+00:00"
+    },
+    {
+      "id": "0278edf1-cfd0-4580-be41-0e7d78dae0d4",
+      "status": "pending",
+      "updated_at": "2026-09-19T14:01:23.386329+00:00"
+    },
+    {
+      "id": "a0a5613b-63a8-4391-ab0d-711f29a2fc64",
+      "status": "pending",
+      "updated_at": "2026-09-10T09:23:57.779976+00:00"
+    },
+    {
+      "id": "a013bed7-2b48-4875-8b2e-ae0c6e624614",
+      "status": "pending",
+      "updated_at": "2026-09-07T12:48:33.840082+00:00"
+    }
+  ],
+  "readback_after": {
+    "checked_at": "2026-10-10T11:37:48.740798+00:00",
+    "rows": [
+      {
+        "id": "c57d1d0d-de80-40f2-84ab-b36040fe368d",
+        "status": "pending",
+        "updated_at": "2026-10-05T16:30:53.832674+00:00"
+      },
+      {
+        "id": "08d9b53e-ac06-443a-b154-4d7bbbd2e19d",
+        "status": "pending",
+        "updated_at": "2026-10-03T11:26:33.698814+00:00"
+      },
+      {
+        "id": "418fe614-4d98-4f1a-9cf8-bbe76d34f34b",
+        "status": "pending",
+        "updated_at": "2026-09-30T13:19:22.717247+00:00"
+      },
+      {
+        "id": "2f142b13-240f-4ba2-84b6-3b9c2cab22c7",
+        "status": "pending",
+        "updated_at": "2026-09-28T20:22:25.012532+00:00"
+      },
+      {
+        "id": "20c20bf4-8764-4a19-9b6b-d16853ce0d8c",
+        "status": "pending",
+        "updated_at": "2026-09-26T11:44:55.463335+00:00"
+      },
+      {
+        "id": "3b593dd6-47a2-46a0-bafb-f973e2ed1631",
+        "status": "pending",
+        "updated_at": "2026-09-26T11:42:14.815463+00:00"
+      },
+      {
+        "id": "56d7738e-ecef-4c43-9ede-c94cab3bfbd0",
+        "status": "pending",
+        "updated_at": "2026-09-23T14:03:21.614702+00:00"
+      },
+      {
+        "id": "3680fa52-97c6-4b1e-bf28-89dc070ca4b8",
+        "status": "pending",
+        "updated_at": "2026-09-26T11:30:12.562237+00:00"
+      },
+      {
+        "id": "0278edf1-cfd0-4580-be41-0e7d78dae0d4",
+        "status": "pending",
+        "updated_at": "2026-09-19T14:01:23.386329+00:00"
+      },
+      {
+        "id": "a0a5613b-63a8-4391-ab0d-711f29a2fc64",
+        "status": "pending",
+        "updated_at": "2026-09-10T09:23:57.779976+00:00"
+      },
+      {
+        "id": "a013bed7-2b48-4875-8b2e-ae0c6e624614",
+        "status": "pending",
+        "updated_at": "2026-09-07T12:48:33.840082+00:00"
+      }
+    ],
+    "attachments": 0,
+    "legacy_screenshots": 0
+  },
+  "status_and_updated_at_unchanged": true
+}
