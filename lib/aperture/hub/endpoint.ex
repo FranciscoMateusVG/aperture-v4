@@ -229,9 +229,9 @@ defmodule Aperture.Hub.Endpoint do
     beads = Aperture.Beads.Queue.health()
     conn = put_resp_header(conn, "x-aperture-beads", beads)
 
-    if beads in ["blocked", "unavailable"],
-      do: send_resp(conn, 503, "degraded: bd queue " <> beads),
-      else: send_resp(conn, 200, "ok")
+    # Liveness is used by the Dock/launchd smoke checks to decide whether to
+    # start a hub. A blocked task queue must never cause a second hub launch.
+    send_resp(conn, 200, "ok; bd queue " <> beads)
   end
 
   match _ do

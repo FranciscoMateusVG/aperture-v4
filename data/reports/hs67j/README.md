@@ -11,7 +11,7 @@
 - Create: recover ID only from complete JSON stdout. No valid receipt ID means unavailable readback; never search by title or automatically re-create. Other mutations use their validated task ID. Readback is one `show`, never a write/retry. It can fail/timeout; uncertainty remains.
 - Readback is a point-in-time observation, not exactly-once proof (especially note appends or concurrent external clients). Inspect it before manual follow-up.
 - Callback raises/throws/exits are contained; the queue does not restart. The active Port is registered immediately after spawn and cleared only when its exit-status is consumed. Exceptions preserve it and block subsequent work; no active Port means the queue remains ready. Mutation exceptions are conservatively indeterminate; read exceptions are errors.
-- Queue block/unblock transitions emit error-level metadata-only logs. /health is nonblocking (ETS status, not a call queued behind bd): 503 for blocked/unavailable, 200 otherwise, with x-aperture-beads header (ready/busy/blocked/unavailable). Inbox routing remains independent.
+- Queue block/unblock transitions emit error-level metadata-only logs. /health is nonblocking (ETS status, not a call queued behind bd) and always returns **200** while the hub is alive. The x-aperture-beads header and response body carry ready/busy/blocked/unavailable; queue readiness must not trigger a second hub via the Dock/launchd smoke checks. Inbox routing remains independent.
 - Added logs: operation, OS PID, command duration/exit outcome, queue duration and recovery duration/status. No argv, IDs/titles, notes, stdout/stderr or credentials. TeamTasks no longer logs raw bd error payloads.
 - Existing nonzero-exit/invalid-JSON behavior is unchanged; this addresses timeouts, not every possible indeterminate CLI failure.
 
@@ -31,7 +31,9 @@ Tests use an isolated temporary fake database, never the real task database. The
 
 Added coverage: timeout/readback/no duplicate create; no receipt/no title search; no duplicate appended note; failed readback remains indeterminate; read timeout; queue expiry never executes; serialization including TeamTasks; HTTP + real MCP preserves recovery detail; TERM-resistant CLI killed/reaped before readback/next call (PID verified absent).
 
-Review R1/R2 red first: total budget exceeded (2132ms against 800ms configured), callback exception killed queue, inherited-stdout child path lacked blocked/health acceptance. Two real MCP HTTP tests also failed: partial JSON body stall and connection loss. Added green checks exercise total queue+CLI+recovery bound, deadlined queued writes never executing later, malformed CLI JSON shape containment, callback exception with a live tracked Port, inherited-stdout child block/recovery, 503→200 health and payload-free transition logs. The MCP tests cover the body deadline as well as headers and assert exactly one request.
+Review R1/R2 red first: total budget exceeded (2132ms against 800ms configured), callback exception killed queue, inherited-stdout child path lacked blocked/health acceptance. Two real MCP HTTP tests also failed: partial JSON body stall and connection loss. Added green checks exercise total queue+CLI+recovery bound, deadlined queued writes never executing later, malformed CLI JSON shape containment, callback exception with a live tracked Port, inherited-stdout child block/recovery, health state transitions and payload-free transition logs. The MCP tests cover the body deadline as well as headers and assert exactly one request.
+
+C1 red first: blocked-queue liveness test expected 200 but received 503. Corrected /health to always 200, retaining the bd state in header/body; ready and blocked transitions are asserted. Dock, launchd runbook and smoke scripts were inspected: their curl -f status check must not be used as a bd readiness gate.
 
 Commands:
 - APERTURE_TEST_PORT=4698 mix test test/aperture/beads_recovery_test.exs test/aperture/beads_test.exs
@@ -44,7 +46,7 @@ Full-suite exception: unchanged teams_test.exs:182 expects bypass on the remote 
 
 ## Rollout gate
 **Not installed / hub not restarted.** Review local branch first.
-After merge + agreed window: verify main SHA, compile there, confirm no in-flight bd operation, restart only com.aperture.server; check /health, inbox reconnection and read-only task list/show. No throwaway live task required.
+After merge + agreed window: verify main SHA, compile there, confirm no in-flight bd operation, restart only com.aperture.server; check /health with **x-aperture-beads: ready**, inbox reconnection and read-only task list/show. No throwaway live task required.
 Existing MCP processes loaded the old script: normal MCP reconnect/restart is needed for structured 409 details **and the 48s transport fallback**. Until then a hub 409 still gives the explicit indeterminate warning (without readback), but connection loss still uses the old generic transport error. Do not claim the new transport guard live before reconnect.
 After deploy, record issues.jsonl mtime, perform one read-only list/show, compare mtime and inspect metadata-only queue/command logs. An unchanged mtime alone is not proof an export would otherwise have run (throttle/hash conditions may suppress it).
 

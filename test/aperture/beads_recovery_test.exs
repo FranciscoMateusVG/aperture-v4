@@ -235,7 +235,8 @@ defmodule Aperture.BeadsRecoveryTest do
         assert Aperture.Beads.Queue.health() == "blocked"
         assert {:error, "bd queue blocked" <> _} = Aperture.Beads.run("list", "peppy", %{})
         health = Plug.Test.conn(:get, "http://127.0.0.1/health") |> Aperture.Hub.Endpoint.call([])
-        assert health.status == 503
+        assert health.status == 200
+        assert Plug.Conn.get_resp_header(health, "x-aperture-beads") == ["blocked"]
         assert health.resp_body =~ "blocked"
         wait_ready()
         assert {:ok, _} = Aperture.Beads.run("list", "peppy", %{})
@@ -257,8 +258,10 @@ defmodule Aperture.BeadsRecoveryTest do
     behavior(dir, %{})
     assert {:ok, _} = Aperture.Beads.run("list", "peppy", %{})
 
-    assert (Plug.Test.conn(:get, "http://127.0.0.1/health")
-            |> Aperture.Hub.Endpoint.call([])).status == 200
+    health = Plug.Test.conn(:get, "http://127.0.0.1/health") |> Aperture.Hub.Endpoint.call([])
+    assert health.status == 200
+    assert Plug.Conn.get_resp_header(health, "x-aperture-beads") == ["ready"]
+    assert health.resp_body =~ "ready"
   end
 
   defp wait_ready(attempts \\ 100)
