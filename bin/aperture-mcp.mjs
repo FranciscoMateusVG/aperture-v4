@@ -285,15 +285,31 @@ async function callTool(name, input) {
       return toolText(JSON.stringify(data.result));
     }
     if (BEADS_OPS[name]) {
-      const res = await fetch(`${hub}/beads/${BEADS_OPS[name]}`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...input, from: agent }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.status === 409 && data.result?.outcome === "indeterminate") return toolError(JSON.stringify(data.result));
-      if (!res.ok) return toolError(data.error ?? `hub returned ${res.status}`);
-      return toolText(JSON.stringify(data.result));
+      // Always below Codex's 60s default. Operators/tests may only shorten it.
+      const configured = Number(process.env.APERTURE_BEADS_TIMEOUT_MS);
+      const timeoutMs = configured > 0 ? Math.min(configured, 48_000) : 48_000;
+      try {
+        const res = await fetch(`${hub}/beads/${BEADS_OPS[name]}`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ ...input, from: agent }),
+          signal: AbortSignal.timeout(timeoutMs),
+        });
+        // The same deadline covers JSON body consumption, not just headers.
+        const data = await res.json();
+        if (res.status === 409 && data.result?.outcome === "indeterminate") return toolError(JSON.stringify(data.result));
+        if (!res.ok) return toolError(data.error ?? `hub returned ${res.status}`);
+        if (!Object.hasOwn(data, "result")) throw new Error("missing BEADS result");
+        return toolText(JSON.stringify(data.result));
+      } catch {
+        if (["list", "show"].includes(BEADS_OPS[name])) {
+          return toolError("BEADS read deadline or transport failure; no result available.");
+        }
+        return toolError(JSON.stringify({
+          outcome: "indeterminate", operation: BEADS_OPS[name], retry_safe: false,
+          message: "BEADS request deadline or transport failure; a write may have committed. Do not retry automatically. Wait and use show_task/list_tasks to read back before any manual follow-up.",
+        }));
+      }
     }
     return toolError(`Unknown tool: ${name}`);
   } catch (err) {

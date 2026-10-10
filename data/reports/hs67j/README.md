@@ -2,12 +2,16 @@
 
 ## Change / operation
 - All hub BEADS calls (HTTP/MCP and TeamTasks polling) use one supervised FIFO queue. External/manual bd processes are outside this queue.
-- Queue wait limit: 30s. Expired queued calls or dead callers never start their command. The running CLI has a separate 30s limit. Both limits have application config overrides for tests.
+- Hard **45s total call ceiling**, measured before enqueue; normal work deadline is 43s to leave response margin. Queue eligibility is 8s, CLI limit 28s, readback limit 5s. Both TERM/KILL grace periods are reserved from the remaining absolute deadline, including for readback. Limits can only be shortened through application config. If the queue itself stalls, the caller still returns at 45s with an explicit indeterminate/no-retry result for mutations; a stale queued request is rejected before execution.
+- Caller-process liveness is not an HTTP disconnect detector (Bandit may remain alive). The absolute deadline/queue age, not that guard, prevents stale writes. No launcher or Codex tool_timeout_sec change.
+- MCP fetch **and JSON body consumption** have a hard 48s deadline, below the client's 60s default. For mutations, network loss, malformed/incomplete response or timeout returns explicit indeterminate / may-have-committed / do-not-retry; reads return a no-result error. APERTURE_BEADS_TIMEOUT_MS may shorten but never increase the 48s ceiling (used in real HTTP transport tests). No automatic retry.
 - stdout is retained while bd runs; stderr is separate in a temporary private directory. Exit-0 responses still follow existing small-result shaping.
 - At deadline: TERM to the actual CLI OS PID, wait 1s; then KILL if still alive, wait 1s. **Not a Dolt restart; does not prove rollback.** Readback starts only after exit is observed. If exit is unconfirmed the queue fails closed until its exit-status arrives.
 - A timed-out mutation returns HTTP **409**, `outcome: indeterminate`, `retry_safe: false`, operation, candidate task ID and readback. MCP preserves this detail as an error result. NOT reported as mutation success, even if a row is observed.
 - Create: recover ID only from complete JSON stdout. No valid receipt ID means unavailable readback; never search by title or automatically re-create. Other mutations use their validated task ID. Readback is one `show`, never a write/retry. It can fail/timeout; uncertainty remains.
 - Readback is a point-in-time observation, not exactly-once proof (especially note appends or concurrent external clients). Inspect it before manual follow-up.
+- Callback raises/throws/exits are contained; the queue does not restart. The active Port is registered immediately after spawn and cleared only when its exit-status is consumed. Exceptions preserve it and block subsequent work; no active Port means the queue remains ready. Mutation exceptions are conservatively indeterminate; read exceptions are errors.
+- Queue block/unblock transitions emit error-level metadata-only logs. /health is nonblocking (ETS status, not a call queued behind bd): 503 for blocked/unavailable, 200 otherwise, with x-aperture-beads header (ready/busy/blocked/unavailable). Inbox routing remains independent.
 - Added logs: operation, OS PID, command duration/exit outcome, queue duration and recovery duration/status. No argv, IDs/titles, notes, stdout/stderr or credentials. TeamTasks no longer logs raw bd error payloads.
 - Existing nonzero-exit/invalid-JSON behavior is unchanged; this addresses timeouts, not every possible indeterminate CLI failure.
 
@@ -27,17 +31,26 @@ Tests use an isolated temporary fake database, never the real task database. The
 
 Added coverage: timeout/readback/no duplicate create; no receipt/no title search; no duplicate appended note; failed readback remains indeterminate; read timeout; queue expiry never executes; serialization including TeamTasks; HTTP + real MCP preserves recovery detail; TERM-resistant CLI killed/reaped before readback/next call (PID verified absent).
 
+Review R1/R2 red first: total budget exceeded (2132ms against 800ms configured), callback exception killed queue, inherited-stdout child path lacked blocked/health acceptance. Two real MCP HTTP tests also failed: partial JSON body stall and connection loss. Added green checks exercise total queue+CLI+recovery bound, deadlined queued writes never executing later, malformed CLI JSON shape containment, callback exception with a live tracked Port, inherited-stdout child block/recovery, 503→200 health and payload-free transition logs. The MCP tests cover the body deadline as well as headers and assert exactly one request.
+
 Commands:
 - APERTURE_TEST_PORT=4698 mix test test/aperture/beads_recovery_test.exs test/aperture/beads_test.exs
 - APERTURE_TEST_PORT=4698 mix test
 - mix format --check-formatted (changed Elixir files); git diff --check.
 
-Results: **14/14 BEADS tests pass**; full suite **110/111 pass**. Formatting, JS syntax checks and git diff whitespace checks pass.
+Results after R1/R2: **20/20 BEADS tests pass** (including two real MCP transport cases inside the suite); full suite **116/117 pass**. The sole failure remains the baseline exception below. Formatting, JS syntax checks and git diff whitespace checks pass.
 
 Full-suite exception: unchanged teams_test.exs:182 expects bypass on the remote Codex resume TUI. Launcher intentionally omits it (uguou fix). Same failure reproduced in detached baseline **d94b031** worktree with mix test test/aperture/teams_test.exs:113. Not fixed in this task.
 
 ## Rollout gate
 **Not installed / hub not restarted.** Review local branch first.
 After merge + agreed window: verify main SHA, compile there, confirm no in-flight bd operation, restart only com.aperture.server; check /health, inbox reconnection and read-only task list/show. No throwaway live task required.
-Existing MCP processes loaded the old script: normal MCP reconnect/restart is needed to expose structured 409 details. Until then they still see the explicit indeterminate warning, but not the readback object.
+Existing MCP processes loaded the old script: normal MCP reconnect/restart is needed for structured 409 details **and the 48s transport fallback**. Until then a hub 409 still gives the explicit indeterminate warning (without readback), but connection loss still uses the old generic transport error. Do not claim the new transport guard live before reconnect.
+After deploy, record issues.jsonl mtime, perform one read-only list/show, compare mtime and inspect metadata-only queue/command logs. An unchanged mtime alone is not proof an export would otherwise have run (throttle/hash conditions may suppress it).
+
+### Child/server work and blocked-state recovery
+Only the direct bd PID is signaled, not an entire process group. A git/dolt child inheriting stdout can outlive that PID and retain the pipe: the queue stays blocked until EOF/exit-status arrives. A child with detached/closed stdout can also outlive it; exit confirmation is not proof of quiescence of all descendants. Dolt sql-server is separately launchd-managed and is never signaled by this code. Server-side SQL/commit/push can finish after the client exits; readback can therefore show an older state temporarily. **After indeterminate, wait and show/list again before deciding any manual retry.**
+
+If /health reports blocked, inspect the CLI/children and logs read-only; do not automatically restart the hub to clear it. A hard BEAM/queue kill cannot preserve its in-memory Port ledger. Any coordinated restart requires confirming old CLI/children are no longer active (or a separate operator decision), otherwise it can erase the fail-closed protection. No new process-tree termination permission is implied.
+
 No Dolt restart, compaction, purge, credential access or global bd setting change. Rollback = reviewed code revert + coordinated hub/MCP restart; no DB schema/config rollback needed.

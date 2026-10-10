@@ -10,6 +10,11 @@ const record = event => fs.appendFileSync(dir + "/events.jsonl", JSON.stringify(
   event, op, pid: process.pid, at: Date.now(), exportAuto: process.env.BD_EXPORT_AUTO ?? null
 }) + "\n");
 record("start");
+if (config.holdStdoutMs && op === "create") {
+  require("node:child_process").spawn(process.execPath,
+    ["-e", "setTimeout(() => {}, " + config.holdStdoutMs + ")"],
+    {stdio: ["ignore", "inherit", "ignore"]});
+}
 if (fs.existsSync(dir + "/active")) {
   try { process.kill(Number(fs.readFileSync(dir + "/active")), 0); record("OVERLAP"); } catch {}
 }
@@ -33,6 +38,7 @@ if (op === "create") {
 } else if (op === "show") {
   value = [JSON.parse(fs.readFileSync(dir + "/task.json"))];
 } else value = [{...task, status: "in_progress", assignee: "peppy"}];
+if (config.malformedList && op === "list") value = [42];
 if (!config.noOutput) process.stdout.write(JSON.stringify(value) + "\n");
 const delay = config.delays?.[op] ?? 0;
 setTimeout(() => {

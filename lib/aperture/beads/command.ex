@@ -1,6 +1,7 @@
 defmodule Aperture.Beads.Command do
   @moduledoc false
   require Logger
+  alias Aperture.Beads.Queue
 
   # Port ownership stays with the queue. exec keeps the OS pid the actual CLI,
   # not a shell wrapper. Separate stderr cannot corrupt stdout JSON.
@@ -25,9 +26,18 @@ defmodule Aperture.Beads.Command do
 
     env = if hd(args) in ~w(list ready show), do: [{"BD_EXPORT_AUTO", "false"} | env], else: env
     bin = Application.fetch_env!(:aperture, :bd_bin)
-    timeout = Application.get_env(:aperture, :bd_timeout_ms, 30_000)
+
+    timeout =
+      if op == "readback",
+        do: Queue.bounded(:bd_readback_timeout_ms, 5_000),
+        else: Queue.bounded(:bd_timeout_ms, 28_000)
+
+    # Reserve both termination grace periods within the absolute call deadline.
+    deadline = min(started + timeout, Queue.deadline() - 2 * grace())
 
     try do
+      if now() >= deadline, do: throw(:bd_deadline)
+
       port =
         open_port([
           :binary,
@@ -37,13 +47,15 @@ defmodule Aperture.Beads.Command do
           env: Enum.map(env, fn {k, v} -> {String.to_charlist(k), String.to_charlist(v)} end)
         ])
 
+      Queue.track(port)
+
       pid =
         case Port.info(port, :os_pid) do
           {:os_pid, pid} -> pid
           nil -> nil
         end
 
-      result = collect(port, started + timeout, [])
+      result = collect(port, deadline, [])
 
       {kind, code, chunks, blocked} =
         case result do
@@ -76,6 +88,9 @@ defmodule Aperture.Beads.Command do
         blocked: blocked
       }
     catch
+      :bd_deadline ->
+        %{kind: :timeout, code: nil, out: "", err: "", blocked: nil}
+
       :bd_launch_error ->
         Logger.warning("bd command op=#{op} elapsed_ms=#{now() - started} outcome=launch_error")
         %{kind: :launch_error, code: nil, out: "", err: "", blocked: nil}
@@ -95,8 +110,12 @@ defmodule Aperture.Beads.Command do
       {:timeout, chunks}
     else
       receive do
-        {^port, {:data, data}} -> collect(port, deadline, [data | chunks])
-        {^port, {:exit_status, code}} -> {:exit, code, chunks}
+        {^port, {:data, data}} ->
+          collect(port, deadline, [data | chunks])
+
+        {^port, {:exit_status, code}} ->
+          Queue.confirm_exit(port)
+          {:exit, code, chunks}
       after
         max(0, deadline - now()) -> {:timeout, chunks}
       end
@@ -106,14 +125,14 @@ defmodule Aperture.Beads.Command do
   defp stop(port, pid, chunks) do
     signal(port, pid, "-TERM")
 
-    case collect(port, now() + 1_000, chunks) do
+    case collect(port, now() + grace(), chunks) do
       {:exit, code, out} ->
         {:timeout, code, out, nil}
 
       {:timeout, out} ->
         signal(port, pid, "-KILL")
 
-        case collect(port, now() + 1_000, out) do
+        case collect(port, now() + grace(), out) do
           {:exit, code, data} -> {:timeout, code, data, nil}
           {:timeout, data} -> {:timeout, nil, data, port}
         end
@@ -128,6 +147,8 @@ defmodule Aperture.Beads.Command do
 
     :ok
   end
+
+  defp grace, do: Queue.bounded(:bd_stop_grace_ms, 1_000)
 
   defp now, do: System.monotonic_time(:millisecond)
 end

@@ -226,7 +226,12 @@ defmodule Aperture.Hub.Endpoint do
   end
 
   get "/health" do
-    send_resp(conn, 200, "ok")
+    beads = Aperture.Beads.Queue.health()
+    conn = put_resp_header(conn, "x-aperture-beads", beads)
+
+    if beads in ["blocked", "unavailable"],
+      do: send_resp(conn, 503, "degraded: bd queue " <> beads),
+      else: send_resp(conn, 200, "ok")
   end
 
   match _ do
