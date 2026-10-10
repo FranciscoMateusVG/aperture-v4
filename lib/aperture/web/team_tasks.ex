@@ -80,8 +80,8 @@ defmodule Aperture.Web.TeamTasks do
       {:ok, tasks} when is_list(tasks) ->
         index(tasks)
 
-      other ->
-        Logger.warning("team tasks: bd list failed: #{inspect(other)}")
+      _other ->
+        Logger.warning("team tasks: bd list failed; retaining previous result")
         previous
     end
   end

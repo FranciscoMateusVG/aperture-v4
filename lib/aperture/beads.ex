@@ -12,17 +12,15 @@ defmodule Aperture.Beads do
   @statuses ~w(open in_progress blocked closed)
   @summary ~w(id title status priority assignee labels)
   @detail_cap 4_000
-  @timeout 30_000
 
   def ops, do: @ops
 
-  @spec run(String.t(), String.t(), map()) :: {:ok, term()} | {:error, String.t()}
+  @spec run(String.t(), String.t(), map()) ::
+          {:ok, term()} | {:error, String.t()} | {:indeterminate, map()}
   def run(op, actor, params) when op in @ops do
     if Aperture.Router.valid_name?(actor) do
-      with {:ok, args} <- args(op, actor, params),
-           {:ok, out} <- bd(args, actor),
-           {:ok, json} <- decode(out) do
-        {:ok, shape(op, json)}
+      with {:ok, args} <- args(op, actor, params) do
+        Aperture.Beads.Queue.run(op, fn -> execute(op, args, actor, params) end)
       end
     else
       {:error, "invalid agent"}
@@ -143,52 +141,88 @@ defmodule Aperture.Beads do
 
   # -- running bd ---------------------------------------------------------------
 
-  # stdout must be pure JSON: bd prints warnings on stderr, which goes to a
-  # temp file and is only reported when bd fails.
-  defp bd(args, actor) do
-    stderr = Path.join(System.tmp_dir!(), "aperture-bd-#{System.unique_integer([:positive])}.err")
-
-    env = [
-      {"BEADS_DIR", Application.fetch_env!(:aperture, :beads_dir)},
-      {"BD_ACTOR", actor},
-      {"APERTURE_BD_STDERR", stderr}
-    ]
-
-    bin = Application.fetch_env!(:aperture, :bd_bin)
-    script = ~s(exec "$0" "$@" 2>"$APERTURE_BD_STDERR")
-
-    task =
-      Task.async(fn ->
-        try do
-          System.cmd("sh", ["-c", script, bin | args], env: env)
-        rescue
-          e -> {Exception.message(e), 127}
-        end
-      end)
-
-    result = Task.yield(task, @timeout) || Task.shutdown(task, :brutal_kill)
-
-    err =
-      case File.read(stderr),
-        do: (
-          {:ok, e} -> String.trim(e)
-          _ -> ""
-        )
-
-    File.rm(stderr)
+  defp execute(op, args, actor, params) do
+    result = Aperture.Beads.Command.run(args, actor, op)
 
     case result do
-      {:ok, {out, 0}} ->
-        {:ok, out}
+      %{kind: :exit, code: 0, out: out} ->
+        reply = with {:ok, json} <- decode(out), do: {:ok, shape(op, json)}
+        {reply, nil}
 
-      {:ok, {out, code}} ->
-        {:error,
-         "bd exited #{code}: #{String.slice(err <> " " <> String.trim(out), 0, 500) |> String.trim()}"}
+      %{kind: :exit, code: code, out: out, err: err} ->
+        {{:error, "bd exited #{code}: #{String.slice(String.trim(err <> " " <> out), 0, 500)}"},
+         nil}
 
-      nil ->
-        {:error, "bd timed out after #{div(@timeout, 1000)}s"}
+      %{kind: :timeout} when op in ~w(create claim update close) ->
+        recover(op, actor, params, result)
+
+      %{kind: :timeout, blocked: blocked} ->
+        {{:error, "bd read timed out; no result available"}, blocked}
+
+      %{kind: :launch_error} ->
+        {{:error, "bd could not be started"}, nil}
     end
   end
+
+  defp recover(op, actor, params, result) do
+    # A create without a receipt cannot be uniquely identified by title.
+    # Never reissue a write, even when readback fails or shows the old state.
+    candidate = if op == "create", do: receipt_id(result.out), else: params["id"]
+
+    {readback, blocked} =
+      if is_binary(candidate) and is_nil(result.blocked) do
+        started = System.monotonic_time(:millisecond)
+        read = Aperture.Beads.Command.run(["show", candidate, "--json"], actor, "readback")
+
+        observed =
+          with %{kind: :exit, code: 0} <- read,
+               {:ok, json} <- JSON.decode(read.out),
+               task when is_map(task) <- shape("show", json),
+               true <- task["id"] == candidate do
+            %{"status" => "observed", "task" => task}
+          else
+            _ -> %{"status" => "unavailable", "reason" => "readback failed"}
+          end
+
+        require Logger
+
+        Logger.info(
+          "bd recovery op=#{op} elapsed_ms=#{System.monotonic_time(:millisecond) - started} outcome=#{observed["status"]}"
+        )
+
+        {observed, read.blocked}
+      else
+        reason = if candidate, do: "CLI exit unconfirmed", else: "no task id in stdout receipt"
+        {%{"status" => "unavailable", "reason" => reason}, result.blocked}
+      end
+
+    {{:indeterminate,
+      %{
+        "outcome" => "indeterminate",
+        "operation" => op,
+        "task_id" => candidate,
+        "retry_safe" => false,
+        "message" =>
+          "bd timed out; the write may have committed. Readback is an observation, not proof of completion. Do not retry the mutation automatically.",
+        "readback" => readback
+      }}, blocked}
+  end
+
+  defp receipt_id(out) do
+    with {:ok, json} <- JSON.decode(out),
+         candidate <- extract_id(json),
+         {:ok, valid} <- id(candidate) do
+      valid
+    else
+      _ -> nil
+    end
+  end
+
+  defp extract_id([one]), do: extract_id(one)
+  defp extract_id(%{"id" => id}), do: id
+  defp extract_id(%{"issue" => issue}), do: extract_id(issue)
+  defp extract_id(%{"task" => task}), do: extract_id(task)
+  defp extract_id(_), do: nil
 
   defp decode(out) do
     case JSON.decode(out) do

@@ -169,6 +169,7 @@ defmodule Aperture.Hub.Endpoint do
   post "/beads/:op" do
     case Aperture.Beads.run(op, conn.body_params["from"], conn.body_params) do
       {:ok, result} -> json(conn, 200, %{result: result})
+      {:indeterminate, result} -> json(conn, 409, %{error: result["message"], result: result})
       {:error, reason} -> json(conn, 422, %{error: reason})
     end
   end

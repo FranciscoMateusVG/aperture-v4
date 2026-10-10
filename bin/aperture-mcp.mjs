@@ -291,6 +291,7 @@ async function callTool(name, input) {
         body: JSON.stringify({ ...input, from: agent }),
       });
       const data = await res.json().catch(() => ({}));
+      if (res.status === 409 && data.result?.outcome === "indeterminate") return toolError(JSON.stringify(data.result));
       if (!res.ok) return toolError(data.error ?? `hub returned ${res.status}`);
       return toolText(JSON.stringify(data.result));
     }
