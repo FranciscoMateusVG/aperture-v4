@@ -1,0 +1,38 @@
+[
+  {
+    "url": "https://coordenador-new.programaincluir.org/avisos",
+    "status": 200,
+    "effective_url": "https://coordenador-new.programaincluir.org/auth",
+    "ssl_verify_result": 0
+  },
+  {
+    "url": "https://gestao-new.programaincluir.org",
+    "status": 200,
+    "effective_url": "https://gestao-new.programaincluir.org/auth",
+    "ssl_verify_result": 0
+  },
+  {
+    "url": "https://app.programaincluir.org/auth",
+    "status": 200,
+    "effective_url": "https://app.programaincluir.org/auth",
+    "ssl_verify_result": 0
+  },
+  {
+    "url": "https://secretaria-new.programaincluir.org",
+    "status": 200,
+    "effective_url": "https://secretaria-new.programaincluir.org/auth",
+    "ssl_verify_result": 0
+  },
+  {
+    "url": "https://financeiro-new.programaincluir.org",
+    "status": 200,
+    "effective_url": "https://financeiro-new.programaincluir.org/auth",
+    "ssl_verify_result": 0
+  },
+  {
+    "url": "https://grafica.programaincluir.org/login",
+    "status": 200,
+    "effective_url": "https://grafica.programaincluir.org/login",
+    "ssl_verify_result": 0
+  }
+]
