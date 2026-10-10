@@ -1,0 +1,131 @@
+{
+  "checked_at": "2026-10-10T12:27:23.293525+00:00",
+  "merge_sha": "bd24027c6e88ac95632f231de2cf7006110f2113",
+  "merged_at": "2026-10-10T12:07:25Z",
+  "auto_merge_run": 38050759527,
+  "deployment": {
+    "deploymentId": "NXT5h3gCbmRheU2R3vgtW",
+    "status": "done",
+    "createdAt": "2026-10-10T12:07:27.587Z",
+    "finishedAt": "2026-10-10T12:26:23.159Z"
+  },
+  "checkout_sha": "bd24027c6e88ac95632f231de2cf7006110f2113",
+  "containers": [
+    {
+      "service": "secretaria",
+      "name": "compose-override-solid-state-port-349ude-secretaria-1",
+      "created": "2026-10-10T12:26:18.893095408Z",
+      "started_at": "2026-10-10T12:26:21.819564382Z",
+      "status": "running",
+      "exit_code": 0,
+      "docker_health": null,
+      "image": "sha256:7a80304e2e73ffb73b4395fcdeebf2ea7b84a7a5b1b87118b93c10db1aaa3e0e",
+      "image_created": "2026-10-10T12:25:03.803976381Z",
+      "image_id_in_deploy_log": true,
+      "ready_in_logs": true,
+      "migration_events": []
+    },
+    {
+      "service": "gestao-de-pessoas",
+      "name": "compose-override-solid-state-port-349ude-gestao-de-pessoas-1",
+      "created": "2026-10-10T12:26:18.879691463Z",
+      "started_at": "2026-10-10T12:26:21.845873789Z",
+      "status": "running",
+      "exit_code": 0,
+      "docker_health": null,
+      "image": "sha256:8fffa42eeabbab8a545ff4c6b0365904da7178e884df86088c0136eabb79f19a",
+      "image_created": "2026-10-10T12:25:04.495980253Z",
+      "image_id_in_deploy_log": true,
+      "ready_in_logs": true,
+      "migration_events": []
+    },
+    {
+      "service": "frontend",
+      "name": "compose-override-solid-state-port-349ude-frontend-1",
+      "created": "2026-10-10T12:26:18.878801058Z",
+      "started_at": "2026-10-10T12:26:21.844932665Z",
+      "status": "running",
+      "exit_code": 0,
+      "docker_health": null,
+      "image": "sha256:699c24502558ef5bb10f427762f8abe83bbef6bf62972a8891c0cc7a9938e2a6",
+      "image_created": "2026-10-10T12:23:15.303850199Z",
+      "image_id_in_deploy_log": true,
+      "ready_in_logs": true,
+      "migration_events": []
+    },
+    {
+      "service": "hono-app",
+      "name": "compose-override-solid-state-port-349ude-hono-app-1",
+      "created": "2026-10-10T12:26:08.551552078Z",
+      "started_at": "2026-10-10T12:26:21.298387858Z",
+      "status": "running",
+      "exit_code": 0,
+      "docker_health": null,
+      "image": "sha256:08cb38cc626bef20098ed4473da51d520bd4959a2abcd51a0cf9c2ada44b7718",
+      "image_created": "2026-10-10T12:25:32.082365155Z",
+      "image_id_in_deploy_log": true,
+      "ready_in_logs": false,
+      "migration_events": []
+    },
+    {
+      "service": "hono-migrate",
+      "name": "compose-override-solid-state-port-349ude-hono-migrate-1",
+      "created": "2026-10-10T12:26:08.366529022Z",
+      "started_at": "2026-10-10T12:26:20.12211508Z",
+      "status": "exited",
+      "exit_code": 0,
+      "docker_health": null,
+      "image": "sha256:63cd77d981e8c37814cb1a1f16fe88bb30dd8169500db11be2910b5847cc557f",
+      "image_created": "2026-10-10T12:25:32.082365155Z",
+      "image_id_in_deploy_log": true,
+      "ready_in_logs": false,
+      "migration_events": [
+        {
+          "ts": "2026-10-10T12:26:20.636Z",
+          "level": "info",
+          "event": "migration.run.start",
+          "mode": "apply"
+        },
+        {
+          "ts": "2026-10-10T12:26:20.851Z",
+          "level": "info",
+          "event": "migration.run.summary",
+          "mode": "apply",
+          "applied": 0,
+          "failed": 0,
+          "skipped": 0,
+          "durationMs": 164
+        }
+      ]
+    },
+    {
+      "service": "financeiro",
+      "name": "compose-override-solid-state-port-349ude-financeiro-1",
+      "created": "2026-10-10T12:26:18.881027309Z",
+      "started_at": "2026-10-10T12:26:21.801889696Z",
+      "status": "running",
+      "exit_code": 0,
+      "docker_health": null,
+      "image": "sha256:837665ab96e915107e46fbabf797861ca34733fbe2138bd655d28dcda4a5eba6",
+      "image_created": "2026-10-10T12:24:32.695199854Z",
+      "image_id_in_deploy_log": true,
+      "ready_in_logs": true,
+      "migration_events": []
+    },
+    {
+      "service": "coordenador",
+      "name": "compose-override-solid-state-port-349ude-coordenador-1",
+      "created": "2026-10-10T12:26:18.87911666Z",
+      "started_at": "2026-10-10T12:26:21.847730718Z",
+      "status": "running",
+      "exit_code": 0,
+      "docker_health": null,
+      "image": "sha256:57d6b283f7d0b5617d1e96149193574146cb3a6b7f961125b4085e43da138dfc",
+      "image_created": "2026-10-10T12:24:12.811799458Z",
+      "image_id_in_deploy_log": true,
+      "ready_in_logs": true,
+      "migration_events": []
+    }
+  ],
+  "explicit_build_error_count": 0
+}

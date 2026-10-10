@@ -1,0 +1,35 @@
+{
+  "checked_at": "2026-10-10T12:27:52.825286+00:00",
+  "probes": [
+    {
+      "url": "https://app.programaincluir.org/auth",
+      "curl_exit": 0,
+      "result": "200\thttps://app.programaincluir.org/auth\t0"
+    },
+    {
+      "url": "https://secretaria-new.programaincluir.org/notificar",
+      "curl_exit": 0,
+      "result": "200\thttps://secretaria-new.programaincluir.org/auth\t0"
+    },
+    {
+      "url": "https://gestao-new.programaincluir.org/notificar",
+      "curl_exit": 0,
+      "result": "200\thttps://gestao-new.programaincluir.org/auth\t0"
+    },
+    {
+      "url": "https://financeiro-new.programaincluir.org/",
+      "curl_exit": 0,
+      "result": "200\thttps://financeiro-new.programaincluir.org/auth\t0"
+    },
+    {
+      "url": "https://coordenador-new.programaincluir.org/",
+      "curl_exit": 0,
+      "result": "200\thttps://coordenador-new.programaincluir.org/auth\t0"
+    },
+    {
+      "url": "https://grafica.programaincluir.org/login",
+      "curl_exit": 0,
+      "result": "200\thttps://grafica.programaincluir.org/login\t0"
+    }
+  ]
+}
