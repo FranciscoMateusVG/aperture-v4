@@ -1,0 +1,103 @@
+{
+  "checked_at": "2026-10-10T17:02:57.872195+00:00",
+  "merge_sha": "c8c84b811847ed090637559d6dbdf2d826feaa83",
+  "merged_at": "2026-10-10T16:52:42Z",
+  "auto_merge_run": 38069325355,
+  "deployment": {
+    "deploymentId": "pEfzWYy3ecPv-qLRSQFBq",
+    "status": "done",
+    "createdAt": "2026-10-10T16:52:44.619Z",
+    "finishedAt": "2026-10-10T17:02:36.901Z"
+  },
+  "checkout_sha": "c8c84b811847ed090637559d6dbdf2d826feaa83",
+  "containers": [
+    {
+      "service": "secretaria",
+      "created": "2026-10-10T17:02:33.161493833Z",
+      "started_at": "2026-10-10T17:02:35.88970607Z",
+      "status": "running",
+      "exit_code": 0,
+      "docker_health": null,
+      "image": "sha256:7adf36da41f491ae9dde3ff3bd21ce717cf6426b72cc440bc2343974795b1c7d",
+      "image_id_in_deploy_log": true,
+      "next_ready_in_logs": true,
+      "migration_events": []
+    },
+    {
+      "service": "gestao-de-pessoas",
+      "created": "2026-10-10T17:02:33.159177342Z",
+      "started_at": "2026-10-10T17:02:35.885302249Z",
+      "status": "running",
+      "exit_code": 0,
+      "docker_health": null,
+      "image": "sha256:c1a6a99497013fdf46a5440d19cc5a90f10b5503c357ae14ed371fc6459a3939",
+      "image_id_in_deploy_log": true,
+      "next_ready_in_logs": true,
+      "migration_events": []
+    },
+    {
+      "service": "financeiro",
+      "created": "2026-10-10T17:02:33.161116231Z",
+      "started_at": "2026-10-10T17:02:35.871363023Z",
+      "status": "running",
+      "exit_code": 0,
+      "docker_health": null,
+      "image": "sha256:7c86e2c617726662255de06860a2c131e1c11199d606b72914f179d7a5540ad1",
+      "image_id_in_deploy_log": true,
+      "next_ready_in_logs": true,
+      "migration_events": []
+    },
+    {
+      "service": "hono-app",
+      "created": "2026-10-10T17:02:22.777963729Z",
+      "started_at": "2026-10-10T17:02:35.435792508Z",
+      "status": "running",
+      "exit_code": 0,
+      "docker_health": null,
+      "image": "sha256:90a979e0f720789ade60e5c60af06ccc496744183fcac6446176314b8e5e69a6",
+      "image_id_in_deploy_log": true,
+      "next_ready_in_logs": false,
+      "migration_events": []
+    },
+    {
+      "service": "hono-migrate",
+      "created": "2026-10-10T17:02:22.588609227Z",
+      "started_at": "2026-10-10T17:02:34.280198682Z",
+      "status": "exited",
+      "exit_code": 0,
+      "docker_health": null,
+      "image": "sha256:b5693d7e67fd2aa1e98f4116dcfb34352156c47b5197496e5dee258aafc3586b",
+      "image_id_in_deploy_log": true,
+      "next_ready_in_logs": false,
+      "migration_events": [
+        {
+          "ts": "2026-10-10T17:02:34.791Z",
+          "level": "info",
+          "event": "migration.run.start",
+          "mode": "apply"
+        },
+        {
+          "ts": "2026-10-10T17:02:35.024Z",
+          "level": "info",
+          "event": "migration.applied",
+          "name": "20261015_073_solicitation_forwardings"
+        },
+        {
+          "ts": "2026-10-10T17:02:35.025Z",
+          "level": "info",
+          "event": "migration.run.summary",
+          "mode": "apply",
+          "applied": 1,
+          "failed": 0,
+          "skipped": 0,
+          "durationMs": 187
+        }
+      ]
+    }
+  ],
+  "migration_readback": {
+    "migration_073": true,
+    "table_exists": true,
+    "column_exists": true
+  }
+}
