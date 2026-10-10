@@ -1,0 +1,17 @@
+{
+  "source_sha": "472728584504231d227bf20b18dfe5e735501794",
+  "files": {
+    "src/openclaw/hermes-wa/context.mjs": "ce29484d7c3695490dc7e532bcff3f03211cfbdb25fb204dc78e02a53f155fde",
+    "src/openclaw/hermes-wa/gate.mjs": "7a842dc55463fca7f9983218d8d8df8acf5dada94dd0508e59c87713768dfb28",
+    "src/openclaw/hermes-wa/media-worker.mjs": "30e71710a222852f84b1e733aef94829ad622a1320a9e0adf0fa3611f8b22320",
+    "src/openclaw/hermes-wa/media.mjs": "9b92766e39980137700850bba2ec290ec84ef45eb9892a45185511c782f63c73",
+    "src/openclaw/hermes-wa/openclaw.plugin.json": "23c5b197e01f593f48b12d76b962e75e6ee56ff77b08a3383fa5687a54d82eeb",
+    "src/openclaw/hermes-wa/plugin.mjs": "e3f8571e00154bfdd548a7352fd56b9824c1c00d87ced4248a800080e52c26a2",
+    "src/openclaw/hermes-wa/policy.mjs": "6cedb4f4aeb09a8a713c24ee9905d8a776ee4b017c3b329119a02d920ee86e6c",
+    "src/openclaw/hermes-wa/route.mjs": "d156c000f1d07ecb47aaeecd33d15e2570537b3c361490f25df61528677d9d5a",
+    "src/openclaw/hermes-wa/service.mjs": "6f30abfb57b587d2f1093c736e482647c251068c7531c4b8e92e1ee86cb72ac8",
+    "src/openclaw/hermes-wa/store.mjs": "bf2377d68cf93293e30f56e66e42611ce803c13129b2863bb7fdae64227295d8",
+    "src/openclaw/hermes-wa/transform.mjs": "78b80d0a0c518342fdf7c88a84dda050331f57a77208e3437433d5397abf95a4",
+    "src/openclaw/hermes-wa/waha.mjs": "a5d85a7ae30203fce8fadacba8f0821b0051e36decb051b4ca1d49f743f4b656"
+  }
+}
