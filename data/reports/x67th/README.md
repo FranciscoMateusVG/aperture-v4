@@ -1,6 +1,6 @@
 # Incluir #1072 — report-detail parser deployment
 
-Task aperture-x67th, 2026-10-11 UTC. **Visual acceptance pending.**
+Task aperture-x67th, 2026-10-11 UTC. **Accepted: read-only visual check passed.**
 
 - Read all 3 changed files; approved head 8344e4c5561a32b953ac0408ddd19ad82c79c5ff unchanged. Frontend envelope parsing + real PG regression; no migration/env changes.
 - CI 38147156462: 5/5 green. Ready → existing auto-merge 38147374879 success.
@@ -15,4 +15,8 @@ Task aperture-x67th, 2026-10-11 UTC. **Visual acceptance pending.**
 - **Endpoints healthy:** TLS verification passed and final200 for app/auth, Secretaria/GP /notificar, Financeiro root and KR Digital/login. Protected routes redirect to auth anonymously.
 - **Visually verified: no (pending).** Requested already-approved report c57d1d0d-de80-40f2-84ab-b36040fe368d. CUA detected the operator changing Chrome and interrupted before a reliable detail render was observed. Stopped rather than competing for the browser; GLaDOS notified #2033. No approve/reject or report edits.
 
-Task remains open pending the one read-only authenticated detail-page check.
+## Final visual acceptance
+
+After GLaDOS #2061 confirmed Chrome was free, opened the existing approved report directly in the authenticated browser at ~15:44Z. Title, approved badge, description, reproduction steps, area and admin resolution note rendered normally; no Zod/envelope error. Screenshot inspected, not saved (contains personal data). No actions, edits or status changes.
+
+**visually verified: yes.** Task complete.
