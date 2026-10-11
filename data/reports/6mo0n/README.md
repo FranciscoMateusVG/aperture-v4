@@ -33,3 +33,7 @@ Approved head **b1e5ab0a4bc6d89bc44651dfdc4228c543c539e0**, CI38171285022 5/5 gr
 - Independent review caught ownworkflowcheck self-veto. Added failing tests first (3red), fixed exact workflowName filtering →17/17 green. Other workflow pending still blocks; ownworkflow cannot supply missingrequiredcheck. Native check-only API readback refused draft1080. Real unchanged frontend production build also passed before push.
 - Job cap20→30min is a reliability cushion; per-test/hook30s and sequential integrations unchanged. No sharding.
 - **New ready-path behavior is NOT yet witnessed.** Next real approved PR will exercise it; do not create a synthetic PR/commit or mark an unrelated draft ready. If an external check finishes afterCI with no later trigger, retain unmerged status and use existing manual dispatch only under the normal release authorization.
+
+### B activation blocker (20:16:03Z)
+
+Native auto-merge38171468582 failed: GitHub refused the App token changing `.github/workflows/ci.yml` without `workflows` permission. PR1080 remains open/ready, exact approved b1e5ab0a, CI5/5 green and mergeable. Reported immediately to GLaDOS; no retry, manual bypass or permission expansion. Awaiting authorized native operator-token merge decision. The new workflow is NOT live yet.
