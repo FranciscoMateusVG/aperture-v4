@@ -1,0 +1,39 @@
+{
+  "tool": {
+    "pass": true,
+    "harness": "openclaw",
+    "settledMs": 7065,
+    "admitted": 1,
+    "after": 1,
+    "full_context": true,
+    "effective_count": 25,
+    "effective_exact": true,
+    "inflightLeft": 0
+  },
+  "none": {
+    "pass": true,
+    "harness": "openclaw",
+    "settledMs": 2767,
+    "admitted": 0,
+    "effective_count": 1,
+    "effective_exact": true,
+    "inflightLeft": 0
+  },
+  "abort": {
+    "pass": true,
+    "harness": "openclaw",
+    "settledMs": 6062,
+    "settledAfterAbortMs": 2061,
+    "admitted": 1,
+    "after": 1,
+    "inflightLeft": 0
+  },
+  "final": {
+    "enabled": true,
+    "started_at": "2026-10-11T16:47:18.527Z",
+    "pid": 95991,
+    "key_present": true,
+    "SERVICE_DOWN_since_start": 0,
+    "codex_home_absent": true
+  }
+}
