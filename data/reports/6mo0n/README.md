@@ -24,7 +24,7 @@ Observed wall reduction43.4% vs1076,57.0% vs1078. **Different changes and cache 
 
 Local pre-push: red3→green4 contract tests; Dockerfile drift pass; real production image build, nonroot1001/cache writable/deps read-only/no.git/secretmount. An unrelated Hono source canary produced EXACT same frontend image014eb3d72997. Isolated internal Docker network, current Hono image and migrated ephemeral PG: /health200, frontend/auth200HTML + staticJS200. Initial no-upstream probe500 was corrected by bringing the real dependencies and valid synthetic auth config (no bypass). Temporary containers, testPG and network removed; no external production data/credentials used.
 
-## B — #1080 CI change (rollout in progress)
+## B — #1080 CI change (deployed; next-real-PR observation pending)
 
 Approved head **b1e5ab0a4bc6d89bc44651dfdc4228c543c539e0**, CI38171285022 5/5 green. Ready→native auto-merge38171468582 requested under #2243.
 
@@ -36,4 +36,19 @@ Approved head **b1e5ab0a4bc6d89bc44651dfdc4228c543c539e0**, CI38171285022 5/5 gr
 
 ### B activation blocker (20:16:03Z)
 
-Native auto-merge38171468582 failed: GitHub refused the App token changing `.github/workflows/ci.yml` without `workflows` permission. PR1080 remains open/ready, exact approved b1e5ab0a, CI5/5 green and mergeable. Reported immediately to GLaDOS; no retry, manual bypass or permission expansion. Awaiting authorized native operator-token merge decision. The new workflow is NOT live yet.
+Native auto-merge38171468582 failed: GitHub refused the App token changing `.github/workflows/ci.yml` without `workflows` permission. At that point PR1080 remained open/ready, exact approved b1e5ab0a, CI5/5 green and mergeable. Reported immediately to GLaDOS; Peppy did not retry, bypass or expand permissions.
+
+
+### B activation and cached production deployment
+
+GLaDOS #2247 merged the exact approved head using the operator's native gh token with workflow scope, normal merge plus --match-head-commit. GitHub readback confirms main **96d9090a764a042d30c25477241680cb4c0a60fe**, merged **20:17:51Z**. Workflow-changing PRs require an appropriately scoped operator token: this auto-merge App cannot merge those changes. No App permission expansion was performed.
+
+- Build queued: Dokploy **LDpiAIic4kAt1Fr1wFBha**, 20:17:54.849Z.
+- Deployment done: 20:18:06.846Z, **11.997s**. Log ends with Docker Compose Deployed success; checkout is exactly 96d9090a.
+- Frontend install, source copies, domains build, Next build and ownership step are all **CACHED**. Export reuses exactly **1e774ab322e2c68f301715a6828dce25b8de2d427d17187434c08b2c53258353**. This is the promised legitimate workflow-only release proving unrelated changes do not rebuild frontend.
+- Running artifacts: frontend/Hono/GP/Secretaria/Financeiro images and process starts unchanged; all running, zero restarts/OOM. These apps have no Docker HEALTHCHECK, so container-running and endpoint-health are reported separately. Postgres Docker health is healthy. Migrator reran at 20:18:05.707Z and exited 0.
+- Endpoint healthy: all six earlier HTTPS probes returned 200 again.
+- **visually verified: yes** after B. Existing-session Chrome /home renders navigation, notices, classes, card and calendar; no mutation or send.
+- New ready-trigger behavior remains **unproven until the next real approved PR**, explicitly accepted as passive follow-up by GLaDOS #2247. No synthetic PR or production commit. Task closed as instructed after deployment verification.
+
+Measured production outcomes: first optimized frontend release **2m24s** (including actual install/build), subsequent unrelated workflow-only release **12s** (cache hit and no app recreation). Compare the first release cautiously with the earlier 4m14s–5m34s observations; scopes/cache states differ. The direct ownership-step improvement is 197–241s → 0.2s.
