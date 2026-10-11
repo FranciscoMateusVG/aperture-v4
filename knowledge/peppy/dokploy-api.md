@@ -497,3 +497,9 @@ docker exec <service> getent ahosts <configured-host>
 ```
 
 and compare against the intended target's actual address. On 2026-09-07 this check caught a staging service whose auth was resolving to the **production** hono because production held the same alias on the shared network. Nothing in the source or the rendered config showed it.
+
+## Env persistence: generated code/.env is NOT the source of truth
+
+Incident aperture-6m2pg (2026-10-11): editing only the generated compose `code/.env` made a Hono-only recreate look correct, but the next Dokploy deployment regenerated it and reverted the recipient. **Env changes ALWAYS go through Dokploy's persisted compose env (`compose.update`/UI), never only code/.env.** Read `compose.one`, change the one authorized key while preserving every other byte and newline, then read back the entire env for equality. Never display it. A misleading SQL projection cannot override the native API readback.
+
+For an explicitly authorized service-only recreate, synchronizing that key in the generated file AFTER the durable API update may be needed to feed native Compose; it is not the durable change. Verify rendered config, actual process env (only approved keys/booleans), and the real preview. Readback proves persisted config; only a subsequent deployment proves survival end-to-end. See `data/reports/6m2pg/README.md`.

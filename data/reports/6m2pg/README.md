@@ -11,3 +11,14 @@ Operator decision relayed by GLaDOS #2211; Hono-only immediate recreate authoriz
 - **visually verified: yes (real CUA preview UI)**. Financeiro Avisar Vidal and GP FCO nº2/rev1 each displayed exactly the approved recipient, no503. Financeiro Cancelar completed. FCO preview tab became unavailable before Cancelar, so no cancellation click is claimed there; no Confirmar envio action was attempted or performed in either app.
 - No email sent, no real upload, no request edits/deletes. Preview creation may persist prepared-dispatch state; old dispatch history is deliberately unchanged. No PII screenshots persisted.
 - Re-check recipient retention after the forthcoming #1078 merge-to-deploy; its new head is bb25356d (GLaDOS #2222).
+
+## Persistence correction — 2026-10-11 (GLaDOS #2229)
+
+The initial operation above was transient, NOT a durable env change. The #1078 Dokploy deploy regenerated code/.env and reverted the recipient. The post-deploy equality check caught it; reported immediately, no sends or unsolicited remediation. Task reopened.
+
+- Native authenticated `compose.one` returned 65 actual newlines and exactly one VIDAL_DISPATCH_TO line. The earlier SQL projection was not authoritative (it reported no such line); no secret-bearing response was printed. The API read, not that projection or code/.env, is the source-of-truth evidence.
+- `compose.update` changed ONLY that line to the approved destination; HTTP200. Subsequent `compose.one` HTTP200 asserted the ENTIRE returned env exactly equals the intended payload (all other bytes/newlines preserved). This proves the next deploy's persisted configuration; a future deploy has not yet been observed.
+- Synced only that key in the generated code/.env for the authorized immediate Hono-only native recreate. `up -d --no-deps --no-build hono-app` exit0. This is a generated-file synchronization AFTER the durable API update, never a substitute for it.
+- Hono started **19:53:09.114533554Z**, image `sha256:db01c0637d287f96863700c7e39eba091fa9691163268934d10c7906e0c85b21` (#1078 main4aadd8c), running/restarts0/OOMfalse, actual recipient exact=true. GP/Secretaria/Financeiro/Postgres starts unchanged; five public probes200.
+- Both actual browser previews displayed `Para: fvberlim@gmail.com`; **Cancelar completed in both** this time. No Confirmar envio clicked, no upload/delete/edit. Existing dispatch history is untouched. **visually verified: yes** (preview UI; no real delivery tested).
+- Credential supply used the documented Infisical→native curl chain with env-based header expansion, private temporary responses and cleanup. No credential printed or left in a report. First command was rejected before execution due to a cleanup command; next stopped before credentials/network at an occupied local port; an independently owned free local-forward port was used, leaving the existing listener alone.
