@@ -1,0 +1,6767 @@
+{
+  "run": "aa0ru-1791759416178",
+  "started_at": "2026-10-11T22:56:56.178Z",
+  "finished_at": "2026-10-11T22:59:39.265Z",
+  "node": "v24.15.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "cpu": "Apple M3",
+  "logical_cpus": 8,
+  "memory_bytes": 17179869184,
+  "source_sha": "4f3dca623ba9f29b20af93d5cf268f28242acd74",
+  "mcp_sha256": "33208a9b49750ad7e34b875b6e52b8907fb67b47044357fb94f7dd2e54977dcb",
+  "script_sha256": "4ee4199992385c207dc2fe67dc788a3ad8d3d7156f3332f3ab9e2627936326ad",
+  "method": {
+    "clock": "performance.now; same parent process",
+    "percentiles": "nearest rank ceil(n*p)",
+    "message_utf8_bytes": 128,
+    "message_period_ms": 100,
+    "agents_period_ms": 100,
+    "tasks_period_ms": 500,
+    "message_warmups": 20,
+    "read_warmups": 5,
+    "tasks_filter": {
+      "status": "open",
+      "limit": 20
+    },
+    "task_read_p99_caveat": "n=50: p99 equals observed maximum",
+    "max_inflight_requests": 1,
+    "concurrency": "four connected distinct inboxes; sequential round-robin sends, not burst/load test",
+    "mcp_path": "real bin/aperture-mcp.mjs subprocess stdin/stdout JSON-RPC; process initialization excluded",
+    "http_path": "persistent Node fetch; response body fully consumed",
+    "end_to_end": "before HTTP fetch/MCP stdin write to WS onmessage entry; excludes LLM and client display",
+    "synthetic_rows": "retained and acked; no deletion"
+  },
+  "received": 660,
+  "expected_received": 660,
+  "error": null,
+  "beads_export_mtime_before": 1791759321873.3142,
+  "beads_export_mtime_after": 1791759321873.3142,
+  "real_agents_before": [
+    "glados",
+    "peppy",
+    "wheatley"
+  ],
+  "agents_after": [
+    "glados",
+    "peppy",
+    "wheatley"
+  ],
+  "phases": [
+    {
+      "name": "http_send_one_inbox",
+      "started_at": "2026-10-11T22:56:56.236Z",
+      "finished_at": "2026-10-11T22:57:18.328Z"
+    },
+    {
+      "name": "mcp_send_one_inbox",
+      "started_at": "2026-10-11T22:57:18.328Z",
+      "finished_at": "2026-10-11T22:57:40.458Z"
+    },
+    {
+      "name": "mcp_send_four_connected_round_robin",
+      "started_at": "2026-10-11T22:57:40.473Z",
+      "finished_at": "2026-10-11T22:58:02.596Z"
+    },
+    {
+      "name": "http_list_agents",
+      "started_at": "2026-10-11T22:58:02.597Z",
+      "finished_at": "2026-10-11T22:58:23.145Z"
+    },
+    {
+      "name": "mcp_list_agents",
+      "started_at": "2026-10-11T22:58:23.145Z",
+      "finished_at": "2026-10-11T22:58:43.722Z"
+    },
+    {
+      "name": "http_list_tasks",
+      "started_at": "2026-10-11T22:58:43.722Z",
+      "finished_at": "2026-10-11T22:59:11.227Z"
+    },
+    {
+      "name": "mcp_list_tasks",
+      "started_at": "2026-10-11T22:59:11.227Z",
+      "finished_at": "2026-10-11T22:59:38.755Z"
+    }
+  ],
+  "summary": {
+    "http_send_one_inbox": {
+      "inbox_ms": {
+        "n": 200,
+        "min_ms": 1.8799999999991996,
+        "p50_ms": 5.686916000000565,
+        "p95_ms": 7.530624999999418,
+        "p99_ms": 11.298499999997148,
+        "max_ms": 12.513249999999971,
+        "mean_ms": 5.4663520799999965
+      },
+      "response_ms": {
+        "n": 200,
+        "min_ms": 2.0092079999994894,
+        "p50_ms": 6.522790999999415,
+        "p95_ms": 8.683374999998705,
+        "p99_ms": 12.125749999999243,
+        "max_ms": 13.433124999999563,
+        "mean_ms": 6.188436224999952
+      }
+    },
+    "mcp_send_one_inbox": {
+      "inbox_ms": {
+        "n": 200,
+        "min_ms": 1.6789580000040587,
+        "p50_ms": 4.670750000001135,
+        "p95_ms": 7.136749999997846,
+        "p99_ms": 23.1314579999962,
+        "max_ms": 25.618792000001122,
+        "mean_ms": 4.9173991750001
+      },
+      "response_ms": {
+        "n": 200,
+        "min_ms": 2.0713749999995343,
+        "p50_ms": 6.355499999997846,
+        "p95_ms": 9.420083000000886,
+        "p99_ms": 23.454790999996476,
+        "max_ms": 28.5212500000016,
+        "mean_ms": 6.386531919999961
+      }
+    },
+    "mcp_send_four_connected_round_robin": {
+      "inbox_ms": {
+        "n": 200,
+        "min_ms": 1.5877919999984442,
+        "p50_ms": 4.573457999998936,
+        "p95_ms": 6.412834000002476,
+        "p99_ms": 7.4377910000039265,
+        "max_ms": 10.290790999999444,
+        "mean_ms": 4.486843329999829
+      },
+      "response_ms": {
+        "n": 200,
+        "min_ms": 1.9470000000001164,
+        "p50_ms": 6.20087500000227,
+        "p95_ms": 8.349166999993031,
+        "p99_ms": 9.73133300000336,
+        "max_ms": 13.060375000000931,
+        "mean_ms": 5.957765419999814
+      }
+    },
+    "http_list_agents": {
+      "response_ms": {
+        "n": 200,
+        "min_ms": 0.8983330000046408,
+        "p50_ms": 3.099791999993613,
+        "p95_ms": 4.262291999999434,
+        "p99_ms": 5.968542000002344,
+        "max_ms": 7.251917000001413,
+        "mean_ms": 2.886909214999905
+      }
+    },
+    "mcp_list_agents": {
+      "response_ms": {
+        "n": 200,
+        "min_ms": 0.9592919999995502,
+        "p50_ms": 3.6322910000017146,
+        "p95_ms": 5.123584000000847,
+        "p99_ms": 6.506416999996873,
+        "max_ms": 28.97979199999827,
+        "mean_ms": 3.512726064999224
+      }
+    },
+    "http_list_tasks": {
+      "response_ms": {
+        "n": 50,
+        "min_ms": 135.43162499999744,
+        "p50_ms": 166.71650000000955,
+        "p95_ms": 209.0453750000015,
+        "p99_ms": 232.1090419999964,
+        "max_ms": 232.1090419999964,
+        "mean_ms": 169.92809582000132
+      }
+    },
+    "mcp_list_tasks": {
+      "response_ms": {
+        "n": 50,
+        "min_ms": 150.01316600001883,
+        "p50_ms": 167.28691700001946,
+        "p95_ms": 216.22058400002425,
+        "p99_ms": 246.35183300002245,
+        "max_ms": 246.35183300002245,
+        "mean_ms": 172.38315252000174
+      }
+    }
+  },
+  "samples": [
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 3.606500000000011,
+      "response_ms": 3.8220409999999987
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 3.2694999999999936,
+      "response_ms": 3.501416000000006
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 18.734833000000037,
+      "response_ms": 19.848291000000017
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 8.571708000000001,
+      "response_ms": 9.773375000000044
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 12.07770800000003,
+      "response_ms": 12.956708000000049
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 7.924166000000014,
+      "response_ms": 8.840041000000042
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 8.13087500000006,
+      "response_ms": 9.177374999999984
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 9.119458000000009,
+      "response_ms": 10.043958000000089
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 7.2283330000000205,
+      "response_ms": 8.049082999999996
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 6.704916000000026,
+      "response_ms": 7.30720800000006
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 5.93508299999985,
+      "response_ms": 6.7074579999998605
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 2.144457999999986,
+      "response_ms": 2.2845830000001115
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 2.9358750000001237,
+      "response_ms": 3.1834579999999733
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 3.399167000000034,
+      "response_ms": 3.8845420000000104
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 4.9697909999999865,
+      "response_ms": 5.7934999999999945
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 5.609875000000102,
+      "response_ms": 6.4773750000001655
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 5.829833000000008,
+      "response_ms": 6.506208000000015
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 6.439124999999876,
+      "response_ms": 7.22199999999998
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 5.893542000000025,
+      "response_ms": 6.596834000000172
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 6.403584000000137,
+      "response_ms": 7.130499999999984
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.048624999999902,
+      "response_ms": 5.710458000000017
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.243582999999944,
+      "response_ms": 6.988041000000067
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 8.780916000000161,
+      "response_ms": 10.16966599999978
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.637249999999767,
+      "response_ms": 7.3570419999996375
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.429541999999856,
+      "response_ms": 6.051375000000007
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.03708400000005,
+      "response_ms": 6.838459000000057
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.470166000000063,
+      "response_ms": 7.178166000000147
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.79195800000025,
+      "response_ms": 6.560833000000002
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.403082999999697,
+      "response_ms": 7.148957999999766
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.957792000000154,
+      "response_ms": 6.729583000000275
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.176625000000058,
+      "response_ms": 6.949959000000035
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 7.475082999999813,
+      "response_ms": 8.374540999999681
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.822041999999783,
+      "response_ms": 2.9879589999995915
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.4546660000000884,
+      "response_ms": 3.7987499999999272
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.938208999999915,
+      "response_ms": 6.7368749999996
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.2994589999998425,
+      "response_ms": 7.189958999999817
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.063958000000184,
+      "response_ms": 4.287916000000223
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.478375000000142,
+      "response_ms": 5.032708000000184
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.877707999999984,
+      "response_ms": 5.611332999999831
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.456250000000182,
+      "response_ms": 6.228042000000187
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.137249999999767,
+      "response_ms": 4.33916599999975
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.7417500000001382,
+      "response_ms": 4.195917000000009
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 7.893082999999933,
+      "response_ms": 9.072333000000071
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.605959000000439,
+      "response_ms": 6.422417000000678
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.249749999999949,
+      "response_ms": 6.221542000000227
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.983333999999559,
+      "response_ms": 7.044750000000022
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.2227909999992335,
+      "response_ms": 7.10991599999943
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.385874999999942,
+      "response_ms": 7.336625000000822
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.229457999999795,
+      "response_ms": 4.998082999999497
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.371291999999812,
+      "response_ms": 7.292957999999999
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.896375000000262,
+      "response_ms": 6.67029199999979
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.028250000000298,
+      "response_ms": 7.007709000000432
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.426499999999578,
+      "response_ms": 2.5794999999998254
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.8058750000000146,
+      "response_ms": 2.9500840000000608
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.007166999999754,
+      "response_ms": 6.733666999999514
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 7.701250000000073,
+      "response_ms": 8.479291000000558
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.472541999999521,
+      "response_ms": 7.125374999999622
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.633958999999777,
+      "response_ms": 6.356499999999869
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.567207999999482,
+      "response_ms": 6.261207999999897
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.968415999999706,
+      "response_ms": 6.730457999999999
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.8788750000003347,
+      "response_ms": 4.384958000000552
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.526292000000467,
+      "response_ms": 6.093459000000621
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.144582999999329,
+      "response_ms": 9.024625000000015
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.8829169999999067,
+      "response_ms": 4.370750000000044
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.262915999999677,
+      "response_ms": 6.471875000000182
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.139000000000124,
+      "response_ms": 7.045541999999841
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.687915999999859,
+      "response_ms": 6.449749999999767
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 7.4181250000001455,
+      "response_ms": 8.161000000000058
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.813708000000588,
+      "response_ms": 6.739916999999878
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.25787500000024,
+      "response_ms": 7.104874999999993
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.3200419999993755,
+      "response_ms": 6.001499999999396
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.567500000000109,
+      "response_ms": 7.255500000000211
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 7.12237499999992,
+      "response_ms": 7.921124999999847
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.8837499999999636,
+      "response_ms": 3.007792000000336
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.355959000000439,
+      "response_ms": 3.8975000000000364
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.116750000000138,
+      "response_ms": 6.789124999999331
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.0787090000003445,
+      "response_ms": 6.834667000000081
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.714457999999468,
+      "response_ms": 5.234707999999955
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.127542000000176,
+      "response_ms": 6.946791999999732
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.564665999999306,
+      "response_ms": 6.296582999999373
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.2100829999999405,
+      "response_ms": 6.075915999999779
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.4465000000000146,
+      "response_ms": 3.7805000000007567
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.276874999999563,
+      "response_ms": 6.079749999998967
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.7746250000000146,
+      "response_ms": 6.716291000000638
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.5084160000005795,
+      "response_ms": 6.5020409999997355
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.71820900000057,
+      "response_ms": 6.633749999999054
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.7417089999999007,
+      "response_ms": 2.9392089999983
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.1210829999999987,
+      "response_ms": 3.670791000000463
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.682291000000987,
+      "response_ms": 7.430500000000393
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 12.513249999999971,
+      "response_ms": 12.625334000000294
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.813000000000102,
+      "response_ms": 2.950249999999869
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.25616699999955,
+      "response_ms": 4.71495799999866
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.398917000000438,
+      "response_ms": 6.1489999999994325
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.564749999999549,
+      "response_ms": 3.0629169999992882
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.4813329999997222,
+      "response_ms": 3.6867919999986043
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.242957999998907,
+      "response_ms": 6.929540999999517
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.49462499999936,
+      "response_ms": 7.4369169999990845
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.886666000000332,
+      "response_ms": 4.133583000000726
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.313292000000729,
+      "response_ms": 7.502667000000656
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.676958000000013,
+      "response_ms": 7.418249999998807
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.791290999999546,
+      "response_ms": 7.5775830000002316
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.180417000001398,
+      "response_ms": 4.3949590000011085
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.0726250000006985,
+      "response_ms": 6.745042000000467
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.215041999999812,
+      "response_ms": 6.969124999999622
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.513500000000931,
+      "response_ms": 7.2792500000014115
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.662749999999505,
+      "response_ms": 7.385457999998835
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.8208749999994325,
+      "response_ms": 6.542333999999755
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.321958999998969,
+      "response_ms": 6.041791999999987
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.973540999999386,
+      "response_ms": 7.638665999998921
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.058000000000902,
+      "response_ms": 6.81762499999968
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.133166999999958,
+      "response_ms": 6.878042000000278
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.139499999999316,
+      "response_ms": 6.971750000000611
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.682250000001659,
+      "response_ms": 6.5900000000001455
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 10.934332999999242,
+      "response_ms": 11.649749999998676
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.0308749999985594,
+      "response_ms": 3.1676659999993717
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.479624999999942,
+      "response_ms": 3.868125000000873
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.562417000001005,
+      "response_ms": 7.89087500000096
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 8.349584000001414,
+      "response_ms": 8.02637500000128
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.474292000000787,
+      "response_ms": 6.297209000000294
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.232625000000553,
+      "response_ms": 6.929500000000189
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.684499999999389,
+      "response_ms": 7.6695829999989655
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 7.056749999999738,
+      "response_ms": 7.878124999999272
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.6229589999984455,
+      "response_ms": 2.785749999999098
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.433333000000857,
+      "response_ms": 5.039875000000393
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 7.159542000001238,
+      "response_ms": 8.154292000001078
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.329625000000306,
+      "response_ms": 7.247166000001016
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.655166999998983,
+      "response_ms": 8.683374999998705
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.766375000001062,
+      "response_ms": 6.612417000000278
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.052332999999635,
+      "response_ms": 6.904040999999779
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.94891699999971,
+      "response_ms": 6.929792000000816
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 7.253875000000335,
+      "response_ms": 6.876209000000017
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.116750000001048,
+      "response_ms": 5.891708999999537
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.930000000000291,
+      "response_ms": 6.678542000001471
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.234042000000045,
+      "response_ms": 6.94641700000102
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.398416999998517,
+      "response_ms": 2.5723329999982525
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.247333000001163,
+      "response_ms": 3.468458000001192
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.1918340000011085,
+      "response_ms": 4.913709000000381
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.222583000000668,
+      "response_ms": 5.180833000000348
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.773917000000438,
+      "response_ms": 5.296374999999898
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.010666000000128,
+      "response_ms": 6.715666000000056
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.922875000000204,
+      "response_ms": 6.697207999999591
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.957125000000815,
+      "response_ms": 6.76837500000147
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.4790830000001733,
+      "response_ms": 3.738999999999578
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.558666999999332,
+      "response_ms": 5.2387089999992895
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.7534580000010465,
+      "response_ms": 5.665417000000161
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 12.4515420000007,
+      "response_ms": 13.433124999999563
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.339542000001529,
+      "response_ms": 6.0712080000012065
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.048125000001164,
+      "response_ms": 7.133499999999913
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 1.8799999999991996,
+      "response_ms": 2.0092079999994894
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.9706249999999272,
+      "response_ms": 3.1479999999992287
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.082374999999956,
+      "response_ms": 6.803291000000172
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.423708000000261,
+      "response_ms": 7.3140829999993
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.8665839999994205,
+      "response_ms": 6.488916999998764
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.686916000000565,
+      "response_ms": 6.433250000000044
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.180916999999681,
+      "response_ms": 6.910250000000815
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.4655410000013944,
+      "response_ms": 2.5933330000007118
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.8527909999993426,
+      "response_ms": 4.056332999998631
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.929625000000669,
+      "response_ms": 6.675832999999329
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.731625000000349,
+      "response_ms": 5.866583000000901
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.761459000001196,
+      "response_ms": 4.335084000000279
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.04516700000022,
+      "response_ms": 7.270457999999053
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.6322500000005675,
+      "response_ms": 9.091042000000016
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.948124999998981,
+      "response_ms": 9.621166999999332
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.681499999998778,
+      "response_ms": 4.95562499999869
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.757540999999037,
+      "response_ms": 5.422624999999243
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.533708999999362,
+      "response_ms": 6.230875000001106
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.526207999999315,
+      "response_ms": 7.311582999998791
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 8.80487500000163,
+      "response_ms": 8.582875000000058
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.991417000001093,
+      "response_ms": 6.787292000000889
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.883499999999913,
+      "response_ms": 6.896583000001556
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.129375000000437,
+      "response_ms": 6.898457999999664
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.529958000002807,
+      "response_ms": 6.347750000000815
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.097249999998894,
+      "response_ms": 5.9305420000018785
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.00720800000272,
+      "response_ms": 5.803750000002765
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.716874999998254,
+      "response_ms": 6.522790999999415
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.986457999999402,
+      "response_ms": 4.1759579999998095
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.9145839999982854,
+      "response_ms": 3.056708999996772
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.471124999996391,
+      "response_ms": 6.30162499999642
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.897208999998838,
+      "response_ms": 6.785834000002069
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 7.530624999999418,
+      "response_ms": 8.187791000000288
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.650334000001749,
+      "response_ms": 6.39574999999968
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.783999999999651,
+      "response_ms": 6.657624999999825
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 8.603832999997394,
+      "response_ms": 9.380999999997584
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.806084000003466,
+      "response_ms": 4.06079200000022
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.892374999999447,
+      "response_ms": 5.635582999999315
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.7403749999975844,
+      "response_ms": 3.946250000000873
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.446165999997902,
+      "response_ms": 2.543707999997423
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.683208000002196,
+      "response_ms": 2.95891599999959
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.343375000000378,
+      "response_ms": 5.951999999997497
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.459999999999127,
+      "response_ms": 6.171792000001005
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.553291000000172,
+      "response_ms": 6.272250000001804
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.636417000001529,
+      "response_ms": 6.402000000001863
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 11.298499999997148,
+      "response_ms": 12.125749999999243
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.689040999997815,
+      "response_ms": 6.467957999997452
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.938292000002548,
+      "response_ms": 5.750125000002299
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.93316699999923,
+      "response_ms": 7.66675000000032
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.5756249999976717,
+      "response_ms": 2.6988749999982247
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.3672909999986587,
+      "response_ms": 2.5128329999970447
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.259500000000116,
+      "response_ms": 5.856167000001733
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.013458000001265,
+      "response_ms": 4.262958000002982
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.773375000000669,
+      "response_ms": 6.471916000002238
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.592832999998791,
+      "response_ms": 7.38550000000032
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.6677920000001905,
+      "response_ms": 6.394124999998894
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.323333000000275,
+      "response_ms": 3.5246660000011616
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.1215420000007725,
+      "response_ms": 6.827000000001135
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.906875000000582,
+      "response_ms": 6.710208000000421
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.834708999998838,
+      "response_ms": 5.533708999999362
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.97612499999741,
+      "response_ms": 6.850416999997833
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.651375000001281,
+      "response_ms": 6.594458999999915
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.67333299999882,
+      "response_ms": 6.6738750000004075
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.098332999998092,
+      "response_ms": 7.211666999999579
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.282584000000497,
+      "response_ms": 7.262792000001355
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.690999999998894,
+      "response_ms": 6.558707999996841
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.622916000000259,
+      "response_ms": 6.267916000000696
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.136249999999563,
+      "response_ms": 7.871917000000394
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.247166000001016,
+      "response_ms": 5.989540999999008
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.540375000000495,
+      "response_ms": 4.834834000001138
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.212707999999111,
+      "response_ms": 2.3395410000011907
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.822542000001704,
+      "response_ms": 4.30199999999968
+    },
+    {
+      "phase": "http_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.119667000002664,
+      "response_ms": 5.366125000000466
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 55.45145799999955,
+      "response_ms": 61.42224999999962
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 2.780624999999418,
+      "response_ms": 3.7696670000004815
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 3.2812080000003334,
+      "response_ms": 3.9792919999999867
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 5.325917000001937,
+      "response_ms": 7.79870899999878
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 7.4442089999975,
+      "response_ms": 10.953958999998576
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 5.27716600000349,
+      "response_ms": 7.77679100000023
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 4.952042000000802,
+      "response_ms": 7.054292000000714
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 5.3506669999987935,
+      "response_ms": 7.584249999999884
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 6.28083400000105,
+      "response_ms": 9.039875000002212
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 7.456208999999944,
+      "response_ms": 10.560917000002519
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 5.186875000003056,
+      "response_ms": 7.484333000000333
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 5.102915999999823,
+      "response_ms": 7.45850000000064
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 5.560917000002519,
+      "response_ms": 7.830584000003
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 4.589625000000524,
+      "response_ms": 8.347292000002199
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 5.569584000000759,
+      "response_ms": 8.42266699999891
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 18.44683300000179,
+      "response_ms": 20.260874999999942
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 5.4195829999989655,
+      "response_ms": 7.898083000000042
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 1.9544999999998254,
+      "response_ms": 2.244125000001077
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 2.190582999999606,
+      "response_ms": 2.5425410000025295
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": true,
+      "inbox_ms": 3.4765840000000026,
+      "response_ms": 5.115375000001222
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.9247920000016165,
+      "response_ms": 6.609542000001966
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 24.43025000000125,
+      "response_ms": 28.5212500000016
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.9839580000007118,
+      "response_ms": 3.872624999999971
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 9.783584000000701,
+      "response_ms": 10.264209000000847
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.1501250000001164,
+      "response_ms": 3.644333000000188
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.827124999999796,
+      "response_ms": 9.420083000000886
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.478207999996812,
+      "response_ms": 7.162957999997161
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.095417000000452,
+      "response_ms": 6.891167000001587
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.198374999999942,
+      "response_ms": 6.178665999999794
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.433916000001773,
+      "response_ms": 7.788666000000376
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.31420799999978,
+      "response_ms": 7.304082999999082
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.3718339999977616,
+      "response_ms": 4.868374999998196
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.399833999999828,
+      "response_ms": 5.879292000001442
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.178458999998838,
+      "response_ms": 6.747584000000643
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.962292000000161,
+      "response_ms": 7.934250000002066
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.7806670000027225,
+      "response_ms": 6.929625000000669
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.38837500000227,
+      "response_ms": 7.603708000002371
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.3103339999979653,
+      "response_ms": 2.665291999997862
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.509916000002704,
+      "response_ms": 2.870416000001569
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.401249999998981,
+      "response_ms": 7.608041999999841
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.1432500000009895,
+      "response_ms": 4.759707999997772
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.9085420000010345,
+      "response_ms": 6.496500000001106
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.411166999998386,
+      "response_ms": 7.406875000000582
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.648124999999709,
+      "response_ms": 6.309290999997756
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.9477919999990263,
+      "response_ms": 4.498917000000802
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.0277920000007725,
+      "response_ms": 6.706417000001238
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.272625000001426,
+      "response_ms": 6.92266699999891
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.275417000000743,
+      "response_ms": 5.933250000001863
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.4590420000022277,
+      "response_ms": 4.749250000000757
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.419666999998299,
+      "response_ms": 7.294916999999259
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.331958999999188,
+      "response_ms": 6.183124999999563
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 7.1322499999987485,
+      "response_ms": 7.914166999998997
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.480250000000524,
+      "response_ms": 10.282583000000159
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.970874999999069,
+      "response_ms": 6.753375000000233
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.175416999998561,
+      "response_ms": 6.694041999999172
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.148582999998325,
+      "response_ms": 7.288000000000466
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.6817080000000715,
+      "response_ms": 5.523832999999286
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.949749999999767,
+      "response_ms": 7.986334000001079
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.233125000002474,
+      "response_ms": 2.502916000001278
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.7987079999984417,
+      "response_ms": 4.025166999999783
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 1.7170829999995476,
+      "response_ms": 2.0747919999994338
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 7.382125000000087,
+      "response_ms": 9.238041000000521
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.2407920000005106,
+      "response_ms": 4.5231670000030135
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.206333000001905,
+      "response_ms": 6.724375000001601
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.393791999998939,
+      "response_ms": 6.956458999997267
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.3810000000012224,
+      "response_ms": 2.66137499999968
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.784790999998222,
+      "response_ms": 4.699124999999185
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.305000000000291,
+      "response_ms": 7.179334000000381
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.543792000000394,
+      "response_ms": 6.678625000000466
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.512208000000101,
+      "response_ms": 7.680749999999534
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.626292000000831,
+      "response_ms": 7.053875000001426
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.478125000001455,
+      "response_ms": 6.079709000001458
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.390749999998661,
+      "response_ms": 8.628458999999566
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.6567919999979495,
+      "response_ms": 6.152750000001106
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.147042000000511,
+      "response_ms": 6.861042000000452
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 8.369582999999693,
+      "response_ms": 10.365250000002561
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.460250000000087,
+      "response_ms": 8.284999999999854
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 25.618792000001122,
+      "response_ms": 26.9653330000001
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 1.9433749999989232,
+      "response_ms": 2.378832999998849
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.522333000000799,
+      "response_ms": 3.3927499999990687
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.784749999998894,
+      "response_ms": 6.355333999999857
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.161208000001352,
+      "response_ms": 6.599375000001601
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.436375000001135,
+      "response_ms": 5.951874999998836
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.487750000000233,
+      "response_ms": 6.119082999997772
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.2381249999998545,
+      "response_ms": 6.264957999999751
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 1.8392089999979362,
+      "response_ms": 2.361709000000701
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.451207999998587,
+      "response_ms": 4.498625000000175
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.219833000002836,
+      "response_ms": 7.164000000000669
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.165208000002167,
+      "response_ms": 7.161667000000307
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.033584000000701,
+      "response_ms": 7.27441700000054
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.570417000002635,
+      "response_ms": 6.840374999999767
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.225625000002765,
+      "response_ms": 5.558791999999812
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.809124999999767,
+      "response_ms": 6.375959000000876
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.670750000001135,
+      "response_ms": 6.229750000002241
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.9896669999980077,
+      "response_ms": 5.6417919999985315
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.229708999999275,
+      "response_ms": 6.840459000002738
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.601082999997743,
+      "response_ms": 6.188416999997571
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.4745419999999285,
+      "response_ms": 5.655209000000468
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.447458000002371,
+      "response_ms": 8.90808300000208
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.451375000000553,
+      "response_ms": 2.842624999997497
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.890166000001045,
+      "response_ms": 4.1056250000001455
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.4467920000024606,
+      "response_ms": 3.935208999999304
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.84008299999914,
+      "response_ms": 6.832000000002154
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.289583999998285,
+      "response_ms": 6.600083999997878
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.790458999999828,
+      "response_ms": 6.166625000001659
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.597958000002109,
+      "response_ms": 8.073499999998603
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 6.288165999998455,
+      "response_ms": 7.335500000001048
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.0593340000050375,
+      "response_ms": 6.5601670000032755
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.103457999997772,
+      "response_ms": 6.443874999997206
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.194499999997788,
+      "response_ms": 6.716874999998254
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.198082999995677,
+      "response_ms": 3.98808299999655
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.615249999995285,
+      "response_ms": 5.157457999994222
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.980374999999185,
+      "response_ms": 5.473041999997804
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.517291999996814,
+      "response_ms": 5.847125000000233
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.565332999998645,
+      "response_ms": 6.637083000001439
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.615290999994613,
+      "response_ms": 6.222915999998804
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.702582999998413,
+      "response_ms": 6.137540999996418
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.390165999997407,
+      "response_ms": 7.316040999998222
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.073582999997598,
+      "response_ms": 6.332499999996799
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.7601249999934225,
+      "response_ms": 2.9055829999997513
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.2699590000047465,
+      "response_ms": 3.5922090000021853
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.8274170000004233,
+      "response_ms": 3.2552919999943697
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.6852080000026035,
+      "response_ms": 4.798249999999825
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.127124999999069,
+      "response_ms": 5.603416999998444
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.966207999998005,
+      "response_ms": 6.708041999998386
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.281457999997656,
+      "response_ms": 6.424707999998645
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.278042000005371,
+      "response_ms": 3.8807920000035665
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.817500000004657,
+      "response_ms": 6.794165999999677
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 9.49462499999936,
+      "response_ms": 11.426541000000725
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.9476250000006985,
+      "response_ms": 6.3552920000001905
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.592708000003768,
+      "response_ms": 7.0506660000028205
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.425499999997555,
+      "response_ms": 6.835458999994444
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.06104200000118,
+      "response_ms": 5.280041999998502
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.035334000000148,
+      "response_ms": 7.484959000001254
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.9670830000031856,
+      "response_ms": 5.255083000003651
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.714625000000524,
+      "response_ms": 6.086084000002302
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.906167000001005,
+      "response_ms": 7.289292000001296
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.921999999998661,
+      "response_ms": 6.6134579999998095
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.087874999997439,
+      "response_ms": 6.603291999999783
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 7.922375000001921,
+      "response_ms": 9.63300000000163
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.8562910000036936,
+      "response_ms": 3.083916000003228
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.8187920000054874,
+      "response_ms": 3.1183339999988675
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.56679200000508,
+      "response_ms": 5.603957999999693
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.3138340000004973,
+      "response_ms": 4.519166999998561
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.317917000000307,
+      "response_ms": 4.517749999999069
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.571415999998862,
+      "response_ms": 5.372083000002021
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.01454200000444,
+      "response_ms": 4.509042000005138
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.941209000004164,
+      "response_ms": 7.206917000003159
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.0732090000019525,
+      "response_ms": 6.612959000005503
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 7.136749999997846,
+      "response_ms": 8.693708999999217
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.2100830000053975,
+      "response_ms": 7.283000000003085
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.948000000003958,
+      "response_ms": 7.202000000004773
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.108749999999418,
+      "response_ms": 5.758334000005561
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.050250000000233,
+      "response_ms": 5.606667000000016
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.162333000000217,
+      "response_ms": 6.741750000001048
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.399666999997862,
+      "response_ms": 5.90587499999674
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.6727500000051805,
+      "response_ms": 6.013000000006286
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.392290999996476,
+      "response_ms": 5.814874999996391
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.34412500000326,
+      "response_ms": 6.685457999999926
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.808083999996597,
+      "response_ms": 6.341958999997587
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.343541999995068,
+      "response_ms": 2.666417000000365
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 1.7735410000022966,
+      "response_ms": 2.1273329999967245
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.7564579999962007,
+      "response_ms": 3.089165999997931
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.698250000001281,
+      "response_ms": 6.936208999999508
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 23.1314579999962,
+      "response_ms": 23.454790999996476
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.9482500000012806,
+      "response_ms": 3.299208999997063
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.841625000000931,
+      "response_ms": 7.195584000000963
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.7310419999994338,
+      "response_ms": 4.895625000004657
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.1464169999962905,
+      "response_ms": 5.574166999998852
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.0032910000009,
+      "response_ms": 6.549582999999984
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 10.719624999997905,
+      "response_ms": 10.531749999994645
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.073708999996597,
+      "response_ms": 5.850833999997121
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.901582999998936,
+      "response_ms": 6.551874999997381
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.4617920000018785,
+      "response_ms": 7.076541999995243
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.627541999994719,
+      "response_ms": 6.399832999995851
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.251957999993465,
+      "response_ms": 5.889707999995153
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.584583000003477,
+      "response_ms": 7.132125000003725
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.216291999997338,
+      "response_ms": 6.885374999998021
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.856708999999682,
+      "response_ms": 6.485709000000497
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.398416999996698,
+      "response_ms": 5.897624999997788
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 9.814125000004424,
+      "response_ms": 9.615499999999884
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.3696669999990263,
+      "response_ms": 2.6866250000020955
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.202958000001672,
+      "response_ms": 2.5235410000022966
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.9430000000065775,
+      "response_ms": 5.31983400000172
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.322124999998778,
+      "response_ms": 6.3061670000024606
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.311750000000757,
+      "response_ms": 5.953832999999577
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.564707999998063,
+      "response_ms": 6.951290999997582
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 2.0048339999993914,
+      "response_ms": 2.463292000000365
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.753666000004159,
+      "response_ms": 6.279625000002852
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.877333999997063,
+      "response_ms": 7.253416999999899
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.567250000000058,
+      "response_ms": 7.183208000002196
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.52245799999946,
+      "response_ms": 5.917708000000857
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.140750000005937,
+      "response_ms": 5.4068330000009155
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.765458000001672,
+      "response_ms": 6.22783299999719
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.496041000005789,
+      "response_ms": 6.979416000001947
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.372166999994079,
+      "response_ms": 4.758583999995608
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.662832999994862,
+      "response_ms": 6.217707999996492
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.485625000001164,
+      "response_ms": 8.08183299999655
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.941874999996799,
+      "response_ms": 6.355499999997846
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.036250000004657,
+      "response_ms": 6.6365420000001905
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.941707999998471,
+      "response_ms": 6.505082999996375
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 1.6789580000040587,
+      "response_ms": 2.0713749999995343
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 1.8482499999954598,
+      "response_ms": 2.2305409999971744
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.6284579999992275,
+      "response_ms": 5.3457500000004075
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.461624999996275,
+      "response_ms": 6.580583999995724
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.939291000002413,
+      "response_ms": 7.27587499999936
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.55554100000154,
+      "response_ms": 6.387541000003694
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.7877080000034766,
+      "response_ms": 5.354583000000275
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.292500000003201,
+      "response_ms": 5.922792000004847
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.822124999998778,
+      "response_ms": 6.476792000001296
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.610790999999153,
+      "response_ms": 7.188458000004175
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.644832999998471,
+      "response_ms": 7.362791999999899
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.938874999999825,
+      "response_ms": 6.393583000004583
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.3987080000006245,
+      "response_ms": 5.886082999997598
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.310041999997338,
+      "response_ms": 7.138416999994661
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 3.0799579999948037,
+      "response_ms": 5.668791999996756
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 5.241291000005731,
+      "response_ms": 6.823083000002953
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.982332999999926,
+      "response_ms": 6.685083000003942
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.17616700000508,
+      "response_ms": 5.805458000002545
+    },
+    {
+      "phase": "mcp_send_one_inbox",
+      "warmup": false,
+      "inbox_ms": 4.257959000002302,
+      "response_ms": 5.841291999997338
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": true,
+      "inbox_ms": 3.162166000001889,
+      "response_ms": 4.9302909999969415
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": true,
+      "inbox_ms": 16.246208000004117,
+      "response_ms": 17.951082999999926
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": true,
+      "inbox_ms": 2.039291000000958,
+      "response_ms": 2.3833750000048894
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": true,
+      "inbox_ms": 3.3033330000034766,
+      "response_ms": 4.223458000000392
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": true,
+      "inbox_ms": 5.1962080000012065,
+      "response_ms": 6.804000000003725
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": true,
+      "inbox_ms": 6.656374999998661,
+      "response_ms": 8.358541999994486
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": true,
+      "inbox_ms": 4.956208999996306,
+      "response_ms": 6.5512089999974705
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": true,
+      "inbox_ms": 5.96154199999728,
+      "response_ms": 7.374833000001672
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": true,
+      "inbox_ms": 2.6537499999976717,
+      "response_ms": 3.5590420000007725
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": true,
+      "inbox_ms": 4.529333999998926,
+      "response_ms": 6.3289589999985765
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": true,
+      "inbox_ms": 6.218291000004683,
+      "response_ms": 6.876208000001498
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": true,
+      "inbox_ms": 4.218541999995068,
+      "response_ms": 6.188624999995227
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": true,
+      "inbox_ms": 4.546207999999751,
+      "response_ms": 6.45391699999891
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": true,
+      "inbox_ms": 4.3194580000053975,
+      "response_ms": 6.385666000001947
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": true,
+      "inbox_ms": 4.991375000005064,
+      "response_ms": 6.952667000005022
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": true,
+      "inbox_ms": 7.671541999996407,
+      "response_ms": 9.545292000002519
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": true,
+      "inbox_ms": 4.610749999999825,
+      "response_ms": 7.209834000001138
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": true,
+      "inbox_ms": 5.190833999993629,
+      "response_ms": 7.0807089999943855
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": true,
+      "inbox_ms": 4.01170799999818,
+      "response_ms": 5.428541999994195
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": true,
+      "inbox_ms": 3.9243750000023283,
+      "response_ms": 6.041833000002953
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 7.315332999998645,
+      "response_ms": 8.384915999995428
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.649832999995851,
+      "response_ms": 6.514957999999751
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 1.936582999995153,
+      "response_ms": 2.2427499999976135
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.0247089999975287,
+      "response_ms": 3.4499999999970896
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.427541999997629,
+      "response_ms": 7.091832999998587
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.357583000004524,
+      "response_ms": 7.159625000000233
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 7.011500000000524,
+      "response_ms": 8.872207999993407
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.492042000005313,
+      "response_ms": 5.919167000000016
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.312833000003593,
+      "response_ms": 3.9359160000021802
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.194125000001804,
+      "response_ms": 5.498875000004773
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.718708000000333,
+      "response_ms": 6.694958000000042
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.2103750000023865,
+      "response_ms": 5.787875000001804
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.942291999999725,
+      "response_ms": 6.45166700000118
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.152415999997174,
+      "response_ms": 7.0237080000006245
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.356916999997338,
+      "response_ms": 6.278707999998005
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.874749999995402,
+      "response_ms": 6.780624999999418
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 7.852707999998529,
+      "response_ms": 9.672082999997656
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.05225000000064,
+      "response_ms": 6.612791999999899
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.0384590000030585,
+      "response_ms": 5.299624999999651
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.577624999998079,
+      "response_ms": 6.111166999995476
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.590457999998762,
+      "response_ms": 4.73620800000208
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.298291999999492,
+      "response_ms": 6.279499999996915
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 1.5877919999984442,
+      "response_ms": 1.9470000000001164
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 2.1097919999956503,
+      "response_ms": 2.4292500000010477
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.026040999997349,
+      "response_ms": 5.076750000000175
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.52979200000118,
+      "response_ms": 5.035499999998137
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.3338750000039,
+      "response_ms": 7.448250000001281
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 6.108749999999418,
+      "response_ms": 7.849625000002561
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.8479169999991427,
+      "response_ms": 4.408957999999984
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.089500000001863,
+      "response_ms": 5.650332999997772
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.711542000004556,
+      "response_ms": 6.268667000003916
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.430375000003551,
+      "response_ms": 9.73133300000336
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.315374999998312,
+      "response_ms": 5.840333000000101
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.308499999999185,
+      "response_ms": 5.9383749999979045
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.812292000002344,
+      "response_ms": 6.401458000000275
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.1631669999987935,
+      "response_ms": 7.607208999994327
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.086374999998952,
+      "response_ms": 6.798834000001079
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.276541000006546,
+      "response_ms": 7.120458000004874
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.106707999999344,
+      "response_ms": 6.724167000000307
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.986250000001746,
+      "response_ms": 6.813458000004175
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.933041999996931,
+      "response_ms": 5.307749999999942
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.217000000004191,
+      "response_ms": 3.6975000000020373
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.645166999995126,
+      "response_ms": 6.709791999994195
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 2.715790999995079,
+      "response_ms": 3.0282079999960843
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.209374999998545,
+      "response_ms": 3.70537499999773
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.725542000000132,
+      "response_ms": 6.20537499999773
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.512084000001778,
+      "response_ms": 7.816791999997804
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.895375000000058,
+      "response_ms": 6.598583000006329
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.79149999999936,
+      "response_ms": 6.589833999998518
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.049917000003916,
+      "response_ms": 5.530459000001429
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.39904199999728,
+      "response_ms": 6.58612500000163
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.413667000000714,
+      "response_ms": 6.258834000000206
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.7309170000007725,
+      "response_ms": 6.316166999997222
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.014999999999418,
+      "response_ms": 6.934583000002021
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.178583000000799,
+      "response_ms": 6.808875000002445
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.107167000001937,
+      "response_ms": 6.793499999999767
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.444167000001471,
+      "response_ms": 7.051124999998137
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.379208999998809,
+      "response_ms": 7.092334000000847
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.89891599999828,
+      "response_ms": 6.470375000004424
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.698958000000857,
+      "response_ms": 6.291000000004715
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.832959000006667,
+      "response_ms": 6.1814590000067255
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.09216600000218,
+      "response_ms": 5.695665999999619
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.162875000001804,
+      "response_ms": 5.669458999997005
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 1.954541999999492,
+      "response_ms": 2.233749999999418
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 2.177624999996624,
+      "response_ms": 2.5288329999966663
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.568708999999217,
+      "response_ms": 6.118542000003799
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.048625000003085,
+      "response_ms": 6.8321670000004815
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.499499999998079,
+      "response_ms": 7.371833999997762
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.304000000003725,
+      "response_ms": 7.125707999999577
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.0993749999979627,
+      "response_ms": 3.6864589999968302
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.942416999998386,
+      "response_ms": 6.4022079999995185
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.903249999995751,
+      "response_ms": 6.571374999999534
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 6.040458000003127,
+      "response_ms": 7.698083000002953
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.053124999998545,
+      "response_ms": 6.871207999996841
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.462916000004043,
+      "response_ms": 6.116416000004392
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.547332999994978,
+      "response_ms": 6.160832999994454
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.418541999999434,
+      "response_ms": 7.05079200000182
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 7.218207999998413,
+      "response_ms": 8.82050000000163
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 2.87004199999501,
+      "response_ms": 4.00145799999882
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.167041999993671,
+      "response_ms": 4.450916999994661
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.22345900000073,
+      "response_ms": 7.071959000000788
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.268124999995052,
+      "response_ms": 5.8222919999971054
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 6.458458000000974,
+      "response_ms": 8.425457999997889
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 2.612750000000233,
+      "response_ms": 4.12420800000109
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 2.0511249999981374,
+      "response_ms": 2.348916000002646
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 2.210541000000376,
+      "response_ms": 2.620208000000275
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.597417000004498,
+      "response_ms": 6.125041999999667
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.021500000002561,
+      "response_ms": 6.802125000001979
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.084584000003815,
+      "response_ms": 13.060375000000931
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.709958999999799,
+      "response_ms": 4.3190839999952
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.846917000002577,
+      "response_ms": 5.217250000001513
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.842333999993571,
+      "response_ms": 6.4898339999999735
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.169207999999344,
+      "response_ms": 5.85858300000109
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.285708000003069,
+      "response_ms": 6.922000000005937
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 6.412834000002476,
+      "response_ms": 8.196209000001545
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.060791999996582,
+      "response_ms": 6.627999999996973
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.094958000001498,
+      "response_ms": 6.71112500000163
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.3272090000027674,
+      "response_ms": 4.133375000004889
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.547999999995227,
+      "response_ms": 4.7881669999987935
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.259167000003799,
+      "response_ms": 5.970584000002418
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.310749999996915,
+      "response_ms": 7.1386249999995925
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.315167000000656,
+      "response_ms": 5.8868339999971795
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.763167000004614,
+      "response_ms": 6.213499999998021
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 6.030999999995402,
+      "response_ms": 7.812040999997407
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 2.5071250000037253,
+      "response_ms": 2.7596660000053816
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 2.8932500000009895,
+      "response_ms": 3.1676250000018626
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.965666000003694,
+      "response_ms": 6.168375000001106
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.6290420000004815,
+      "response_ms": 6.052416999998968
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.823916000001191,
+      "response_ms": 6.301750000005995
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.775375000004715,
+      "response_ms": 7.748875000004773
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 2.629666000000725,
+      "response_ms": 3.401166000003286
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.212250000004133,
+      "response_ms": 5.361541999998735
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.573457999998936,
+      "response_ms": 6.3932500000009895
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.223749999997381,
+      "response_ms": 5.9227499999979045
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.223874999996042,
+      "response_ms": 5.796708999994735
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.7688749999942956,
+      "response_ms": 5.377624999993714
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.655209000004106,
+      "response_ms": 6.288833999999042
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.462915999996767,
+      "response_ms": 6.025040999993507
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.9755000000004657,
+      "response_ms": 5.839041999999608
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.510457999997016,
+      "response_ms": 6.068999999995867
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.025999999998021,
+      "response_ms": 6.20087500000227
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.752666000000318,
+      "response_ms": 6.028915999995661
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.560291000001598,
+      "response_ms": 5.977500000000873
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 2.1979579999970156,
+      "response_ms": 2.5380420000001322
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 2.2520000000004075,
+      "response_ms": 2.5556670000005397
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 2.8196250000037253,
+      "response_ms": 3.106833000005281
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.315083000001323,
+      "response_ms": 4.23866700000508
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.215582999997423,
+      "response_ms": 5.706165999996301
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.141916000000492,
+      "response_ms": 5.713499999998021
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 6.538375000003725,
+      "response_ms": 7.159082999998645
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 1.9871249999996508,
+      "response_ms": 2.423416999998153
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.0697089999957825,
+      "response_ms": 5.355209000001196
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.020667000004323,
+      "response_ms": 6.584332999998878
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.958999999995285,
+      "response_ms": 6.4820829999953276
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.868416999997862,
+      "response_ms": 6.3556249999965075
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.389417000005778,
+      "response_ms": 5.811000000001513
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.31945899999846,
+      "response_ms": 5.924374999995052
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.051333000003069,
+      "response_ms": 6.452833000003011
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.245750000001863,
+      "response_ms": 5.758542000003217
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.250707999999577,
+      "response_ms": 5.720957999998063
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.302457999998296,
+      "response_ms": 6.019749999999476
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.6078749999942374,
+      "response_ms": 4.874499999998079
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.715167000002111,
+      "response_ms": 6.565750000001572
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 6.077583999998751,
+      "response_ms": 7.893541999997979
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 2.008291999998619,
+      "response_ms": 2.36083299999882
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 2.071124999994936,
+      "response_ms": 2.3299999999944703
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 1.6061249999984284,
+      "response_ms": 2.0269589999952586
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 2.90479200000118,
+      "response_ms": 3.781667000002926
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.571250000000873,
+      "response_ms": 6.081291000002238
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.855167000001529,
+      "response_ms": 6.598624999998719
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.2577500000043074,
+      "response_ms": 3.911500000001979
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.194084000002476,
+      "response_ms": 6.302834000001894
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.352916000003461,
+      "response_ms": 7.311249999998836
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.810540999998921,
+      "response_ms": 6.292666000001191
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 10.290790999999444,
+      "response_ms": 11.885375000005297
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.2667920000021695,
+      "response_ms": 5.78270799999882
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.6109579999974812,
+      "response_ms": 4.716249999997672
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.688834000000497,
+      "response_ms": 5.992666999998619
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.11387499999546,
+      "response_ms": 7.133499999996275
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.174374999995052,
+      "response_ms": 5.686874999999418
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.332875000000058,
+      "response_ms": 5.827292000001762
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.3102079999953276,
+      "response_ms": 5.872832999993989
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.504000000000815,
+      "response_ms": 7.015791999998328
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.9557500000009895,
+      "response_ms": 6.745125000001281
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.956834000004164,
+      "response_ms": 6.12354200000118
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 2.0476660000058473,
+      "response_ms": 2.29566600000544
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 2.3815839999952004,
+      "response_ms": 2.6993339999971795
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.133165999999619,
+      "response_ms": 6.531875000000582
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.72783299999719,
+      "response_ms": 6.4146659999969415
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.618374999998196,
+      "response_ms": 6.551708999999391
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.292458000003535,
+      "response_ms": 9.486415999999736
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.5378749999945285,
+      "response_ms": 4.75079199999891
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.33641599999828,
+      "response_ms": 5.991582999995444
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.3125,
+      "response_ms": 6.3411249999990105
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 6.460916000003635,
+      "response_ms": 7.329375000001164
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.295375000001513,
+      "response_ms": 6.9459159999969415
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 6.156957999999577,
+      "response_ms": 7.1663750000006985
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.426207999997132,
+      "response_ms": 7.117207999996026
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.434957999998005,
+      "response_ms": 7.09483299999556
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.52654099999927,
+      "response_ms": 6.2424580000006245
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.439750000005006,
+      "response_ms": 6.657167000004847
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.713832999994338,
+      "response_ms": 5.23124999999709
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.301958999996714,
+      "response_ms": 4.573875000001863
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.460458000001381,
+      "response_ms": 7.34687500000291
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.112625000001572,
+      "response_ms": 6.878833000002487
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 2.293499999999767,
+      "response_ms": 2.632166999996116
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 2.7453329999989364,
+      "response_ms": 3.053124999998545
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.078000000001339,
+      "response_ms": 5.378209000002244
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.285457999998471,
+      "response_ms": 5.980041999995592
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.32745900000009,
+      "response_ms": 6.265542000001005
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.1933330000028946,
+      "response_ms": 6.063792000000831
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 3.089291999989655,
+      "response_ms": 3.6590419999993173
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.3805410000059055,
+      "response_ms": 6.981916000004276
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 5.504249999998137,
+      "response_ms": 7.493000000002212
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 7.4377910000039265,
+      "response_ms": 9.37654100000509
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 6.017875000005006,
+      "response_ms": 7.886666999998852
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 6.344708000004175,
+      "response_ms": 8.088208000001032
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 6.4554169999901205,
+      "response_ms": 8.349166999993031
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.735749999992549,
+      "response_ms": 6.817041000002064
+    },
+    {
+      "phase": "mcp_send_four_connected_round_robin",
+      "warmup": false,
+      "inbox_ms": 4.3634999999922,
+      "response_ms": 6.025708000001032
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": true,
+      "response_ms": 6.000416000009864
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": true,
+      "response_ms": 3.2873340000078315
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": true,
+      "response_ms": 3.337249999996857
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": true,
+      "response_ms": 3.840959000008297
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": true,
+      "response_ms": 5.0975410000100965
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.2848749999975553
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.1957090000069002
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.4885829999984708
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.1156670000054874
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 5.662958000000799
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.7774160000117263
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.658500000005006
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.572958999997354
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.921375000005355
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.898457999996026
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.4757920000120066
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.775666999994428
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.8423750000074506
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.5617920000076992
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 4.16229100000055
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.5142499999928987
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 4.052624999996624
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 4.0193750000034925
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.41220799999428
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 5.218708000000333
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 4.928375000003143
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.265417000002344
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.0320409999985714
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.4173749999899883
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.216167000005953
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.3956250000046566
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.727167000004556
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.0946249999979045
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 4.2407079999975394
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.4921250000043074
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.4546249999984866
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.0949580000014976
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.0991249999933643
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.863999999986845
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.3334170000016456
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.958041999998386
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.0551249999989523
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.4502079999947455
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 4.262291999999434
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.397540999998455
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.020457999999053
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.1930409999913536
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.2547500000073342
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.1373749999911524
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.254916999998386
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.291458000006969
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.6079160000081174
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.386041000005207
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.633457999996608
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.2468340000050375
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.1580830000020796
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.448499999998603
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.306125000002794
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.186958999998751
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.986124999995809
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.874708000003011
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.232916999986628
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.8129160000098636
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.4712089999957243
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.344291000001249
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.039334000000963
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.1322499999951106
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.2030420000082813
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.0811660000035772
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.1346669999911683
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.2473750000062864
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.189874999996391
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.2967499999940628
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.0451670000038575
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.2853329999925336
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.026624999998603
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.200165999995079
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.6738750000076834
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.1995000000024447
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.9193340000056196
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 5.5370420000108425
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.4325840000092285
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.342957999993814
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.555584000001545
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.5739579999935813
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.7126250000001164
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 7.251917000001413
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.0740420000074664
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.103625000003376
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.5996670000022277
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.440958999999566
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.7315830000006827
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 6.233082999999169
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.6279170000052545
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.4054999999934807
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.8800839999894379
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.2024160000000848
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.1889999999984866
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.368291999999201
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.9959579999995185
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.484375
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 4.147666999997455
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.545916999995825
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.5772499999875436
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.367167000003974
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.205042000001413
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.413957999990089
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.5846670000028098
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.1870419999904698
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.4139589999977034
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.5474580000009155
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.561082999993232
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.070000000006985
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.7491250000020955
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 5.968542000002344
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.370083000001614
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.385541999989073
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.8415420000092126
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.855582999996841
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.3613340000010794
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.5742079999909038
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.3766669999895385
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.606499999994412
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.9493749999965075
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.564959000010276
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.1333750000048894
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.686249999998836
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.024082999996608
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.164875000002212
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.1630000000004657
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.7888329999987036
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.328417000011541
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 5.157292000003508
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.3198750000010477
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.998290999996243
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.817625000010594
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.8589590000046883
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.347875000006752
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.5055839999986347
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.186082999993232
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.613459000000148
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.1916670000064187
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.1412920000002487
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.679167000009329
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.153667000005953
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.2601250000006985
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 4.291207999995095
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.588917000000947
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.2835420000046724
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.4348330000066198
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.2412079999921843
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.7564580000034766
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.187917000002926
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.519124999991618
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.731167000005371
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.482125000009546
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.22324999999546
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.6220420000026934
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.351290999999037
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 4.466375000003609
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.1847909999924013
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.1131659999955446
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.2760419999976875
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.210625000006985
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.9300419999926817
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.0394579999992857
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.1365000000078
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.1307919999962905
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.8954590000066673
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.1807090000074822
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.0985000000073342
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.4952500000072177
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.088583999997354
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.2046249999984866
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.790499999988242
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.317083999994793
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.2192919999943115
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.223041999997804
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.3160829999978887
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.610916999998153
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.37004199999501
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.9102080000011483
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.2443749999947613
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.093833999999333
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.8234169999923324
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.2871670000022277
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.0286249999917345
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.1549579999991693
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.6848750000062864
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.229791000005207
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 0.8983330000046408
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.470791999992798
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.6775419999903534
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.1967920000024606
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.099791999993613
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 1.4440000000031432
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.2209159999911208
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.31808299999102
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.0384999999951106
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.9940829999977723
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 2.8445840000058524
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.021334000004572
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.081124999996973
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.172166999996989
+    },
+    {
+      "phase": "http_list_agents",
+      "warmup": false,
+      "response_ms": 3.0348749999975553
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": true,
+      "response_ms": 13.770875000001979
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": true,
+      "response_ms": 4.366499999989173
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": true,
+      "response_ms": 5.198875000001863
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": true,
+      "response_ms": 3.4442909999925178
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": true,
+      "response_ms": 1.5244999999995343
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.1521669999929145
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.2830419999954756
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.375207999997656
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.9773330000025453
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.244542000000365
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.444082999994862
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.2841669999907026
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.9399580000026617
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 5.081624999991618
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.905832999997074
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 6.255207999987761
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.337625000000116
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.5536670000001322
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.8018339999980526
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.7695830000011483
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.0439579999947455
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.8194579999981215
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.7760829999897396
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.6882499999919673
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.635999999998603
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.0667079999984708
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.4582499999960419
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 2.980959000007715
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.108749999999418
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 2.3595409999979893
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 2.369083000012324
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.732583999997587
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.3534159999981057
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.9281670000054874
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.605374999999185
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.5007080000068527
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.0076669999980368
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.596540999991703
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.42041700000118
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 6.528166999996756
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.654166999986046
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.513875000004191
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.674834000004921
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.7376669999939622
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.6658339999994496
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.4662499999976717
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 2.432915999990655
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.655417000001762
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.023457999996026
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.772540999998455
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.4177919999929145
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.5177919999987353
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.1159590000024764
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.888666999991983
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.41425000000163
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.398416999989422
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.9304169999959413
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.3720419999881415
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.412624999997206
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.633249999998952
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.306292000008398
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.754333000004408
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.271333000011509
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.7846669999998994
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 28.97979199999827
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 5.389208000007784
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.46729200000118
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.2225829999952111
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.1241659999941476
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.0662909999955446
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 6.431583999990835
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.577583999998751
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.2943749999976717
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 2.0277919999934966
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.9575000000040745
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.6249170000082813
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.85791700000118
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.726708999995026
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.34991699999955
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.5716669999965234
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.865916999988258
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.019750000006752
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.053415999995195
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.730500000005122
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.091874999998254
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.8150000000023283
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.1508749999920838
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.2498329999943962
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.717333000007784
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.6840419999934966
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.798792000001413
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.673333000013372
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 2.1773749999993015
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.151958000002196
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.635500000003958
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.498082999998587
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.9252080000005662
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.163415999995777
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.958874999996624
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.7534169999998994
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 5.04591599998821
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.7819999999919673
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 6.506416999996873
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.6746669999993173
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.6250830000062706
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.5034579999919515
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.3217080000031274
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.2686660000035772
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.5392080000019632
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.315290999991703
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.7809160000033444
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.841958999997587
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.43154200000572
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 2.0684590000018943
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.8759589999972377
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.504165999998804
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 2.315042000001995
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.2489170000044396
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.855916000000434
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.6263340000004973
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.124499999990803
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.114124999992782
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.7669999999925494
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.3280000000086147
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.662917000008747
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.719874999995227
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.316959000003408
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.1939590000110911
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.436582999987877
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.232958000007784
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.5842089999932796
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.734792000002926
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.144290999989607
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 2.237708999993629
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.5196670000004815
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.8887499999982538
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.7280420000024606
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.6322910000017146
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.791832999995677
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 5.123584000000847
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 5.428708999999799
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.525666000001365
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.041291000001365
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 5.117291999995359
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.674124999990454
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.2838750000082655
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.9428750000079162
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.1848750000062864
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.3090830000001006
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 2.763250000003609
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.564249999995809
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.361124999995809
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.5201669999951264
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 2.1448329999984708
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.1260420000035083
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.250666000007186
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.663957999990089
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.564749999990454
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.7024579999997513
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 5.815332999991369
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.42949999999837
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.8689999999915017
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.7306249999965075
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.689790999997058
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.4906670000054874
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 5.118249999999534
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.5897920000134036
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.3552920000074664
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.3246669999934966
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.1851660000102129
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.067750000001979
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 0.9855420000094455
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 0.9592919999995502
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.0398330000025453
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.2813750000059372
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 2.4809170000080485
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.9357080000045244
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.367292000009911
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.08416600000055
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.10624999999709
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.167583000002196
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.879791999992449
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.9260420000064187
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.797666999991634
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.7918750000098953
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.488167000003159
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.6026249999995343
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.1967079999885755
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.2859580000076676
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.2744169999932637
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 2.5134589999943273
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 5.395541999998386
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.5831249999901047
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.715916000001016
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 1.7846669999998994
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.315875000000233
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.873582999993232
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.486291999986861
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 5.595916999998735
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.613042000011774
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.5668750000040745
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 4.006792000000132
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.5569590000086464
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.950875000009546
+    },
+    {
+      "phase": "mcp_list_agents",
+      "warmup": false,
+      "response_ms": 3.7017499999928987
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": true,
+      "response_ms": 463.8407089999964
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": true,
+      "response_ms": 125.09433300000092
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": true,
+      "response_ms": 166.99337500000547
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": true,
+      "response_ms": 168.44929099999717
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": true,
+      "response_ms": 163.7386669999978
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 166.83470900000248
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 169.2254580000008
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 174.70325000000594
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 163.7972080000036
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 163.56812500000524
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 232.1090419999964
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 193.24145800000406
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 166.71650000000955
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 167.90858400000434
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 172.35737499999232
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 167.8138750000071
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 169.41320799999812
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 164.89566700000432
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 171.90987499999756
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 171.62441699999908
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 168.08424999999988
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 195.31908299999486
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 202.24308300000848
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 166.17779199998768
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 163.33729199999652
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 154.85841699999582
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 173.76487500000803
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 169.54508300000452
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 171.04420799999207
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 163.99395799999184
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 154.11183300000266
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 169.3863340000098
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 209.0453750000015
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 230.3379580000037
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 140.83683299999393
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 142.90429199999198
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 149.81358299999556
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 171.59175000000687
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 150.60325000000012
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 141.3884160000016
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 135.43162499999744
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 166.34875000000466
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 162.95291700000234
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 164.60975000000326
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 191.99766700000328
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 166.71595899999375
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 162.3976660000044
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 167.38866699999198
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 160.07850000000326
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 163.2196249999979
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 162.0492920000106
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 163.01083300000755
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 184.46308300000965
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 178.98220800000126
+    },
+    {
+      "phase": "http_list_tasks",
+      "warmup": false,
+      "response_ms": 162.25183300001663
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": true,
+      "response_ms": 163.66920800000662
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": true,
+      "response_ms": 164.71516700001666
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": true,
+      "response_ms": 166.0523749999993
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": true,
+      "response_ms": 199.1761660000193
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": true,
+      "response_ms": 162.62970799999312
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 170.12562500001513
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 158.03787500000908
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 150.01316600001883
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 179.0954170000041
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 185.2390000000014
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 168.0807499999937
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 151.7062089999963
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 162.23962500001653
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 175.31895899999654
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 164.1958750000049
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 177.58470899998792
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 152.19470799999544
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 162.97429199999897
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 159.98666700001922
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 179.9481659999874
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 191.85533399999258
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 178.6704589999863
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 158.37429199999315
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 155.3468329999887
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 187.21650000000955
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 165.57037500001024
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 169.9397089999984
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 225.97100000001956
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 160.43295799999032
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 164.0435829999915
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 183.20291600000928
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 197.52566600000137
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 160.2567080000008
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 169.3624580000178
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 163.97829200001433
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 171.25574999998207
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 172.64091600000393
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 159.40541600002325
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 162.75799999997253
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 216.22058400002425
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 170.8190830000094
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 182.1289580000157
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 183.0200419999892
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 180.20879099998274
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 155.41962500000955
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 171.07887499997742
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 166.89070899999933
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 246.35183300002245
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 164.84500000000116
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 159.35116699998616
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 163.0462089999928
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 165.57820899999933
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 171.59733300001244
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 167.28691700001946
+    },
+    {
+      "phase": "mcp_list_tasks",
+      "warmup": false,
+      "response_ms": 160.76608299999498
+    }
+  ],
+  "verification": {
+    "synthetic_rows": 660,
+    "acked_rows": 660,
+    "body_bytes_min": 128,
+    "body_bytes_max": 128,
+    "no_synthetic_connected": true,
+    "real_agents_still_connected": true,
+    "beads_export_mtime_unchanged": true,
+    "hub_pid_before": 93841,
+    "hub_pid_after": 93841,
+    "hub_start": "2026-10-10T23:12:35Z"
+  }
+}
