@@ -20,6 +20,7 @@ defmodule Aperture.Launcher do
   require Logger
 
   alias Aperture.{Agents, Codex, Tmux}
+  alias Aperture.Launcher.Run
 
   def start_link(_opts), do: GenServer.start_link(__MODULE__, nil, name: __MODULE__)
 
@@ -64,7 +65,7 @@ defmodule Aperture.Launcher do
   def handle_call(:start_all, _from, state) do
     agents = Agents.list()
     trust(agents)
-    results = for agent <- agents, into: %{}, do: {agent.name, start(agent)}
+    results = many(Enum.map(agents, & &1.name), &start/1)
     {:reply, results, state}
   end
 
@@ -149,20 +150,80 @@ defmodule Aperture.Launcher do
 
   # -- start / stop -------------------------------------------------------------
 
+  @doc "Nonblocking lifecycle read; exit receipts contain only code and UTC time."
+  def lifecycle(name) do
+    case Agents.get(name) do
+      nil -> %{state: :offline, exit: nil, run_id: nil}
+      agent -> Run.info(run_dir(), primary_window(agent))
+    end
+  end
+
+  defp primary_window(%{harness: "codex", name: name}), do: name <> "-srv"
+  defp primary_window(agent), do: agent.name
+  defp process(agent), do: Run.process(run_dir(), session(), primary_window(agent))
+
   defp start(agent) do
     Tmux.ensure_session(session())
-
     windows = Tmux.windows(session())
+    owned = Enum.filter([agent.name, agent.name <> "-srv"], &(&1 in windows))
 
-    cond do
-      agent.name in windows and agent.harness == "codex" and (agent.name <> "-srv") in windows ->
-        reattach_codex(agent)
-
-      agent.name in windows ->
-        {:ok, :already_running}
-
-      true ->
+    case {owned, process(agent)} do
+      {[], :missing} ->
         fresh_start(agent)
+
+      {_, :live} ->
+        if agent.harness == "codex" do
+          with {:ok, _} <- reattach_codex(agent),
+               {:ok, _} <- await_inbox(agent, :already_running) do
+            ensure_codex_viewer(agent)
+            {:ok, :already_running}
+          end
+        else
+          await_inbox(agent, :already_running)
+        end
+
+      {_, state} when state in [:exited, :missing] ->
+        # Never destroy another live/unknown companion (e.g. a half-started
+        # Codex pair). Only positively exited windows may be recovered.
+        if Enum.all?(owned, &(Run.process(run_dir(), session(), &1) == :exited)),
+          do: fresh_start(agent),
+          else: {:error, {:startup_failed, :liveness_unknown}}
+
+      _ ->
+        # Wrapper may be between launch and exec, or from an older hub.
+        # Waiting is safe; assuming that an unconnected CLI is dead is not.
+        await_inbox(agent, :already_running)
+    end
+  end
+
+  defp await_inbox(agent, success) do
+    timeout = Application.get_env(:aperture, :agent_start_timeout_ms, 30_000)
+    deadline = System.monotonic_time(:millisecond) + timeout
+    await_inbox(agent, success, deadline)
+  end
+
+  defp await_inbox(agent, success, deadline) do
+    result =
+      cond do
+        process(agent) in [:exited, :missing] -> {:error, :process_exited}
+        agent.name in Aperture.Router.connected_agents() and process(agent) == :live -> :ready
+        System.monotonic_time(:millisecond) >= deadline -> {:error, :inbox_timeout}
+        true -> :wait
+      end
+
+    case result do
+      :ready ->
+        Run.state(run_dir(), primary_window(agent), :started)
+        {:ok, success}
+
+      {:error, reason} ->
+        Run.state(run_dir(), primary_window(agent), :startup_failed)
+        Logger.warning("launcher: #{agent.name} startup_failed reason=#{reason}")
+        {:error, {:startup_failed, reason}}
+
+      :wait ->
+        Process.sleep(25)
+        await_inbox(agent, success, deadline)
     end
   end
 
@@ -192,6 +253,8 @@ defmodule Aperture.Launcher do
     Tmux.kill_window(session(), agent.name <> "-srv")
     File.rm(socket_path(agent))
     Aperture.Presence.clear(agent.name)
+    Run.state(run_dir(), agent.name, :stopped)
+    Run.state(run_dir(), agent.name <> "-srv", :stopped)
     :ok
   end
 
@@ -222,7 +285,7 @@ defmodule Aperture.Launcher do
         ]
 
     open_window(agent, agent.name, command)
-    {:ok, :started}
+    await_inbox(agent, :started)
   end
 
   defp do_start("codex", agent) do
@@ -248,26 +311,42 @@ defmodule Aperture.Launcher do
          :ok <-
            wait_until(fn -> agent.name in Aperture.Router.connected_agents() end, "bridge bind"),
          {:ok, thread} <- File.read(Codex.thread_id_path(agent.name)) do
-      # The remote TUI attaches to the server-owned session. Permission
-      # overrides here are rejected by Codex 0.160; keep them on the server.
-      pane =
-        [
-          Application.fetch_env!(:aperture, :codex_bin),
-          "resume",
-          String.trim(thread),
-          "--remote",
-          "unix://" <> sock,
-          "-c",
-          "check_for_update_on_startup=false"
-        ] ++ if(agent.model, do: ["-m", agent.model], else: [])
-
-      open_window(agent, agent.name, pane)
-      {:ok, :started}
+      open_codex_viewer(agent, String.trim(thread))
+      await_inbox(agent, :started)
     else
       {:error, reason} ->
-        Logger.warning("launcher: #{agent.name} (codex) did not start: #{inspect(reason)}")
-        {:error, reason}
+        Logger.warning("launcher: #{agent.name} (codex) startup_failed: #{inspect(reason)}")
+        Run.state(run_dir(), primary_window(agent), :startup_failed)
+        {:error, {:startup_failed, reason}}
     end
+  end
+
+  defp ensure_codex_viewer(agent) do
+    if Run.process(run_dir(), session(), agent.name) in [:missing, :exited] do
+      Tmux.kill_window(session(), agent.name)
+
+      case File.read(Codex.thread_id_path(agent.name)) do
+        {:ok, thread} -> open_codex_viewer(agent, String.trim(thread))
+        _ -> :ok
+      end
+    end
+  end
+
+  defp open_codex_viewer(agent, thread) do
+    # Permissions belong to the app-server, never to remote resume.
+    pane =
+      [
+        Application.fetch_env!(:aperture, :codex_bin),
+        "resume",
+        thread,
+        "--remote",
+        "unix://" <> socket_path(agent),
+        "-c",
+        "check_for_update_on_startup=false"
+      ] ++
+        if(agent.model, do: ["-m", agent.model], else: [])
+
+    open_window(agent, agent.name, pane)
   end
 
   # -- pieces -------------------------------------------------------------------
@@ -403,11 +482,24 @@ defmodule Aperture.Launcher do
     File.write!(script, body <> "\n")
     File.chmod!(script, 0o700)
 
-    Tmux.new_window(
-      session(),
-      window,
-      "bash #{sh(script)}; echo; echo '[#{window} exited, press enter]'; read"
-    )
+    receipt = Run.prepare(run_dir(), window)
+    wrapper = Path.join(receipt, "wrapper.sh")
+    exit_file = Path.join(receipt, "exit.json")
+
+    File.write!(wrapper, """
+    #!/usr/bin/env bash
+    umask 077
+    bash #{sh(script)}
+    code=$?
+    at=$(/bin/date -u +%Y-%m-%dT%H:%M:%SZ)
+    printf '{"code":%d,"at":"%s"}\\n' "$code" "$at" > #{sh(exit_file <> ".tmp")}
+    mv #{sh(exit_file <> ".tmp")} #{sh(exit_file)}
+    printf '\\n[#{window} exited (code %s), press enter]\\n' "$code"
+    read -r _
+    """)
+
+    File.chmod!(wrapper, 0o700)
+    Tmux.new_window(session(), window, "bash #{sh(wrapper)}")
   end
 
   defp arg({:file, file}), do: ~s["$(cat #{sh(file)})"]

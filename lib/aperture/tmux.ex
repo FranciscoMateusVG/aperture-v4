@@ -42,6 +42,39 @@ defmodule Aperture.Tmux do
     end
   end
 
+  @doc "Whether a pane still has a foreground CLI below its retained wrapper. Fail closed on errors."
+  def pane_process(session, name) do
+    case run(["list-panes", "-t", "#{session}:=#{name}", "-F", ~S(#{pane_pid} #{pane_dead})]) do
+      {out, 0} ->
+        case String.split(String.trim(out)) do
+          [_pid, "1"] ->
+            :dead
+
+          [pid, "0"] ->
+            case System.cmd("ps", ["-axo", "pid=,ppid="], stderr_to_stdout: true) do
+              {table, 0} ->
+                # Only PIDs/parent PIDs: never argv or environment contents.
+                children =
+                  for line <- String.split(table, "\n"),
+                      [child, parent] <- [String.split(line)],
+                      parent == pid,
+                      do: child
+
+                {:alive, children != []}
+
+              _ ->
+                :unknown
+            end
+
+          _ ->
+            :unknown
+        end
+
+      {_, _} ->
+        if name in windows(session), do: :unknown, else: :missing
+    end
+  end
+
   @doc "Make `name` the current window of the session (what an attached terminal shows)."
   @spec select_window(String.t(), String.t()) :: :ok | :error
   def select_window(session, name) do

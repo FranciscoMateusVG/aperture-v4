@@ -179,7 +179,7 @@ defmodule Aperture.TeamsTest do
     assert cwd("codex-app-server-#{reviewer}.cwd") == repo
     server = args("codex-app-server-#{reviewer}.args")
     assert ["--dangerously-bypass-approvals-and-sandbox", "app-server" | _] = server
-    assert "--dangerously-bypass-approvals-and-sandbox" in args("codex-resume-#{reviewer}.args")
+    refute "--dangerously-bypass-approvals-and-sandbox" in args("codex-resume-#{reviewer}.args")
     assert "model=\"gpt-6-astra\"" in server
 
     instructions =
