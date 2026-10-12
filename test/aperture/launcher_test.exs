@@ -361,4 +361,103 @@ defmodule Aperture.LauncherTest do
     refute File.exists?(server_args), "app-server was relaunched"
     assert FakeCodex.count(fake, "thread/start") == 1
   end
+
+  defp mode(name, value), do: File.write!(Path.join(log_dir(), "claude-#{name}.mode"), value)
+
+  test "an exited CLI records metadata and Start recovers its retained tmux window" do
+    name = AgentFixtures.define(AgentFixtures.unique("exit"))
+    File.mkdir_p!(log_dir())
+    mode(name, "exit")
+    assert {:error, {:startup_failed, :process_exited}} = Launcher.start_agent(name)
+    assert name in Tmux.windows(session())
+
+    assert %{state: :startup_failed, exit: %{"code" => 23, "at" => at}, run_id: old_run} =
+             Launcher.lifecycle(name)
+
+    assert {:ok, _, _} = DateTime.from_iso8601(at)
+    assert Aperture.Presence.state(name) == :startup_failed
+    mode(name, "")
+    assert {:ok, :started} = Launcher.start_agent(name)
+    assert name in Aperture.Router.connected_agents()
+    assert %{state: :started, exit: nil, run_id: new_run} = Launcher.lifecycle(name)
+    refute old_run == new_run
+
+    receipt =
+      Path.join([
+        Application.fetch_env!(:aperture, :run_dir),
+        "lifecycle",
+        name,
+        old_run,
+        "exit.json"
+      ])
+
+    assert %{"code" => 23, "at" => ^at} = JSON.decode!(File.read!(receipt))
+    assert Map.keys(JSON.decode!(File.read!(receipt))) |> Enum.sort() == ["at", "code"]
+  end
+
+  test "started waits for the inbox and concurrent Start never replaces a mid-start agent" do
+    name = AgentFixtures.define(AgentFixtures.unique("slow"))
+    File.mkdir_p!(log_dir())
+    mode(name, "delayed")
+    first = Task.async(fn -> Launcher.start_agent(name) end)
+    _ = args("claude-#{name}.args")
+    assert Task.yield(first, 50) == nil
+    assert %{state: :starting} = Launcher.lifecycle(name)
+    second = Task.async(fn -> Launcher.start_agent(name) end)
+    assert {:ok, :started} = Task.await(first)
+    assert {:ok, :already_running} = Task.await(second)
+    assert Enum.count(Tmux.windows(session()), &(&1 == name)) == 1
+  end
+
+  test "inbox timeout is startup_failed, but a live unconnected CLI is never killed by Start" do
+    old = Application.get_env(:aperture, :agent_start_timeout_ms)
+    Application.put_env(:aperture, :agent_start_timeout_ms, 300)
+
+    on_exit(fn ->
+      if old,
+        do: Application.put_env(:aperture, :agent_start_timeout_ms, old),
+        else: Application.delete_env(:aperture, :agent_start_timeout_ms)
+    end)
+
+    name = AgentFixtures.define(AgentFixtures.unique("silent"))
+    File.mkdir_p!(log_dir())
+    mode(name, "no-inbox")
+    assert {:error, {:startup_failed, :inbox_timeout}} = Launcher.start_agent(name)
+    assert %{state: :startup_failed, run_id: run_id, exit: nil} = Launcher.lifecycle(name)
+    File.rm!(Path.join(log_dir(), "claude-#{name}.args"))
+    assert {:error, {:startup_failed, :inbox_timeout}} = Launcher.start_agent(name)
+    assert %{run_id: ^run_id, exit: nil} = Launcher.lifecycle(name)
+    refute File.exists?(Path.join(log_dir(), "claude-#{name}.args"))
+    assert Aperture.Presence.state(name) == :startup_failed
+    Launcher.stop_agent(name)
+  end
+
+  test "Start restores a missing Codex viewer without replacing its live app-server" do
+    name = AgentFixtures.define(AgentFixtures.unique("viewer"), %{"harness" => "codex"})
+    {_server, _socket, fake} = start_codex(name)
+    %{run_id: run} = Launcher.lifecycle(name)
+    Tmux.kill_window(session(), name)
+    assert {:ok, :already_running} = Launcher.start_agent(name)
+    assert name in Tmux.windows(session())
+    assert %{run_id: ^run} = Launcher.lifecycle(name)
+    assert FakeCodex.count(fake, "thread/start") == 1
+  end
+
+  test "Stop clears an unconnected failed startup without leaving starting presence" do
+    old = Application.get_env(:aperture, :agent_start_timeout_ms)
+    Application.put_env(:aperture, :agent_start_timeout_ms, 100)
+
+    on_exit(fn ->
+      if old,
+        do: Application.put_env(:aperture, :agent_start_timeout_ms, old),
+        else: Application.delete_env(:aperture, :agent_start_timeout_ms)
+    end)
+
+    name = AgentFixtures.define(AgentFixtures.unique("stopfailed"))
+    File.mkdir_p!(log_dir())
+    mode(name, "no-inbox")
+    assert {:error, {:startup_failed, :inbox_timeout}} = Launcher.start_agent(name)
+    assert :ok = Launcher.stop_agent(name)
+    assert Aperture.Presence.state(name) == :offline
+  end
 end

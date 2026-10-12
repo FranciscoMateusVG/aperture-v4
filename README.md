@@ -90,6 +90,32 @@ running `codex resume <thread> --remote`. All Codex agents share your `~/.codex`
 login. Restarting only the hub reattaches running Codex agents without
 relaunching them.
 
+### Start, readiness and exit evidence
+
+**Start** is not **Restart**. It checks the pane's OS child processes, not
+just the existence of a tmux window. A retained wrapper with a recorded
+CLI exit is recoverable; a live CLI or an uncertain/mid-start window is
+never killed by Start. An old/untracked window whose liveness cannot be
+established fails closed; use explicit Restart after inspecting it.
+Codex's app-server is the agent process; a missing/exited viewer can be
+restored without replacing a live server. An ambiguous half-pair is
+preserved rather than automatically torn down.
+
+A fresh launch reports **started** only after the inbox connects, with a
+30-second default inbox deadline (`agent_start_timeout_ms`). An exit or
+deadline produces **startup_failed**, visible in presence/the dashboard.
+An unconnected CLI that times out is left running for inspection; Start
+may wait again, while Restart remains the explicit destructive action.
+The live inbox is transport readiness, not proof that every model/MCP
+dependency is usable.
+
+Private, per-run receipts under `data/run/lifecycle/<window>/<run-id>/`
+record exit code and UTC time in `exit.json`, plus a separate startup
+state. No transcript, argv, environment or credential content is logged.
+Old receipts survive a subsequent launch. A force-killed wrapper (including
+OS shutdown) cannot promise a final receipt; missing metadata is not proof
+of exit. Startup of all agents at login remains unchanged.
+
 ## Teams
 
 GLaDOS (any agent in `team_leads`) creates a team for one piece of work with

@@ -18,11 +18,16 @@ defmodule Aperture.Presence do
   @spec clear(String.t()) :: :ok
   def clear(agent), do: Agent.update(__MODULE__, &Map.delete(&1, agent))
 
-  @doc "`:offline` when not connected, else the last reported state (idle by default)."
-  @spec state(String.t()) :: :offline | :busy | :idle
+  @doc "Connected presence, or the last content-free startup outcome."
+  @spec state(String.t()) :: :offline | :busy | :idle | :starting | :startup_failed
   def state(agent) do
-    if agent in Aperture.Router.connected_agents(),
-      do: Agent.get(__MODULE__, &Map.get(&1, agent, :idle)),
-      else: :offline
+    if agent in Aperture.Router.connected_agents() do
+      Agent.get(__MODULE__, &Map.get(&1, agent, :idle))
+    else
+      case Aperture.Launcher.lifecycle(agent).state do
+        state when state in [:starting, :startup_failed] -> state
+        _ -> :offline
+      end
+    end
   end
 end

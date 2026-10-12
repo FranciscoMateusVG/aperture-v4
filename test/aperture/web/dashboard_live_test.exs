@@ -286,7 +286,7 @@ defmodule Aperture.Web.DashboardLiveTest do
 
       view |> element("#chat-reset") |> render_click()
       view |> form("#chat-reset-confirm", %{"restart" => "true"}) |> render_submit()
-      assert render_async(view) =~ "restarted with fresh context"
+      assert render_async(view, 5_000) =~ "restarted with fresh context"
       args = wait_relaunch(name)
       refute "--resume" in args
       refute "--continue" in args

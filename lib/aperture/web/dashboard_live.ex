@@ -197,7 +197,7 @@ defmodule Aperture.Web.DashboardLive do
       nil ->
         {:noreply, socket}
 
-      %{state: :offline} ->
+      %{state: state} when state in [:offline, :startup_failed] ->
         lifecycle(socket, name, &Launcher.start_agent/1, "Starting")
 
       _ ->
@@ -808,7 +808,7 @@ defmodule Aperture.Web.DashboardLive do
       assign(assigns,
         models: model_list(assigns.snap.models, a, d.harness),
         dirty: dirty?(a, d),
-        offline: a.state == :offline
+        offline: a.state in [:offline, :startup_failed]
       )
 
     ~H"""
