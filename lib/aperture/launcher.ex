@@ -65,7 +65,7 @@ defmodule Aperture.Launcher do
   def handle_call(:start_all, _from, state) do
     agents = Agents.list()
     trust(agents)
-    results = for agent <- agents, into: %{}, do: {agent.name, start(agent)}
+    results = many(Enum.map(agents, & &1.name), &start/1)
     {:reply, results, state}
   end
 

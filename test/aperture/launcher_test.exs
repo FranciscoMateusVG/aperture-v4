@@ -460,4 +460,39 @@ defmodule Aperture.LauncherTest do
     assert :ok = Launcher.stop_agent(name)
     assert Aperture.Presence.state(name) == :offline
   end
+
+  test "start_all waits for stalled inboxes in parallel, not one timeout per agent" do
+    keys = [:agents_dir, :teams_path, :agent_start_timeout_ms]
+    previous = Map.new(keys, &{&1, Application.get_env(:aperture, &1)})
+    dir = Path.join(System.tmp_dir!(), "aperture-boot-#{System.unique_integer([:positive])}")
+    Application.put_env(:aperture, :agents_dir, dir)
+    Application.put_env(:aperture, :teams_path, Path.join(dir, "no-teams"))
+    Application.put_env(:aperture, :agent_start_timeout_ms, 1_200)
+    names = for n <- ["first", "second"], do: AgentFixtures.define(n)
+    File.mkdir_p!(log_dir())
+    Enum.each(names, &mode(&1, "no-inbox"))
+
+    on_exit(fn ->
+      Enum.each(names, &Launcher.stop_agent/1)
+
+      Enum.each(previous, fn {key, value} ->
+        if value,
+          do: Application.put_env(:aperture, key, value),
+          else: Application.delete_env(:aperture, key)
+      end)
+
+      File.rm_rf!(dir)
+    end)
+
+    started = System.monotonic_time(:millisecond)
+    result = Launcher.start_all()
+    elapsed = System.monotonic_time(:millisecond) - started
+    assert Map.keys(result) |> Enum.sort() == names
+
+    assert Enum.all?(result, fn {_, status} ->
+             status == {:error, {:startup_failed, :inbox_timeout}}
+           end)
+
+    assert elapsed < 2_000, "two 1200ms deadlines were serialized: #{elapsed}ms"
+  end
 end
