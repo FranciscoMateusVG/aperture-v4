@@ -6,6 +6,13 @@ It assumes you know nothing about v4. Everything here comes from the code in thi
 repository (paths are cited) and from `git log`. Where something could not be
 verified in the repo it is marked **UNVERIFIED**.
 
+**Public snapshot note.** This repository (`FranciscoMateusVG/aperture`, branch
+`master`) is a single-commit public snapshot of the private v4 repo. The old Rust
+app lives on branch `rust-legacy`. Operational evidence under `data/` and the
+production infra notes `knowledge/peppy/pocketsoftware-infra.md` and
+`knowledge/peppy/dokploy-api.md` were left out on purpose (customer data and
+infra details). References to them below point to files that are not here.
+
 `README.md` is the shorter, older companion. Where the two disagree, the code
 wins; the known disagreements are listed in [§11](#11-known-gaps-and-stale-docs).
 
@@ -906,9 +913,9 @@ brew install elixir node tmux
 # install and log in to: claude, codex; install bd; set up mempalace (not covered here)
 
 # 2. code
-git clone https://github.com/FranciscoMateusVG/aperture-v4.git ~/projects/aperture-v4
+git clone https://github.com/FranciscoMateusVG/aperture.git ~/projects/aperture-v4   # public repo; v4 is on master
 cd ~/projects/aperture-v4          # prompts/peppy.md assumes this path
-git checkout main
+git checkout master
 mix deps.get                       # there is no `mix setup` alias in mix.exs
 MIX_ENV=test mix test              # optional; needs tmux + node; temp dirs, port 4599 (see §10)
 
@@ -986,7 +993,7 @@ Nothing in the repo is a migration script. What the code implies:
 Suggested procedure (steps 1-4 are from the code; step 5 is advice, not code):
 
 1. Install the prerequisites in §7.1 that v3 did not already need.
-2. Clone and `mix deps.get` as in §7.2 (on `main`).
+2. Clone and `mix deps.get` as in §7.2 (branch `master` of the public `FranciscoMateusVG/aperture` repo; the old Rust app is kept on branch `rust-legacy`).
 3. Confirm the shared paths exist: `ls ~/.aperture/.beads ~/.aperture/run/memory-index.json ~/.mempalace/venv/bin/python`.
 4. Start with `bash scripts/up.sh` (or install the Dock app) and check `/health`,
    `/presence` and the page.
