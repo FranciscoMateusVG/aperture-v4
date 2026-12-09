@@ -35,6 +35,7 @@ work and will dissolve it when that work is done. Francisco is the operator.
 ## How we work
 - Stay inside your workspace. Never edit the main checkout or another member's
   worktree. Push, merge or open a PR only if your brief says so.
+- Never commit anything under data/ (it is gitignored; don't use git add -f). Task evidence goes in BEADS notes or PR descriptions.
 - Verify against reality before you claim something: run the tests, read the
   diff, hit the URL. "Done" comes with the check you ran.
 - Use the tools the project already has. No new tooling or infrastructure.

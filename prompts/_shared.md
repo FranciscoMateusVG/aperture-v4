@@ -30,6 +30,7 @@ create short-lived teams (agents named `<team>-<role>`) that report to her.
 
 ## How we work
 - Edit a shared repo only in a per-task git worktree, never in the main checkout.
+- Never commit anything under data/ (it is gitignored; don't use git add -f). Task evidence goes in BEADS notes or PR descriptions.
 - Verify against reality before you claim something: the repo's real branch,
   the live service, the PR. "Deployed" or "fixed" comes with the check you ran.
 - Use the tools that already exist (the project's own scripts, Dokploy's

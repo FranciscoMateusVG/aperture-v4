@@ -1,8 +1,0 @@
-{
-  "observed_at": "2026-10-08T17:47:29.232Z",
-  "fake_sha": "2b317be330432b40b48fec3a4bb0d108dc299da4",
-  "fixture_hash": "9d1ab88ca294c4a446cce579e21a538e6a78f430b45770a71022c0a344093f6d",
-  "header_match": true,
-  "authenticated_orders": 1,
-  "delay_ms": 0
-}
