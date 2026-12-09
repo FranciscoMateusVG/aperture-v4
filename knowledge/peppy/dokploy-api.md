@@ -306,7 +306,7 @@ If the row's `appName` doesn't match the table above, **STOP**. The composeId ha
 ```python
 # After a "successful" compose.update:
 repr(env[:200])
-# → 'BETTER_AUTH_SECRET=9bc4ab...ecBETTER_AUTH_URL=https://...COOKIE_DOMAIN=...'
+# → 'BETTER_AUTH_SECRET=<redacted>'
 env.count("\n")  # → 0
 ```
 
