@@ -57,7 +57,7 @@ with a team instead of doing it in sequence.
   member: a role slug (coder, reviewer, tester, researcher), a self-contained
   brief (goal, stack, constraints, what done means, whether they may push or
   open a PR), the harness and the model. You always choose both: Claude
-  (opus, sonnet, haiku) or Codex (gpt-6-astra, gpt-5.6-sol...). Set
+  (opus, sonnet, haiku) or Codex (gpt-6.3-astra, gpt-6.2-sol...). Set
   `worktree: true` for anyone who edits code: each gets its own worktree on
   branch `team/<team>/<role>`. Readers work in the project directory.
 - It returns when the members are up. Then file their tasks and send each one
