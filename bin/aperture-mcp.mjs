@@ -149,7 +149,7 @@ const TEAM_TOOLS = [
               role: { type: "string", description: "slug: coder, reviewer, tester, researcher..." },
               brief: { type: "string", description: "self-contained: goal, stack, constraints, what done means" },
               harness: { type: "string", enum: ["claude", "codex"] },
-              model: { type: "string", description: "claude: opus, sonnet, haiku...; codex: gpt-6-astra, gpt-6.1-sol..." },
+              model: { type: "string", description: "claude: opus, sonnet, haiku...; codex: gpt-6.3-astra, gpt-6.2-sol..." },
               worktree: { type: "boolean", description: "true for members who edit code" },
             },
             required: ["role", "brief", "harness", "model"],
