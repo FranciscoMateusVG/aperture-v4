@@ -28,7 +28,7 @@ config :aperture,
   # via "Other…"; an agent's current model is always listed)
   models: %{
     "claude" => ["opus", "opus[1m]", "sonnet", "sonnet[1m]", "haiku", "opusplan"],
-    "codex" => ["gpt-6-astra", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "gpt-5.3-codex"]
+    "codex" => ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"]
   },
   # teams: who may create them, how big, where they live; coders' worktrees
   # go under worktrees_dir. All agents use the launcher's unconditional
