@@ -57,8 +57,8 @@ websites posting to localhost).
 | Agent | Default harness | Default model | Prompt |
 | --- | --- | --- | --- |
 | GLaDOS | Claude Code | opus | `prompts/glados.md` |
-| Peppy | Codex | gpt-6.3-astra | `prompts/peppy.md` |
-| Wheatley | Codex | gpt-6.3-astra | `prompts/wheatley.md` |
+| Peppy | Codex | gpt-6-astra | `prompts/peppy.md` |
+| Wheatley | Codex | gpt-6-astra | `prompts/wheatley.md` |
 
 Definitions live in `agents/<name>.json`; `prompts/_shared.md` is prepended to
 every agent's prompt. A definition can give its agent extra MCP servers (`"mcp"`);

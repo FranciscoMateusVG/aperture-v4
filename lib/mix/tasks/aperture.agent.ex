@@ -2,7 +2,7 @@ defmodule Mix.Tasks.Aperture.Agent do
   @shortdoc "Show agents, or change one agent's harness/model"
   @moduledoc """
       mix aperture.agent                                   # list agents
-      mix aperture.agent wheatley --harness codex --model gpt-6.3-astra
+      mix aperture.agent wheatley --harness codex --model gpt-6-astra
       mix aperture.agent glados --model sonnet
 
   If the hub is running, the agent is restarted with the new settings right

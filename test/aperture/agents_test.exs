@@ -79,8 +79,8 @@ defmodule Aperture.AgentsTest do
 
     assert shipped == %{
              "glados" => {"claude", "opus", ["mempalace"]},
-             "peppy" => {"codex", "gpt-6.3-astra", ["mempalace"]},
-             "wheatley" => {"codex", "gpt-6.3-astra", ["mempalace"]}
+             "peppy" => {"codex", "gpt-6-astra", ["mempalace"]},
+             "wheatley" => {"codex", "gpt-6-astra", ["mempalace"]}
            }
   end
 end
