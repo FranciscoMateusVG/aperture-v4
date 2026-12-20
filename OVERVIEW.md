@@ -71,8 +71,8 @@ in `lib/aperture/launcher.ex`).
 | Name | Display | Role (from `agents/*.json`) | Default harness / model |
 | --- | --- | --- | --- |
 | `glados` | GLaDOS | Orchestrator: turns your requests into tasks, delegates to Peppy and Wheatley, creates teams | `claude` / `opus` |
-| `peppy` | Peppy | Infrastructure: servers, Docker, Dokploy, deploys, CI | `codex` / `gpt-6.3-astra` |
-| `wheatley` | Wheatley | Planning, research and scoped implementation | `codex` / `gpt-6.3-astra` |
+| `peppy` | Peppy | Infrastructure: servers, Docker, Dokploy, deploys, CI | `codex` / `gpt-6-astra` |
+| `wheatley` | Wheatley | Planning, research and scoped implementation | `codex` / `gpt-6-astra` |
 
 Defaults can be overridden per agent by the operator (saved in `data/agents.json`,
 see §3.7). All three definitions add a `mempalace` MCP server
@@ -415,7 +415,7 @@ var to change the port in dev. Main keys of `config :aperture`:
 | `codex_config` | `~/.codex/config.toml` | read to disable personal MCP servers |
 | `codex_wait_ms` | `30_000` | wait for app-server socket and bridge bind |
 | `beads_dir`, `bd_bin`, `memory_index` | see §3.6 | |
-| `models` | Claude: `opus`, `opus[1m]`, `sonnet`, `sonnet[1m]`, `haiku`, `opusplan`; Codex: `gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna` | only the page's picker; any valid id works via "Other..." |
+| `models` | Claude: `opus`, `opus[1m]`, `sonnet`, `sonnet[1m]`, `haiku`, `opusplan`; Codex: `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-luna` | only the page's picker; any valid id works via "Other..." |
 | `team_leads`, `team_max_members` | `["glados"]`, `6` | |
 | `claude_json` | `$CLAUDE_CONFIG_DIR/.claude.json` or `~/.claude.json` | |
 | `launch_env` | `%{}` | extra env for launched agents (tests) |
@@ -809,7 +809,7 @@ Only agents in `team_leads` (GLaDOS) may call `create_team`:
   "project": "/abs/path/to/repo",       // must be an existing absolute directory
   "base": "main",                       // optional, default HEAD
   "members": [                          // 1..6, unique roles
-    {"role": "coder", "brief": "...", "harness": "codex", "model": "gpt-6.3-astra", "worktree": true},
+    {"role": "coder", "brief": "...", "harness": "codex", "model": "gpt-6-astra", "worktree": true},
     {"role": "reviewer", "brief": "...", "harness": "claude", "model": "opus"}
   ]
 }
