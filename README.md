@@ -57,8 +57,10 @@ websites posting to localhost).
 | Agent | Default harness | Default model | Prompt |
 | --- | --- | --- | --- |
 | GLaDOS | Claude Code | opus | `prompts/glados.md` |
-| Peppy | Codex | gpt-6-astra | `prompts/peppy.md` |
-| Wheatley | Codex | gpt-6-astra | `prompts/wheatley.md` |
+| Peppy | Codex | gpt-6.3-astra | `prompts/peppy.md` |
+| Wheatley | Codex | gpt-6.3-astra | `prompts/wheatley.md` |
+
+The newest Codex models (gpt-6.3-astra, gpt-6.2-sol) need Codex CLI >= 0.179.
 
 Definitions live in `agents/<name>.json`; `prompts/_shared.md` is prepended to
 every agent's prompt. A definition can give its agent extra MCP servers (`"mcp"`);
