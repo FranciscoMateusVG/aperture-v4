@@ -46,7 +46,8 @@ GUI login, so even file installation belongs inside the approved window.
 Environment reconstructed without any rc/dotenv file:
 
 - HOME, USER, LOGNAME, SHELL; `VOLTA_HOME=$HOME/.volta`.
-- PATH: Volta, `/opt/homebrew/bin`, `/opt/homebrew/sbin`, `/usr/local/bin`, then
+- PATH: `$HOME/.local/bin` (Claude Code's official installer), Volta,
+  `/opt/homebrew/bin`, `/opt/homebrew/sbin`, `/usr/local/bin`, then
   macOS system directories. Stable Homebrew links, no version-specific Cask paths.
 - `BEADS_DIR=$HOME/.aperture/.beads`, `MIX_ENV=dev` (the existing server mode),
   `LANG=en_US.UTF-8`, `LC_CTYPE=en_US.UTF-8`, `TERM=xterm-256color`.
