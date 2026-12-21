@@ -7,7 +7,7 @@ umask 077
 export HOME=__APERTURE_HOME__
 export USER=__APERTURE_USER__ LOGNAME=__APERTURE_USER__ SHELL=/bin/zsh
 export VOLTA_HOME="$HOME/.volta"
-export PATH="$VOLTA_HOME/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+export PATH="$HOME/.local/bin:$VOLTA_HOME/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export BEADS_DIR="$HOME/.aperture/.beads"
 export LANG=en_US.UTF-8 LC_CTYPE=en_US.UTF-8
 export MIX_ENV=dev TERM=xterm-256color
