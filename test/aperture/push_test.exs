@@ -134,7 +134,8 @@ defmodule Aperture.PushTest do
     :ok = Store.push({:finish, job, :retry, now})
     assert {:wait, _} = Store.push({:next, now})
     assert %{id: ^id} = Store.push({:next, now + 60})
-    assert :idle == Store.push({:next, now + 3600})
+    assert %{id: ^id} = Store.push({:next, now + 3600})
+    assert :idle == Store.push({:next, job.expires})
     {:ok, _, _} = Router.send_message("atlas", "operator", "expired device")
     job = Store.push({:next, now})
     :ok = Store.push({:finish, job, :gone, now})
@@ -156,6 +157,7 @@ defmodule Aperture.PushTest do
         headers["content-encoding"] == "aes128gcm" and
           byte_size(body) > 100 and not String.contains?(body, "private message")
 
+      send(owner, {:ttl, String.to_integer(headers["ttl"])})
       send(owner, {:post, self(), headers["topic"], signed, encrypted})
 
       receive do
@@ -172,6 +174,25 @@ defmodule Aperture.PushTest do
     {:ok, {_, port}} = ThousandIsland.listener_info(pid)
     start_supervised!({Finch, name: Aperture.Push.Finch})
     fn req -> Sender.post(%{req | host: "127.0.0.1", port: port, scheme: :http}) end
+  end
+
+  test "queue and provider share a twelve-hour deadline, including retries" do
+    transport = provider()
+    :ok = Push.enable(sub("phone"))
+    start = System.system_time(:second)
+    {:ok, id, _} = Router.send_message("atlas", "operator", "private message")
+    now = System.system_time(:second)
+    job = Store.push({:next, now + 3})
+    assert job.expires in (start + 43_200)..(now + 43_200)
+    task = Task.async(fn -> Sender.deliver(job, transport) end)
+    assert_receive {:ttl, ttl}, 2000
+    assert ttl in (job.expires - System.system_time(:second))..(job.expires - now)
+    assert_receive {:post, pid, _, true, true}
+    send(pid, {:reply, 503})
+    assert Task.await(task) == :retry
+    :ok = Store.push({:finish, job, :retry, now + 3})
+    assert %{id: ^id} = Store.push({:next, job.expires - 1})
+    assert :idle = Store.push({:next, job.expires})
   end
 
   test "on restart the worker sends once per device, outside the chat path" do

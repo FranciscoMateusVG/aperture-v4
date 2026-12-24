@@ -3,6 +3,9 @@ defmodule Aperture.Push.Queue do
   alias Exqlite.Sqlite3
   import Aperture.Store, only: [run: 3]
 
+  # The provider gets only the time left until this same deadline.
+  @lifetime_seconds 12 * 60 * 60
+
   def call(db, :init) do
     Sqlite3.execute(db, """
     CREATE TABLE IF NOT EXISTS push_devices (
@@ -45,9 +48,9 @@ defmodule Aperture.Push.Queue do
       db,
       """
         INSERT OR IGNORE INTO push_pending(device,message,due,expires)
-        SELECT id,?1,unixepoch()+2,unixepoch()+600 FROM push_devices
+        SELECT id,?1,unixepoch()+2,unixepoch()+?2 FROM push_devices
       """,
-      [id]
+      [id, @lifetime_seconds]
     )
 
     if Sqlite3.changes(db) != {:ok, 0}, do: GenServer.cast(Aperture.Push.Worker, :wake)
