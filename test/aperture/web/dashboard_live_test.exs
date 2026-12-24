@@ -503,10 +503,11 @@ defmodule Aperture.Web.DashboardLiveTest do
       assert_push_event(
         view,
         "chat:incoming",
-        %{agent: ^name, title: "Nina", body: "build is green"},
+        %{agent: ^name, id: _} = notice,
         5_000
       )
 
+      assert Map.keys(notice) |> Enum.sort() == [:agent, :id]
       assert_push_event(view, "unread", %{total: ^total}, 5_000)
     end
 

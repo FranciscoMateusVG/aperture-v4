@@ -19,6 +19,7 @@ header { display: flex; align-items: center; gap: 12px; padding: 14px 20px;
 header h1 { font-size: 16px; margin: 0; letter-spacing: .02em; }
 header .hint { margin-left: auto; color: var(--muted); font-size: 12px; }
 header code { background: var(--bg); padding: 2px 6px; border-radius: 4px; }
+#notifier [role=status] { display: block; max-width: 32ch; font-size: 12px; color: var(--muted); }
 .live { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
 .live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--offline); }
 .live .on-text { display: none; }
@@ -177,7 +178,7 @@ button:disabled { opacity: .45; cursor: default; }
   header .hint { display: none; }
   .live { margin-right: auto; }
   #notifier { order: 1; }
-  #notifier:has(button[hidden]) { display: none; }
+  #notifier:has(button[hidden]):has([role=status]:empty) { display: none; }
   main { padding: 14px; }
   .agents { grid-template-columns: minmax(0, 1fr); }
   .card, .team-panel { overflow-wrap: anywhere; }

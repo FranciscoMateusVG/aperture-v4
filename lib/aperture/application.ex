@@ -28,7 +28,10 @@ defmodule Aperture.Application do
       )
     ]
 
-    children = children ++ remote_listener(Application.get_env(:aperture, :remote_ui))
+    children =
+      children ++
+        Aperture.Push.children() ++ remote_listener(Application.get_env(:aperture, :remote_ui))
+
     Supervisor.start_link(children, strategy: :one_for_one, name: Aperture.Supervisor)
   end
 

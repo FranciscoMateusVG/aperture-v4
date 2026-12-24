@@ -1,6 +1,8 @@
 import Config
 
 if config_env() != :test do
+  config :aperture, :push_subject, System.get_env("APERTURE_PUSH_SUBJECT")
+
   case Integer.parse(System.get_env("APERTURE_UPLOAD_RESERVE_GIB", "5")) do
     {n, ""} when n >= 0 -> config :aperture, :upload_reserve_gib, n
     _ -> raise "APERTURE_UPLOAD_RESERVE_GIB must be a non-negative integer"

@@ -57,6 +57,14 @@ defmodule Aperture.Store do
 
   def operator_attachment(id), do: GenServer.call(__MODULE__, {:operator_attachment, id})
 
+  @doc false
+  def push(op) do
+    GenServer.call(__MODULE__, {:push, op})
+  catch
+    # A call timeout normally includes its arguments in the caller's exit.
+    :exit, _ -> :error
+  end
+
   @doc """
   Messages between `a` and `b`, both directions, ascending by id: the last
   `limit` of them, or the last `limit` before id `before`, after `a`'s archive boundary.
@@ -95,6 +103,12 @@ defmodule Aperture.Store do
     path = Keyword.fetch!(opts, :path)
     File.mkdir_p!(Path.dirname(path))
     {:ok, db} = Sqlite3.open(path)
+    # The database and SQLite sidecars hold private messages and subscriptions.
+    # Set the mode before SQLite creates a WAL; also cover existing sidecars.
+    for file <- [path, path <> "-wal", path <> "-shm"], File.regular?(file) do
+      :ok = File.chmod(file, 0o600)
+    end
+
     :ok = Sqlite3.execute(db, "PRAGMA journal_mode=WAL")
 
     :ok =
@@ -170,8 +184,20 @@ defmodule Aperture.Store do
         "CREATE INDEX IF NOT EXISTS chat_archives_pair ON chat_archives (viewer, peer, through_id)"
       )
 
+    push_call(db, :init)
     {:ok, %{db: db}}
   end
+
+  # Optional notifications never take down the message log. Do not log
+  # operation arguments: subscription URLs and key material are private.
+  defp push_call(db, op) do
+    Aperture.Push.Queue.call(db, op)
+  rescue
+    _ -> :error
+  end
+
+  @impl true
+  def handle_call({:push, op}, _from, state), do: {:reply, push_call(state.db, op), state}
 
   @impl true
   def handle_call({:operator_attachment, id}, _from, %{db: db} = state) do
@@ -212,6 +238,10 @@ defmodule Aperture.Store do
       end
 
       :ok = Sqlite3.execute(db, "COMMIT")
+
+      if to == "operator" and from != "operator" and Aperture.Push.public_key() do
+        push_call(db, {:enqueue, id})
+      end
 
       {:reply, {:ok, %{id: id, from: from, to: to, body: body, attachments: attachments}}, state}
     rescue
@@ -389,7 +419,8 @@ defmodule Aperture.Store do
     Enum.map(msgs, &Map.put(&1, :attachments, Map.get(by_msg, &1.id, [])))
   end
 
-  defp run(db, sql, args) do
+  @doc false
+  def run(db, sql, args) do
     {:ok, stmt} = Sqlite3.prepare(db, sql)
 
     try do

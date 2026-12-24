@@ -118,25 +118,26 @@
     },
   };
 
-  // Installed-app behaviour: registers the service worker, keeps the Dock
-  // badge at the unread count, and shows a macOS notification for an agent's
-  // message while the window is in the background. Permission is asked only
-  // when the operator clicks "Enable notifications".
+  // Subscription keys stay with PushManager and the authenticated LiveView.
+  // No permission prompt or new subscription until a user gesture.
   Hooks.Notifier = {
     mounted() {
       this.button = this.el.querySelector("button");
-      this.button.addEventListener("click", async () => {
-        await Notification.requestPermission();
-        this.showButton();
-      });
-      this.showButton();
+      this.status = this.el.querySelector("[role=status]");
+      this.button.addEventListener("click", () => this.toggle());
 
       if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("/sw.js").catch((e) => console.warn("sw:", e));
-        navigator.serviceWorker.addEventListener("message", (e) => {
-          if (e.data?.type === "open-chat") this.pushEvent("chat_open", { agent: e.data.agent });
-        });
+        this.registration = navigator.serviceWorker.register("/sw.js")
+          .then(() => navigator.serviceWorker.ready).catch(() => null);
+        this.onMessage = (e) => {
+          if (e.data?.type !== "open-chat") return;
+          this.pushEvent("chat_open", { agent: e.data.agent }).catch(() => {
+            location.assign("/?chat=" + encodeURIComponent(e.data.agent));
+          });
+        };
+        navigator.serviceWorker.addEventListener("message", this.onMessage);
       }
+      this.refresh();
 
       this.handleEvent("unread", ({ total }) => {
         if (!("setAppBadge" in navigator)) return;
@@ -146,15 +147,22 @@
       this.handleEvent("chat:incoming", (m) => this.notify(m));
 
       // an open conversation only counts as read while the operator can see it
-      const report = () => this.reportVisibility();
+      const report = this.report = () => this.reportVisibility();
       document.addEventListener("visibilitychange", report);
       window.addEventListener("focus", report);
       window.addEventListener("blur", report);
       this.reportVisibility(true);
     },
+    destroyed() {
+      document.removeEventListener("visibilitychange", this.report);
+      window.removeEventListener("focus", this.report);
+      window.removeEventListener("blur", this.report);
+      navigator.serviceWorker?.removeEventListener("message", this.onMessage);
+    },
     // a rejoin starts the server side over (not visible): tell it again
     reconnected() {
       this.reportVisibility(true);
+      this.refresh();
     },
     reportVisibility(force = false) {
       const visible = document.visibilityState === "visible" && document.hasFocus();
@@ -163,12 +171,85 @@
         this.pushEvent("visibility", { visible });
       }
     },
-    showButton() {
-      this.button.hidden = !("Notification" in window) || Notification.permission !== "default";
+    show(active, message = "") {
+      this.active = active;
+      this.button.disabled = false;
+      this.button.hidden = false;
+      this.button.textContent = active ? "Disable notifications" : "Enable notifications";
+      this.status.textContent = message;
     },
-    async notify({ id, agent, title, body }) {
+    async refresh() {
+      this.button.hidden = true;
+      this.status.textContent = "";
+      if (!("Notification" in window)) {
+        if (this.el.dataset.key) this.status.textContent = "On iPhone, open Aperture from the Home Screen for alerts.";
+        return;
+      }
+      if (Notification.permission === "denied") {
+        this.status.textContent = "Notifications blocked. Allow them in Settings, then reopen Aperture.";
+        return;
+      }
+      if (!this.el.dataset.key) {
+        this.active = false;
+        this.button.textContent = "Enable notifications";
+        this.button.hidden = Notification.permission !== "default";
+        this.button.title = "Alerts only while the page is open";
+        return;
+      }
+      this.manager = (await this.registration)?.pushManager;
+      if (!this.manager) {
+        this.status.textContent = "Push unavailable. On iPhone, install to Home Screen first.";
+        return;
+      }
+      try {
+        const sub = await this.manager.getSubscription();
+        const reply = sub && await this.pushEvent("push_status", { endpoint: sub.endpoint });
+        this.show(!!reply?.active);
+      } catch {
+        this.status.textContent = "Cannot check alerts. Reconnect to retry.";
+      }
+    },
+    async toggle() {
+      this.button.disabled = true;
+      try {
+        if (!this.active) {
+          const allowed = await Notification.requestPermission();
+          if (allowed !== "granted" || !this.el.dataset.key) return await this.refresh();
+        }
+        const old = await this.manager.getSubscription();
+        if (this.active) {
+          if (old) {
+            const reply = await this.pushEvent("push_disable", { endpoint: old.endpoint });
+            if (!reply.ok) throw new Error();
+            this.active = false;
+            await old.unsubscribe();
+          }
+          this.show(false);
+        } else {
+          if (old) await old.unsubscribe();
+          const base64 = this.el.dataset.key.replace(/-/g, "+").replace(/_/g, "/");
+          const sub = await this.manager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: Uint8Array.from(atob(base64), c => c.charCodeAt(0)),
+          });
+          const reply = await this.pushEvent("push_enable", { subscription: sub.toJSON() });
+          if (!reply.ok) {
+            await sub.unsubscribe();
+            throw new Error();
+          }
+          this.show(true);
+        }
+      } catch {
+        this.show(this.active, "Could not change notifications. Check permission and connection, then retry.");
+      } finally {
+        this.button.disabled = false;
+      }
+    },
+    async notify({ id, agent }) {
+      if (this.el.dataset.key) return;
       if (!("Notification" in window) || Notification.permission !== "granted") return;
       if (document.visibilityState === "visible" && document.hasFocus()) return;
+      const title = "Aperture", body = "New message";
       const opts = { body, tag: `msg-${id}`, data: { agent }, icon: "/icons/icon-192.png" };
       const reg = "serviceWorker" in navigator && (await navigator.serviceWorker.getRegistration());
       if (reg) return reg.showNotification(title, opts);

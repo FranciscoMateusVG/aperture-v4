@@ -26,6 +26,15 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
+// Use only routing metadata. Never display message text, agents or filenames.
+self.addEventListener("push", (event) => {
+  const { id, agent } = event.data.json();
+  event.waitUntil(self.registration.showNotification("Aperture", {
+    body: "New message", tag: "msg-" + id, renotify: false,
+    data: { agent }, icon: "/icons/icon-192.png",
+  }));
+});
+
 // a notification click brings the app forward on that agent's chat
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
