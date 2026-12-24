@@ -43,6 +43,7 @@ defmodule Aperture.Web.DashboardLive do
     {:ok,
      socket
      |> assign(:resume_chat, resume)
+     |> assign(:push_key, Aperture.Push.public_key())
      |> assign(drafts: %{}, armed: MapSet.new(), dissolving: MapSet.new(), toast: nil)
      |> assign(chat_open: false, chat_agent: nil, chat_reset: nil, unread: Chat.unread_counts())
      # the open conversation's oldest loaded id, its loaded unread ids, and
@@ -304,6 +305,21 @@ defmodule Aperture.Web.DashboardLive do
     {:noreply, socket |> mark_shown_read() |> load_unread()}
   end
 
+  def handle_event("push_enable", params, socket) do
+    {:reply, %{ok: Aperture.Push.enable(params["subscription"]) == :ok}, socket}
+  end
+
+  def handle_event("push_status", %{"endpoint" => endpoint}, socket)
+      when is_binary(endpoint) and byte_size(endpoint) <= 4096 do
+    {:reply, %{active: Aperture.Store.push({:registered, endpoint}) == true}, socket}
+  end
+
+  def handle_event("push_status", _, socket), do: {:reply, %{active: false}, socket}
+
+  def handle_event("push_disable", params, socket) do
+    {:reply, %{ok: Aperture.Push.disable(params["endpoint"]) == :ok}, socket}
+  end
+
   def handle_event("chat_validate", %{"_target" => ["images"]}, socket) do
     entries = socket.assigns.uploads.images.entries
 
@@ -444,17 +460,10 @@ defmodule Aperture.Web.DashboardLive do
   # -- helpers ----------------------------------------------------------------------
 
   defp show_chat_message(m, socket) do
-    # the browser decides whether to show it (only when the window is in the background)
+    # Legacy page-only mode never sends content to a notification either.
     socket =
-      if m.dir == :in do
-        display = with %{display: d} <- agent(socket, m.agent), do: d, else: (_ -> m.agent)
-
-        push_event(socket, "chat:incoming", %{
-          id: m.id,
-          agent: m.agent,
-          title: display,
-          body: String.slice(m.body, 0, 240)
-        })
+      if m.dir == :in and is_nil(socket.assigns.push_key) do
+        push_event(socket, "chat:incoming", %{id: m.id, agent: m.agent})
       else
         socket
       end
@@ -602,10 +611,11 @@ defmodule Aperture.Web.DashboardLive do
       <h1>Aperture</h1>
       <span class="live"><span class="on-text">live</span><span class="off-text">connecting…</span></span>
       <span class="hint">click an agent to jump to it in <code>tmux attach -t aperture-v4</code></span>
-      <span id="notifier" phx-hook="Notifier" phx-update="ignore">
-        <button type="button" class="ghost" hidden title="Get a macOS notification when an agent writes to you">
+      <span id="notifier" phx-hook="Notifier" phx-update="ignore" data-key={@push_key}>
+        <button type="button" class="ghost" hidden title="Manage alerts on this device">
           Enable notifications
         </button>
+        <span role="status" aria-live="polite"></span>
       </span>
       <button id="chat-button" class="chat-button" phx-click="chat_open">
         Chat
