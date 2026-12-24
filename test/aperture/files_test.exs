@@ -101,7 +101,9 @@ defmodule Aperture.FilesTest do
       assert render_upload(upload, "readme.md") =~ "readme.md"
       render_upload(upload, "example.png")
       view |> form("#chat-form", body: "") |> render_submit()
-      assert [_, %{id: sent, body: "", attachments: [doc, image]}] = Chat.history(name)
+      assert [_, %{id: sent, body: "", attachments: received}] = Chat.history(name)
+      doc = Enum.find(received, &(&1.name == "readme.md"))
+      image = Enum.find(received, &(&1.name == "example.png"))
       assert File.read!(doc.path) == "# Manual"
       assert Store.get(sent).body =~ "[file attached: #{doc.path}]"
 
@@ -125,11 +127,18 @@ defmodule Aperture.FilesTest do
     File.write!(Path.join(dir, "bad.pdf"), @png)
     File.write!(Path.join(dir, "bad.md"), <<255>>)
     File.ln_s!("ok.md", Path.join(dir, "link.md"))
+
+    File.open!(Path.join(dir, "huge.pdf"), [:write, :binary], fn io ->
+      :ok = IO.binwrite(io, @pdf)
+      :ok = :file.pwrite(io, 50 * @mib, "x")
+    end)
+
     before = Path.wildcard(Path.join(Uploads.dir(), "*"))
 
     for files <- [
           ["ok.md", "bad.pdf"],
           ["bad.md"],
+          ["huge.pdf"],
           ["link.md"],
           ["../ok.md"],
           ["/ok.md"],
@@ -143,6 +152,122 @@ defmodule Aperture.FilesTest do
     assert send_files(client, ["ok.md"])["isError"]
     assert [] == Chat.history(name)
     assert before == Path.wildcard(Path.join(Uploads.dir(), "*"))
+  end
+
+  test "the multipart receiver rejects both extra and missing bytes without trusting the shim" do
+    {name, _, _, _} = launch("claude")
+
+    for size <- [1, 3] do
+      manifest = JSON.encode!(%{body: "not delivered", files: [%{name: "a.md", size: size}]})
+
+      body =
+        "--demo\r\nContent-Disposition: form-data; name=manifest\r\n\r\n" <>
+          manifest <>
+          "\r\n--demo\r\nContent-Disposition: form-data; name=file\r\n\r\nOK\r\n--demo--\r\n"
+
+      conn =
+        Plug.Test.conn(:post, "/messages/files", body)
+        |> Plug.Conn.put_req_header("content-type", "multipart/form-data; boundary=demo")
+        |> Plug.Conn.put_req_header("x-aperture-agent", name)
+        |> Plug.Conn.put_req_header("x-aperture-run", Launcher.lifecycle(name).run_id)
+
+      assert {_, {:error, :storage}} = Aperture.Hub.FileMessage.receive_files(conn)
+    end
+
+    assert [] == Chat.history(name)
+  end
+
+  test "the configured reserve blocks both ingress paths, leaving text chat usable" do
+    {name, dir, client, _} = launch("claude")
+    File.write!(Path.join(dir, "ok.md"), "# Hi")
+    Application.put_env(:aperture, :upload_reserve_gib, 1_000_000)
+    on_exit(fn -> Application.delete_env(:aperture, :upload_reserve_gib) end)
+    assert {:error, :no_space} = Uploads.store_file(Path.join(dir, "ok.md"), "ok.md")
+    result = send_files(client, ["ok.md"])
+    assert result["isError"]
+    assert hd(result["content"])["text"] =~ "GiB free"
+    assert [] == Chat.history(name)
+    assert {:ok, _} = Chat.send(name, "still here")
+  end
+
+  test "storage check fails closed when the upload directory is unavailable" do
+    previous = Uploads.dir()
+    on_exit(fn -> Application.put_env(:aperture, :uploads_dir, previous) end)
+    Application.put_env(:aperture, :uploads_dir, Application.fetch_env!(:aperture, :db_path))
+    assert {:error, :no_space} = Uploads.preflight([{"a.pdf", 10}])
+    assert Uploads.error_text(:no_space) =~ "5 GiB"
+  end
+
+  test "an existing image-only database migrates in place and reopens" do
+    alias Exqlite.Sqlite3
+    {:ok, path} = Uploads.temp_file()
+    {:ok, db} = Sqlite3.open(path)
+
+    :ok =
+      Sqlite3.execute(db, """
+        CREATE TABLE messages (id INTEGER PRIMARY KEY, from_agent TEXT, to_agent TEXT,
+                               body TEXT, inserted_at TEXT, acked_at TEXT);
+        CREATE TABLE message_attachments (message_id INTEGER, position INTEGER,
+                               upload_id TEXT, path TEXT, mime TEXT, size INTEGER);
+        INSERT INTO messages VALUES (1,'operator','agent','','2026-01-01',NULL);
+        INSERT INTO message_attachments VALUES (1,0,'old.png','/old.png','image/png',44);
+      """)
+
+    :ok = Sqlite3.close(db)
+
+    for _ <- 1..2 do
+      {:ok, pid} = GenServer.start_link(Store, path: path)
+      assert ["old.png", 44] = GenServer.call(pid, {:operator_attachment, "old.png"})
+      assert %{attachments: [%{id: "old.png"}]} = GenServer.call(pid, {:get, 1})
+      GenServer.stop(pid)
+    end
+  end
+
+  test "team members cannot deliver files even with an active launch receipt" do
+    root = Application.fetch_env!(:aperture, :run_dir)
+    teams = Application.fetch_env!(:aperture, :teams_path)
+    previous = File.read(teams)
+
+    on_exit(fn ->
+      case previous do
+        {:ok, data} -> File.write!(teams, data)
+        _ -> File.rm(teams)
+      end
+    end)
+
+    member = AgentFixtures.unique("team-dev")
+
+    File.write!(
+      teams,
+      JSON.encode!(%{
+        "demo" => %{
+          "name" => "demo",
+          "members" => [
+            %{"name" => member, "role" => "dev", "brief" => "test", "harness" => "claude"}
+          ]
+        }
+      })
+    )
+
+    Aperture.Launcher.Run.prepare(root, member)
+    Aperture.Launcher.Run.state(root, member, :started)
+    File.write!(Path.join(root, "demo.md"), "demo")
+
+    client =
+      NodeClient.start("aperture-mcp.mjs", [
+        "--agent",
+        member,
+        "--hub",
+        "http://127.0.0.1:#{Application.fetch_env!(:aperture, :port)}",
+        "--outbox",
+        root,
+        "--run-file",
+        Path.join(root, member <> ".run")
+      ])
+
+    on_exit(fn -> NodeClient.kill(client) end)
+    assert send_files(client, ["demo.md"])["isError"]
+    assert [] == Chat.history(member)
   end
 
   test "file, image, count and total limits include their exact boundaries" do

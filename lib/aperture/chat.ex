@@ -10,9 +10,8 @@ defmodule Aperture.Chat do
 
   The operator's messages go through `Aperture.Router` like any other, so
   they reach Claude agents through their inbox socket and Codex agents as an
-  injected turn. Attached images are stored by `Aperture.Chat.Uploads`; the
-  agent gets each one's absolute path appended to the text (and Codex also
-  as an image input).
+  injected turn. The agent gets each attachment's absolute path appended to
+  the text. Only images are additionally passed to Codex as image inputs.
 
   Live updates go out on `Aperture.PubSub`, topic `"chat"`:
     * `{:chat_message, message}` for every new message, either direction
@@ -118,15 +117,34 @@ defmodule Aperture.Chat do
   Send `body` from the operator to `agent`, with the uploads `upload_ids`
   (ids returned by `store_upload/1`) attached.
   """
-  @spec send(String.t(), String.t(), [String.t()]) :: {:ok, message()} | {:error, String.t()}
+  @spec send(String.t(), String.t(), [String.t()]) ::
+          {:ok, message()} | {:error, String.t() | Uploads.error()}
   def send(agent, body, upload_ids \\ []) do
     with :ok <- check_agent(agent),
          {:ok, attachments} <- fetch_uploads(upload_ids),
+         :ok <- Uploads.validate_batch(Enum.map(attachments, &{&1.id, &1.size})),
          :ok <- check_body(body, attachments),
          {:ok, id, _status} <-
            Router.send_message(@operator, agent, delivery_text(body, attachments), attachments) do
       {:ok, id |> Store.get() |> to_message()}
     end
+  end
+
+  # Only newly staged files belong here: remove the whole batch on rejection.
+  def deliver_staged(from, to, body, results) do
+    files = for {:ok, file} <- results, do: file
+
+    result =
+      with nil <- Enum.find(results, &match?({:error, _}, &1)),
+           :ok <- Uploads.validate_batch(Enum.map(files, &{&1.name, &1.size})),
+           :ok <- check_agent(if(from == @operator, do: to, else: from)),
+           :ok <- check_body(body, files) do
+        text = if from == @operator, do: delivery_text(body, files), else: body
+        Router.send_message(from, to, text, files)
+      end
+
+    if match?({:error, _}, result), do: Enum.each(files, &File.rm(&1.path))
+    result
   end
 
   @spec store_upload(Path.t()) :: {:ok, attachment()} | {:error, Uploads.error()}
@@ -146,12 +164,17 @@ defmodule Aperture.Chat do
 
   def notify(_msg), do: :ok
 
-  @doc "The text an agent receives: the body, then one line per image with its absolute path."
+  @doc "The text an agent receives: the body, then one line per file with its absolute path."
   @spec delivery_text(String.t(), [attachment()]) :: String.t()
   def delivery_text(body, []), do: body
 
   def delivery_text(body, attachments) do
-    lines = Enum.map_join(attachments, "\n", &"[image attached: #{&1.path}]")
+    lines =
+      Enum.map_join(attachments, "\n", fn file ->
+        kind = if String.starts_with?(file.mime, "image/"), do: "image", else: "file"
+        "[#{kind} attached: #{file.path}]"
+      end)
+
     if body == "", do: lines, else: body <> "\n\n" <> lines
   end
 
@@ -186,8 +209,12 @@ defmodule Aperture.Chat do
 
   defp fetch_uploads(_), do: {:error, "upload ids must be a list"}
 
+  defp attachments(row) do
+    Enum.map(row.attachments, &Map.put(&1, :url, Uploads.url(&1.id)))
+  end
+
   defp to_message(%{from: @operator} = row) do
-    attachments = Enum.map(row.attachments, &Map.put(&1, :url, "/uploads/" <> &1.id))
+    attachments = attachments(row)
 
     %{
       id: row.id,
@@ -207,7 +234,7 @@ defmodule Aperture.Chat do
       agent: row.from,
       dir: :in,
       body: row.body,
-      attachments: [],
+      attachments: attachments(row),
       at: row.inserted_at,
       read: row.acked_at != nil,
       delivered: true

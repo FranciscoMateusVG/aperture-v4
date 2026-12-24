@@ -484,7 +484,7 @@ defmodule Aperture.Web.DashboardLiveTest do
         ])
 
       render_upload(fake, "x.png")
-      assert view |> form("#chat-form", %{"body" => "x"}) |> render_submit() =~ "image refused"
+      assert view |> form("#chat-form", %{"body" => "x"}) |> render_submit() =~ "file refused"
       Process.sleep(100)
       assert FakeAgent.received(fa) == []
     end

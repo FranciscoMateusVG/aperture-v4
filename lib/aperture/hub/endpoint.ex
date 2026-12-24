@@ -8,6 +8,8 @@ defmodule Aperture.Hub.Endpoint do
     * `POST /operator/ack` `{"id"}` marks an operator message read
     * `GET  /inbox`    upgrades to the agent WebSocket (receive side)
     * `POST /messages` sends a message: `{"from", "to", "body"}` (used by the MCP shim)
+    * `POST /messages/files` standing MCP shim to operator: manifest and file parts
+    * `GET /downloads/:id` download a file linked to an operator conversation
     * `GET  /agents`   names of currently connected agents
     * `GET  /presence` every defined agent: harness, model, offline/idle/busy
     * `POST /presence/:agent` `{"state": "busy"|"idle"}` (Claude Code hooks)
@@ -68,6 +70,16 @@ defmodule Aperture.Hub.Endpoint do
     conn
     |> WebSockAdapter.upgrade(Aperture.Hub.Socket, [], timeout: 60_000)
     |> halt()
+  end
+
+  post "/messages/files" do
+    {conn, result} = Aperture.Hub.FileMessage.receive_files(conn)
+
+    case result do
+      {:ok, id, status} -> json(conn, 200, %{id: id, status: status})
+      {:error, :forbidden} -> json(conn, 403, %{error: "standing agent launch required"})
+      {:error, reason} -> json(conn, 400, %{error: Aperture.Chat.Uploads.error_text(reason)})
+    end
   end
 
   post "/messages" do
@@ -211,7 +223,11 @@ defmodule Aperture.Hub.Endpoint do
   end
 
   get "/uploads/:id" do
-    Aperture.Web.Upload.send_image(conn, id, "private, max-age=31536000, immutable")
+    Aperture.Web.Upload.serve(conn, id, :image)
+  end
+
+  get "/downloads/:id" do
+    Aperture.Web.Upload.serve(conn, id, :download)
   end
 
   get "/health" do

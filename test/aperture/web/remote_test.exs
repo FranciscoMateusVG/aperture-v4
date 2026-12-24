@@ -45,7 +45,22 @@ defmodule Aperture.Web.RemoteTest do
     assert_raise RuntimeError, ~r/set both/, read
   end
 
-  test "only the page, PWA, health and image routes are exposed", %{port: port} do
+  test "named files require the same gate and never render inline", %{port: port} do
+    data = "# Plan\n<script>ignored</script>"
+    {:ok, path} = Aperture.Chat.Uploads.temp_file()
+    File.write!(path, data)
+    {:ok, file} = Aperture.Chat.Uploads.store_file(path, "plano final.md")
+    assert {:ok, _, _} = Aperture.Chat.deliver_staged("docs", "operator", "", [{:ok, file}])
+    Aperture.Chat.mark_read("docs")
+    assert {404, _, _} = request(port, "/uploads/" <> file.id)
+    assert {403, _, _} = request(port, file.url, [@host, {"tailscale-user-login", "other"}])
+    assert {200, headers, ^data} = request(port, file.url)
+    assert {"content-disposition", disposition} = List.keyfind(headers, "content-disposition", 0)
+    assert disposition =~ "filename*=UTF-8''plano%20final.md"
+    assert {"x-content-type-options", "nosniff"} in headers
+  end
+
+  test "only the page, PWA, health and attachment routes are exposed", %{port: port} do
     for path <- ~w(/ /assets/app.css /assets/app.js /assets/vendor/phoenix.min.js
                     /assets/vendor/phoenix_live_view.min.js /icons/icon-192.png
                     /manifest.webmanifest /sw.js /offline.html /health) do

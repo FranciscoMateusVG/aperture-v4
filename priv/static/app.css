@@ -210,3 +210,14 @@ button:disabled { opacity: .45; cursor: default; }
   .attach { display: grid; place-items: center; min-width: 40px; }
   .previews { flex-wrap: nowrap; overflow-x: auto; padding: 6px; }
 }
+
+/* Only safe image thumbnails render inline. Other files are downloads. */
+.attachment { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.attachment a { color: var(--accent); max-width: 100%; }
+.attachment span, .preview figcaption { font-size: 12px; }
+.preview { min-width: 0; max-width: 220px; flex: none; padding: 6px 16px 6px 8px;
+           overflow-wrap: anywhere; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.preview :is(img, progress) { max-width: 100%; object-fit: contain; }
+.preview .remove { min-height: 24px; min-width: 24px; }
+#chat-form .error { overflow-wrap: anywhere; }
+.toast.show.error { z-index: 11; max-width: 90vw; width: max-content; top: calc(var(--chat-top, 0px) + 76px); bottom: auto; }

@@ -405,6 +405,18 @@ defmodule Aperture.Launcher do
   end
 
   defp mcp_server(agent) do
+    files =
+      if agent.team do
+        []
+      else
+        [
+          "--outbox",
+          outbox(agent),
+          "--run-file",
+          Path.join(run_dir(), primary_window(agent) <> ".run")
+        ]
+      end
+
     %{
       command: node_bin(),
       args:
@@ -414,7 +426,7 @@ defmodule Aperture.Launcher do
           agent.name,
           "--hub",
           hub_http()
-        ] ++ if(Aperture.Teams.lead?(agent.name), do: ["--lead", "true"], else: [])
+        ] ++ files ++ if(Aperture.Teams.lead?(agent.name), do: ["--lead", "true"], else: [])
     }
   end
 
@@ -444,15 +456,23 @@ defmodule Aperture.Launcher do
       "Then wait for messages."
   end
 
+  defp outbox(agent), do: Path.join([run_dir(), "outbox", agent.name])
+
   defp write_prompt(%{team: team} = agent) when is_binary(team) do
     File.write!(path(agent, "prompt.md"), Aperture.TeamPrompt.render(agent.name))
   end
 
   defp write_prompt(agent) do
+    File.mkdir_p!(outbox(agent))
+    File.chmod!(outbox(agent), 0o700)
     shared = Path.join(root(), "prompts/_shared.md")
     parts = for p <- [shared, agent.prompt_path], File.exists?(p), do: File.read!(p)
     header = "You are #{agent.display} (`#{agent.name}`). Role: #{agent.role}\n\n"
-    File.write!(path(agent, "prompt.md"), header <> Enum.join(parts, "\n\n"))
+
+    File.write!(
+      path(agent, "prompt.md"),
+      header <> "Your private outbox: #{outbox(agent)}\n\n" <> Enum.join(parts, "\n\n")
+    )
   end
 
   # Each window runs a generated script, so nothing is re-quoted through tmux.
