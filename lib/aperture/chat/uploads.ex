@@ -5,6 +5,7 @@ defmodule Aperture.Chat.Uploads do
   """
   @mib 1024 * 1024
   @images ~w(png jpg webp gif)
+  @text ~w(md txt csv)
   @types %{
     "png" => "image/png",
     "jpg" => "image/jpeg",
@@ -12,9 +13,13 @@ defmodule Aperture.Chat.Uploads do
     "gif" => "image/gif",
     "pdf" => "application/pdf",
     "zip" => "application/zip",
+    "docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "txt" => "text/plain",
+    "csv" => "text/csv",
     "md" => "text/markdown"
   }
-  @id_re ~r/\A[0-9a-f]{32}\.(png|jpg|webp|gif|pdf|zip|md)\z/
+  @id_re ~r/\A[0-9a-f]{32}\.(png|jpg|webp|gif|pdf|zip|md|txt|csv|docx|xlsx)\z/
   @type t :: %{
           optional(:name) => String.t(),
           id: String.t(),
@@ -45,7 +50,9 @@ defmodule Aperture.Chat.Uploads do
 
   def error_text(:storage), do: "could not store file"
   def error_text(reason) when is_binary(reason), do: reason
-  def error_text(_), do: "file does not match PDF, ZIP, Markdown, PNG, JPEG, WebP or GIF"
+
+  def error_text(_),
+    do: "file does not match PDF, ZIP, DOCX, XLSX, MD, TXT, CSV, PNG, JPEG, WebP or GIF"
 
   defp reserve, do: Application.get_env(:aperture, :upload_reserve_gib, 5)
 
@@ -125,7 +132,7 @@ defmodule Aperture.Chat.Uploads do
          {:ok, prefix} <- File.open(tmp, [:read, :binary], &IO.binread(&1, 16)),
          ext when is_binary(ext) <- sniff(prefix, name),
          true <- if(name, do: ext(name) == ext, else: ext in @images),
-         true <- ext != "md" or markdown?(tmp) do
+         true <- ext not in @text or utf8_text?(tmp) do
       persist(ext, size, name, fn io ->
         case File.copy(tmp, io, size + 1) do
           {:ok, ^size} -> :ok
@@ -176,8 +183,8 @@ defmodule Aperture.Chat.Uploads do
   end
 
   # A multibyte character can straddle two chunks. Never load a 50 MiB
-  # Markdown file into the LiveView process just to validate its encoding.
-  defp markdown?(path) do
+  # text file into the LiveView process just to validate its encoding.
+  defp utf8_text?(path) do
     File.stream!(path, 64 * 1024)
     |> Enum.reduce_while("", fn chunk, tail ->
       case :unicode.characters_to_binary(tail <> chunk) do
@@ -219,10 +226,13 @@ defmodule Aperture.Chat.Uploads do
   defp sniff(<<"GIF8", v, "a", _::binary>>, _) when v in [?7, ?9], do: "gif"
   defp sniff(<<"RIFF", _::32, "WEBP", _::binary>>, _), do: "webp"
   defp sniff(<<"%PDF-", _::binary>>, _), do: "pdf"
-  defp sniff(<<"PK", tag::16, _::binary>>, _) when tag in [0x0304, 0x0506], do: "zip"
+  # Office formats are ZIP containers. Never unpack them or render them inline.
+  defp sniff(<<"PK", tag::16, _::binary>>, name) when tag in [0x0304, 0x0506] do
+    if is_binary(name) and ext(name) in ~w(docx xlsx), do: ext(name), else: "zip"
+  end
 
   defp sniff(data, name) when is_binary(data) and is_binary(name),
-    do: if(ext(name) == "md", do: "md")
+    do: if(ext(name) in @text, do: ext(name))
 
   defp sniff(_, _), do: nil
 end
