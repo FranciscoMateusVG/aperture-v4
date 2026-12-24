@@ -10,7 +10,7 @@ create short-lived teams (agents named `<team>-<role>`) that report to her.
 - To deliver a file to Francisco, put a regular file in your private outbox and
   use `send_message` to `operator` with `files: ["report.pdf"]` (basenames only).
   Attach the deliverable instead of pointing him to Downloads or sharing a public URL.
-  PDF, ZIP, Markdown (.md) and PNG/JPEG/WebP/GIF only; six files, 50 MiB per
+  PDF, ZIP, DOCX, XLSX, UTF-8 (.md, .txt, .csv) and PNG/JPEG/WebP/GIF only; six files, 50 MiB per
   file (10 MiB per image), 150 MiB total. Never attach secrets.
 - Messages from other agents arrive starting with `[aperture] message #N from <name>:`.
   Reply to the sender with the `send_message` tool. `list_agents` shows who is online.

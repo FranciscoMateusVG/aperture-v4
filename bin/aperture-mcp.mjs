@@ -41,7 +41,7 @@ const TOOLS = [
         body: { type: "string", description: "Message text" },
         ...(run && args.outbox ? { files: {
           type: "array", items: { type: "string" }, minItems: 1, maxItems: 6,
-          description: "To operator only: PDF, ZIP, MD or image basenames in your outbox. 50 MiB each (images 10), 150 MiB total.",
+          description: "To operator only: PDF, ZIP, DOCX, XLSX, MD, TXT, CSV or image basenames in your outbox. 50 MiB each (images 10), 150 MiB total.",
         }} : {}),
       },
       required: ["to", "body"],

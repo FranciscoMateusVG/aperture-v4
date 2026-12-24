@@ -53,7 +53,7 @@ defmodule Aperture.Web.DashboardLive do
      |> assign(expanded: MapSet.new(), tasks: TeamTasks.current())
      |> stream(:messages, [])
      |> allow_upload(:images,
-       accept: ~w(.png .jpg .jpeg .webp .gif .pdf .zip .md),
+       accept: ~w(.png .jpg .jpeg .webp .gif .pdf .zip .md .txt .csv .docx .xlsx),
        writer: &Aperture.Web.ChatWriter.writer/3,
        max_entries: 6,
        max_file_size: Uploads.max_file_bytes()
@@ -1021,7 +1021,7 @@ defmodule Aperture.Web.DashboardLive do
             </div>
             <p :for={err <- upload_errors(@uploads.images)} class="error">{upload_error(err)}</p>
             <div class="compose-row">
-              <label class="attach" title="Attach PDF, ZIP, Markdown or images">
+              <label class="attach" title="Attach PDF, ZIP, DOCX, XLSX, MD, TXT, CSV or images">
                 ＋ <.live_file_input upload={@uploads.images} />
               </label>
               <textarea
