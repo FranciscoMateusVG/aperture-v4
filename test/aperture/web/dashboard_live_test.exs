@@ -228,14 +228,14 @@ defmodule Aperture.Web.DashboardLiveTest do
       {:ok, msg} = Aperture.Chat.send(b, "sent before lock")
 
       for _ <- 1..2 do
-        conn = put_connect_params(build_conn(), %{"_mounts" => 1, "resume_chat" => b})
+        conn = put_connect_params(build_conn(), %{"resume_chat" => b})
         {:ok, view, _} = live(conn, "/?chat=#{a}")
         assert has_element?(view, "#chat-input[data-agent='#{b}']")
         assert has_element?(view, "#messages-#{msg.id}")
       end
 
       assert [^msg] = Aperture.Chat.history(b)
-      conn = put_connect_params(build_conn(), %{"_mounts" => 1, "resume_chat" => ""})
+      conn = put_connect_params(build_conn(), %{"resume_chat" => ""})
       {:ok, view, _} = live(conn, "/?chat=#{a}")
       refute has_element?(view, "#chat")
     end

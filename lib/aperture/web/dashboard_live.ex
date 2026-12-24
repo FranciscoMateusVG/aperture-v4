@@ -36,8 +36,13 @@ defmodule Aperture.Web.DashboardLive do
       Chat.subscribe()
     end
 
+    # A phone may rejoin long after switching away from the initial notification.
+    # Restore only the selected peer, never a submit or a pending Reset.
+    resume = (get_connect_params(socket) || %{})["resume_chat"]
+
     {:ok,
      socket
+     |> assign(:resume_chat, resume)
      |> assign(drafts: %{}, armed: MapSet.new(), dissolving: MapSet.new(), toast: nil)
      |> assign(chat_open: false, chat_agent: nil, chat_reset: nil, unread: Chat.unread_counts())
      # the open conversation's oldest loaded id, its loaded unread ids, and
@@ -76,13 +81,14 @@ defmodule Aperture.Web.DashboardLive do
 
   # /?chat=<agent> (a notification clicked while no window was open)
   @impl true
-  def handle_params(%{"chat" => agent}, _uri, socket) when is_binary(agent) do
-    if agent(socket, agent),
-      do: handle_event("chat_open", %{"agent" => agent}, socket),
+  def handle_params(params, _uri, socket) do
+    name = socket.assigns.resume_chat || params["chat"]
+    socket = assign(socket, :resume_chat, nil)
+
+    if is_binary(name) and agent(socket, name),
+      do: handle_event("chat_open", %{"agent" => name}, socket),
       else: {:noreply, socket}
   end
-
-  def handle_params(_params, _uri, socket), do: {:noreply, socket}
 
   @impl true
   def handle_info(:tick, socket) do
@@ -760,6 +766,7 @@ defmodule Aperture.Web.DashboardLive do
           phx-click="toggle_member"
           phx-value-agent={@a.name}
           aria-expanded={to_string(@open)}
+          aria-label={"Details and controls for #{@m.role}"}
           title="Harness, model, restart, stop"
         >
           ⋯
@@ -925,10 +932,19 @@ defmodule Aperture.Web.DashboardLive do
           <header class="thread-head">
             <span class={["dot", @agent.state]}></span>
             <strong>{@agent.display}</strong>
+            <form id="chat-picker" phx-change="chat_select" phx-auto-recover="ignore">
+              <select name="agent" aria-label="Switch conversation">
+                <optgroup :for={{label, members} <- @groups} label={label}>
+                  <option :for={a <- members} value={a.name} selected={a.name == @agent.name}>
+                    {a.display}{if Map.get(@unread, a.name, 0) > 0, do: " (#{@unread[a.name]} unread)"}
+                  </option>
+                </optgroup>
+              </select>
+            </form>
             <span class="state">{@agent.state} · {@agent.harness} · {@agent.model || "default"}</span>
             <span :if={@agent.team} class="note">reports to its lead; replies come through them</span>
             <button id="chat-reset" type="button" class="ghost" phx-click="chat_reset">Reset</button>
-            <button type="button" class="ghost close" phx-click="chat_close" title="Close (Esc)">✕</button>
+            <button type="button" class="ghost close" phx-click="chat_close" aria-label="Close chat" title="Close (Esc)">✕</button>
           </header>
           <form :if={@resetting == @agent.name} id="chat-reset-confirm" class="reset-confirm"
             phx-submit="chat_reset_confirm" aria-label="Confirm conversation reset">
@@ -990,6 +1006,7 @@ defmodule Aperture.Web.DashboardLive do
               </label>
               <textarea
                 id="chat-input"
+                aria-label="Message"
                 name="body"
                 rows="1"
                 phx-hook="ChatInput"
