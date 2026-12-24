@@ -12,7 +12,13 @@ defmodule Aperture.Store do
 
   @row_cols "id, from_agent, to_agent, body, inserted_at, acked_at"
 
-  @type attachment :: %{id: String.t(), path: Path.t(), mime: String.t(), size: integer()}
+  @type attachment :: %{
+          optional(:name) => String.t(),
+          id: String.t(),
+          path: Path.t(),
+          mime: String.t(),
+          size: integer()
+        }
   @type message :: %{
           id: integer(),
           from: String.t(),
@@ -48,6 +54,8 @@ defmodule Aperture.Store do
 
   @spec get(integer()) :: row() | nil
   def get(id), do: GenServer.call(__MODULE__, {:get, id})
+
+  def operator_attachment(id), do: GenServer.call(__MODULE__, {:operator_attachment, id})
 
   @doc """
   Messages between `a` and `b`, both directions, ascending by id: the last
@@ -128,6 +136,21 @@ defmodule Aperture.Store do
       )
       """)
 
+    # Additive: existing images have no original filename.
+    if run(
+         db,
+         "SELECT name FROM pragma_table_info('message_attachments') WHERE name='filename'",
+         []
+       ) == [] do
+      :ok = Sqlite3.execute(db, "ALTER TABLE message_attachments ADD COLUMN filename TEXT")
+    end
+
+    :ok =
+      Sqlite3.execute(
+        db,
+        "CREATE INDEX IF NOT EXISTS attachment_upload ON message_attachments(upload_id)"
+      )
+
     # Append-only reset boundaries: audit survives repeated resets. Message rows,
     # attachment files and delivery acknowledgements remain untouched.
     :ok =
@@ -151,6 +174,22 @@ defmodule Aperture.Store do
   end
 
   @impl true
+  def handle_call({:operator_attachment, id}, _from, %{db: db} = state) do
+    rows =
+      run(
+        db,
+        """
+        SELECT coalesce(a.filename, a.upload_id), a.size
+        FROM message_attachments a JOIN messages m ON m.id = a.message_id
+        WHERE a.upload_id = ?1 AND (m.from_agent = 'operator' OR m.to_agent = 'operator')
+        LIMIT 1
+        """,
+        [id]
+      )
+
+    {:reply, List.first(rows), state}
+  end
+
   def handle_call({:insert, from, to, body, attachments}, _from, %{db: db} = state) do
     :ok = Sqlite3.execute(db, "BEGIN")
 
@@ -166,9 +205,9 @@ defmodule Aperture.Store do
       for {a, pos} <- Enum.with_index(attachments) do
         run(
           db,
-          "INSERT INTO message_attachments (message_id, position, upload_id, path, mime, size) " <>
-            "VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-          [id, pos, a.id, a.path, a.mime, a.size]
+          "INSERT INTO message_attachments (message_id, position, upload_id, path, mime, size, filename) " <>
+            "VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+          [id, pos, a.id, a.path, a.mime, a.size, Map.get(a, :name)]
         )
       end
 
@@ -338,12 +377,13 @@ defmodule Aperture.Store do
     by_msg =
       run(
         db,
-        "SELECT message_id, upload_id, path, mime, size FROM message_attachments " <>
+        "SELECT message_id, upload_id, path, mime, size, filename FROM message_attachments " <>
           "WHERE message_id IN (#{placeholders}) ORDER BY message_id, position",
         ids
       )
-      |> Enum.group_by(&hd/1, fn [_, id, path, mime, size] ->
-        %{id: id, path: path, mime: mime, size: size}
+      |> Enum.group_by(&hd/1, fn [_, id, path, mime, size, name] ->
+        att = %{id: id, path: path, mime: mime, size: size}
+        if name, do: Map.put(att, :name, name), else: att
       end)
 
     Enum.map(msgs, &Map.put(&1, :attachments, Map.get(by_msg, &1.id, [])))

@@ -248,7 +248,9 @@ defmodule Aperture.ChatTest do
   end
 
   test "uploads are served by the hub, locally only, with their real type", %{port: port} do
-    {:ok, %{url: url}} = Chat.store_upload_binary(@png)
+    {:ok, %{url: url, id: id}} = Chat.store_upload_binary(@png)
+    assert {404, _, _} = http_get(port, url)
+    {:ok, _} = Chat.send("legacy", "", [id])
 
     assert {200, headers, @png} = http_get(port, url)
     assert {"content-type", "image/png"} in headers

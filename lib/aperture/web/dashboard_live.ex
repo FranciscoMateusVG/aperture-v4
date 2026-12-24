@@ -18,13 +18,13 @@ defmodule Aperture.Web.DashboardLive do
   use Phoenix.LiveView
 
   alias Aperture.{Agents, Chat, Launcher, Teams, Tmux}
+  alias Aperture.Chat.Uploads
   alias Aperture.Web.TeamTasks
 
   @tick_ms 1_000
   @arm_ms 3_000
   @toast_ms 2_600
   @other "__other__"
-  @max_image_bytes 10 * 1024 * 1024
   @page 200
 
   # -- lifecycle ----------------------------------------------------------------
@@ -53,9 +53,10 @@ defmodule Aperture.Web.DashboardLive do
      |> assign(expanded: MapSet.new(), tasks: TeamTasks.current())
      |> stream(:messages, [])
      |> allow_upload(:images,
-       accept: ~w(.png .jpg .jpeg .webp .gif),
+       accept: ~w(.png .jpg .jpeg .webp .gif .pdf .zip .md),
+       writer: &Aperture.Web.ChatWriter.writer/3,
        max_entries: 6,
-       max_file_size: @max_image_bytes
+       max_file_size: Uploads.max_file_bytes()
      )
      |> load()
      |> load_unread()}
@@ -303,6 +304,18 @@ defmodule Aperture.Web.DashboardLive do
     {:noreply, socket |> mark_shown_read() |> load_unread()}
   end
 
+  def handle_event("chat_validate", %{"_target" => ["images"]}, socket) do
+    entries = socket.assigns.uploads.images.entries
+
+    case Uploads.preflight(Enum.map(entries, &{&1.client_name, &1.client_size})) do
+      :ok ->
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, socket |> cancel_uploads() |> toast(Uploads.error_text(reason), :error, 6000)}
+    end
+  end
+
   def handle_event("chat_validate", _params, socket), do: {:noreply, socket}
 
   def handle_event("chat_cancel_upload", %{"ref" => ref}, socket),
@@ -319,29 +332,29 @@ defmodule Aperture.Web.DashboardLive do
     agent = socket.assigns.chat_agent
     body = String.trim_trailing(params["body"] || "")
 
-    stored =
-      consume_uploaded_entries(socket, :images, fn %{path: path}, _entry ->
-        {:ok, Chat.store_upload(path)}
-      end)
-
-    {ids, errors} =
-      Enum.reduce(stored, {[], []}, fn
-        {:ok, att}, {ids, errs} -> {[att.id | ids], errs}
-        {:error, reason}, {ids, errs} -> {ids, [reason | errs]}
-      end)
-
     cond do
-      errors != [] ->
-        {:noreply,
-         toast(socket, "image refused: #{Enum.map_join(errors, ", ", &upload_error/1)}", :error)}
-
-      String.trim(body) == "" and ids == [] ->
+      is_nil(agent) or not socket.assigns.chat_open ->
         {:noreply, socket}
 
+      socket.assigns.uploads.images.entries == [] and String.trim(body) == "" ->
+        {:noreply, socket}
+
+      socket.assigns.uploads.images.errors != [] or
+          Enum.any?(socket.assigns.uploads.images.entries, &(not &1.done?)) ->
+        {:noreply, toast(socket, "Files not ready. Check your selection before sending.", :error)}
+
       true ->
-        case Chat.send(agent, body, Enum.reverse(ids)) do
-          {:ok, _m} -> {:noreply, push_event(socket, "chat:sent", %{agent: agent})}
-          {:error, reason} -> {:noreply, toast(socket, reason, :error)}
+        files =
+          consume_uploaded_entries(socket, :images, fn %{path: path}, entry ->
+            {:ok, Uploads.store_file(path, entry.client_name)}
+          end)
+
+        case Chat.deliver_staged("operator", agent, body, files) do
+          {:ok, _, _} ->
+            {:noreply, push_event(socket, "chat:sent", %{agent: agent})}
+
+          {:error, reason} ->
+            {:noreply, toast(socket, "file refused: " <> Uploads.error_text(reason), :error)}
         end
     end
   end
@@ -506,11 +519,12 @@ defmodule Aperture.Web.DashboardLive do
 
   defp mark_shown_read(socket), do: socket
 
-  defp upload_error(:too_large), do: "over 10 MB"
-  defp upload_error(:bad_type), do: "only PNG, JPEG, WebP or GIF"
-  defp upload_error(:not_accepted), do: "only PNG, JPEG, WebP or GIF"
-  defp upload_error(:too_many_files), do: "at most 6 images"
-  defp upload_error(other), do: to_string(other)
+  defp upload_error({:writer_failure, reason}), do: Uploads.error_text(reason)
+  defp upload_error(reason), do: Uploads.error_text(reason)
+
+  defp file_size(n) when n < 1024, do: "#{n} B"
+  defp file_size(n) when n < 1024 * 1024, do: "#{ceil(n / 1024)} KiB"
+  defp file_size(n), do: "#{Float.round(n / (1024 * 1024), 1)} MiB"
 
   # launches and kills take seconds (tmux, Codex app-server): run them aside
   # and let the next ticks show the result
@@ -967,9 +981,13 @@ defmodule Aperture.Web.DashboardLive do
               <div id="chat-empty" class="empty only-child">No messages yet.</div>
               <div :for={{id, m} <- @streams.messages} id={id} class={["bubble", m.dir]}>
                 <div :if={m.body != ""} class="body">{m.body}</div>
-                <a :for={att <- m.attachments} href={att.url} target="_blank" class="shot">
-                  <img src={att.url} alt="image" loading="lazy" />
-                </a>
+                <div :for={att <- m.attachments} class="attachment">
+                  <a :if={String.starts_with?(att.mime, "image/")} href={att.url} target="_blank" class="shot">
+                    <img src={att.url} alt={Map.get(att, :name, "image")} loading="lazy" />
+                  </a>
+                  <span>{Map.get(att, :name, att.id)} · {file_size(att.size)}</span>
+                  <a href={"/downloads/" <> att.id} download={Map.get(att, :name, att.id)}>Download</a>
+                </div>
                 <time datetime={m.at} title={m.at}>{clock(m.at)}</time>
               </div>
             </div>
@@ -984,13 +1002,15 @@ defmodule Aperture.Web.DashboardLive do
             <input type="hidden" name="agent" value={@agent.name} />
             <div :if={@uploads.images.entries != []} class="previews">
               <figure :for={e <- @uploads.images.entries} class="preview">
-                <.live_img_preview entry={e} />
+                <.live_img_preview :if={e.client_type in ~w(image/png image/jpeg image/webp image/gif)} entry={e} />
+                <figcaption>{e.client_name} · {file_size(e.client_size)}</figcaption>
+                <progress :if={e.progress > 0} max="100" value={e.progress}>{e.progress}%</progress>
                 <button
                   type="button"
                   class="remove"
                   phx-click="chat_cancel_upload"
                   phx-value-ref={e.ref}
-                  aria-label="remove image"
+                  aria-label="Remove file"
                 >
                   ✕
                 </button>
@@ -1001,7 +1021,7 @@ defmodule Aperture.Web.DashboardLive do
             </div>
             <p :for={err <- upload_errors(@uploads.images)} class="error">{upload_error(err)}</p>
             <div class="compose-row">
-              <label class="attach" title="Attach images">
+              <label class="attach" title="Attach PDF, ZIP, Markdown or images">
                 ＋ <.live_file_input upload={@uploads.images} />
               </label>
               <textarea

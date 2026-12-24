@@ -1,5 +1,12 @@
 import Config
 
+if config_env() != :test do
+  case Integer.parse(System.get_env("APERTURE_UPLOAD_RESERVE_GIB", "5")) do
+    {n, ""} when n >= 0 -> config :aperture, :upload_reserve_gib, n
+    _ -> raise "APERTURE_UPLOAD_RESERVE_GIB must be a non-negative integer"
+  end
+end
+
 # Set both only on the Serve host, in the hub's launch environment (launchd
 # clears inherited variables). Never inherit a real Serve identity in tests.
 {host, login, port} =

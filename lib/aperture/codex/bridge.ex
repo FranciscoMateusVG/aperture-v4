@@ -369,7 +369,12 @@ defmodule Aperture.Codex.Bridge do
     msgs = state.queue
     ids = Enum.map(msgs, & &1.id)
     text = Enum.map_join(msgs, "\n\n", &format/1)
-    images = for m <- msgs, a <- Map.get(m, :attachments, []), do: a.path
+
+    images =
+      for m <- msgs,
+          a <- Map.get(m, :attachments, []),
+          String.starts_with?(a.mime, "image/"),
+          do: a.path
 
     {method, params} =
       case state.active_turn do

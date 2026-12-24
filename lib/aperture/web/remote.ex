@@ -43,7 +43,8 @@ defmodule Aperture.Web.Remote do
       @socket -> Aperture.Web.Endpoint.call(conn, [])
       path when path in @page -> Aperture.Web.Endpoint.call(conn, [])
       "/icons/" <> _ -> Aperture.Web.Endpoint.call(conn, [])
-      "/uploads/" <> id -> Aperture.Web.Upload.send_image(conn, id, "private, no-store")
+      "/uploads/" <> id -> Aperture.Web.Upload.serve(conn, id, :image)
+      "/downloads/" <> id -> Aperture.Web.Upload.serve(conn, id, :download)
       "/health" -> send_resp(conn, 200, "ok")
       _ -> send_resp(conn, 404, "not found")
     end

@@ -13,9 +13,15 @@
 // Needs Node 22+. No dependencies.
 
 import { createInterface } from "node:readline";
+import { constants, readFileSync } from "node:fs";
+import { lstat, open } from "node:fs/promises";
+import { join } from "node:path";
+import { randomUUID } from "node:crypto";
 
 const args = parseArgs(process.argv.slice(2));
 const agent = args.agent ?? process.env.APERTURE_AGENT;
+// Snapshot the launch receipt once: an old shim cannot inherit a later run.
+const run = args["run-file"] && readFileSync(args["run-file"], "utf8").trim();
 const hub = (args.hub ?? process.env.APERTURE_HUB_HTTP ?? "http://127.0.0.1:4518").replace(/\/$/, "");
 
 if (!agent) {
@@ -33,6 +39,10 @@ const TOOLS = [
       properties: {
         to: { type: "string", description: "Recipient agent name, e.g. wheatley" },
         body: { type: "string", description: "Message text" },
+        ...(run && args.outbox ? { files: {
+          type: "array", items: { type: "string" }, minItems: 1, maxItems: 6,
+          description: "To operator only: PDF, ZIP, MD or image basenames in your outbox. 50 MiB each (images 10), 150 MiB total.",
+        }} : {}),
       },
       required: ["to", "body"],
     },
@@ -242,7 +252,7 @@ async function callTool(name, input) {
       if (typeof input.to !== "string" || typeof input.body !== "string") {
         return toolError("send_message needs string `to` and `body`");
       }
-      const res = await fetch(`${hub}/messages`, {
+      const res = input.files !== undefined ? await sendFiles(input) : await fetch(`${hub}/messages`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ from: agent, to: input.to, body: input.body }),
@@ -313,7 +323,57 @@ async function callTool(name, input) {
     }
     return toolError(`Unknown tool: ${name}`);
   } catch (err) {
+    if (name === "send_message" && input.files !== undefined) {
+      return toolError(`Attachment send failed: ${err.code ?? err.message}. Check chat before retrying.`);
+    }
     return toolError(`Aperture hub unreachable at ${hub}: ${err.message}`);
+  }
+}
+
+// Stream from the checked descriptors, never reopen a pathname after validation.
+// Part one is a bounded manifest; remaining parts are raw bytes in that order.
+async function sendFiles({ to, body, files }) {
+  if (!run || !args.outbox || to !== "operator" || !Array.isArray(files) ||
+      files.length < 1 || files.length > 6 || !(await lstat(args.outbox)).isDirectory()) {
+    throw new Error("Only standing agents can attach 1–6 outbox files to operator messages");
+  }
+  const handles = [], manifest = [];
+  let total = 0;
+  const boundary = randomUUID();
+  try {
+    for (const name of files) {
+      if (typeof name !== "string" || !name || name.startsWith(".") || /[\\/\x00-\x1f]/.test(name)) {
+        throw new Error("Expected an outbox basename");
+      }
+      const file = await open(join(args.outbox, name), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+      handles.push(file);
+      const stat = await file.stat();
+      if (!stat.isFile() || stat.nlink !== 1) throw new Error("Expected a regular outbox file, not a link");
+      const limit = /\.(png|jpe?g|webp|gif)$/i.test(name) ? 10 : 50;
+      if (stat.size > limit * 1024 * 1024) throw new Error(`File exceeds ${limit} MiB`);
+      total += stat.size;
+      if (total > 150 * 1024 * 1024) throw new Error("Attachments exceed 150 MiB");
+      manifest.push({ name, size: stat.size });
+    }
+
+    async function* parts() {
+      const part = name => `--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n`;
+      yield part("manifest") + JSON.stringify({ body, files: manifest }) + "\r\n";
+      for (const file of handles) {
+        yield part("file");
+        yield* file.createReadStream({ autoClose: false });
+        yield "\r\n";
+      }
+      yield `--${boundary}--\r\n`;
+    }
+
+    return await fetch(`${hub}/messages/files`, {
+      method: "POST", redirect: "error", duplex: "half", body: parts(),
+      headers: { "content-type": `multipart/form-data; boundary=${boundary}`,
+        "x-aperture-agent": agent, "x-aperture-run": run },
+    });
+  } finally {
+    await Promise.all(handles.map(file => file.close()));
   }
 }
 
