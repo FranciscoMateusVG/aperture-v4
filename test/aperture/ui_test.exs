@@ -88,7 +88,7 @@ defmodule Aperture.UITest do
     _ = FakeAgent.start(name)
     assert %{"state" => "idle"} = agent(state(), name)
     assert state()["harnesses"] == ["claude", "codex"]
-    assert %{"claude" => ["opus" | _], "codex" => ["gpt-6-astra" | _]} = state()["models"]
+    assert %{"claude" => ["opus" | _], "codex" => ["gpt-6.3-astra" | _]} = state()["models"]
   end
 
   test "Stop and Start take an agent offline and bring it back" do
