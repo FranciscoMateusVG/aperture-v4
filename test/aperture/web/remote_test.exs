@@ -55,6 +55,21 @@ defmodule Aperture.Web.RemoteTest do
 
     png = <<137, 80, 78, 71, 13, 10, 26, 10, 42>>
     {:ok, upload} = Aperture.Chat.store_upload_binary(png)
+    assert {404, _, _} = request(port, upload.url)
+    assert {404, _, _} = request(port, "/downloads/" <> upload.id)
+    {:ok, _} = Aperture.Chat.send("remote", "", [upload.id])
+    download = "/downloads/" <> upload.id
+    assert {403, _, _} = request(port, download, [@host])
+    assert {403, _, _} = request(port, download, [@host, {"tailscale-user-login", "other"}])
+    assert {200, file_headers, bytes} = request(port, download)
+    assert :crypto.hash(:sha256, bytes) == :crypto.hash(:sha256, png)
+    assert {"cache-control", "private, no-store"} in file_headers
+
+    assert {"content-disposition", "attachment;" <> _} =
+             List.keyfind(file_headers, "content-disposition", 0)
+
+    assert {404, _, _} = request(port, "/downloads/..%2Fsecret")
+    assert {404, _, _} = request(port, "/messages/files", @ws, :post)
     assert {403, _, _} = request(port, upload.url, [@host])
     assert {200, headers, ^png} = request(port, upload.url, @ws)
     assert {"x-content-type-options", "nosniff"} in headers
