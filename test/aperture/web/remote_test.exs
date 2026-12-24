@@ -16,6 +16,35 @@ defmodule Aperture.Web.RemoteTest do
     %{port: port}
   end
 
+  test "the deployment config is opt-in and fails closed on partial or malformed settings" do
+    host = "APERTURE_SERVE_HOST"
+    login = "APERTURE_SERVE_LOGIN"
+    previous = Map.take(System.get_env(), [host, login])
+
+    on_exit(fn ->
+      Enum.each([host, login], &System.delete_env/1)
+      System.put_env(previous)
+    end)
+
+    read = fn -> Config.Reader.read!("config/runtime.exs", env: :dev)[:aperture] end
+    Enum.each([host, login], &System.delete_env/1)
+    off = read.()
+    refute off[:remote_ui]
+    assert off[Aperture.Web.Endpoint][:check_origin] == ["//127.0.0.1", "//localhost"]
+
+    System.put_env(host, elem(@host, 1))
+    assert_raise RuntimeError, ~r/set both/, read
+    System.put_env(login, elem(@login, 1))
+    enabled = read.()
+    assert enabled[:remote_ui][:port] == 4519
+
+    assert enabled[Aperture.Web.Endpoint][:check_origin] ==
+             ["//127.0.0.1", "//localhost", elem(@origin, 1)]
+
+    System.put_env(host, "*.example.ts.net")
+    assert_raise RuntimeError, ~r/set both/, read
+  end
+
   test "only the page, PWA, health and image routes are exposed", %{port: port} do
     for path <- ~w(/ /assets/app.css /assets/app.js /assets/vendor/phoenix.min.js
                     /assets/vendor/phoenix_live_view.min.js /icons/icon-192.png
@@ -50,6 +79,7 @@ defmodule Aperture.Web.RemoteTest do
           [@host, {"tailscale-user-login", "someone@example.test"}],
           [@host, {"x-forwarded-user", elem(@login, 1)}],
           [@host, @login, @login],
+          [@host, {"tailscale-user-login", "operator@example.test,other"}],
           [@host, @login, {"tailscale-user-login", "other"}],
           [{"host", "localhost"}, @login],
           [{"host", "mini.example.ts.net:444"}, @login],

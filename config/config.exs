@@ -52,7 +52,6 @@ config :aperture, Aperture.Web.Endpoint,
   server: false,
   pubsub_server: Aperture.PubSub,
   live_view: [signing_salt: "aperture-lv"],
-  check_origin: ["//127.0.0.1", "//localhost"],
   render_errors: [formats: [html: Aperture.Web.ErrorHTML], layout: false]
 
 config :phoenix, :json_library, JSON
