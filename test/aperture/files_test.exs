@@ -121,11 +121,55 @@ defmodule Aperture.FilesTest do
     end
   end
 
+  test "Word, Excel, CSV and plain text round trip through MCP and LiveView as downloads only" do
+    {name, dir, client, _} = launch("claude")
+    {:ok, view, _} = live(build_conn(), "/?chat=#{name}")
+
+    files = [
+      %{name: "list.txt", content: String.duplicate("a", 65_535) <> "é", type: "text/plain"},
+      %{name: "receitas.csv", content: "café,10\n", type: "text/csv"},
+      %{
+        name: "plan.docx",
+        content: @zip,
+        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      },
+      %{
+        name: "data.xlsx",
+        content: @zip,
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      }
+    ]
+
+    for file <- files, do: File.write!(Path.join(dir, file.name), file.content)
+    refute send_files(client, Enum.map(files, & &1.name))["isError"]
+    upload = file_input(view, "#chat-form", :images, files)
+    for file <- files, do: render_upload(upload, file.name)
+    view |> form("#chat-form", body: "") |> render_submit()
+    assert [%{dir: :in}, %{dir: :out}] = messages = Chat.history(name)
+    refute has_element?(view, ".shot")
+
+    for message <- messages, file <- files do
+      att = Enum.find(message.attachments, &(&1.name == file.name))
+      assert att.mime == file.type
+      assert att.url == "/downloads/" <> att.id
+      assert has_element?(view, "a[href='#{att.url}']", "Download")
+      conn = Plug.Test.conn(:get, att.url)
+      assert Aperture.Web.Upload.serve(conn, att.id, :image).status == 404
+      download = Aperture.Web.Upload.serve(conn, att.id, :download)
+      assert ["attachment;" <> _] = Plug.Conn.get_resp_header(download, "content-disposition")
+      assert download.resp_body == file.content
+    end
+  end
+
   test "MCP rejects unsafe files, stale sender and mixed invalid batches without partial delivery" do
     {name, dir, client, _} = launch("claude")
     File.write!(Path.join(dir, "ok.md"), "# Hi")
     File.write!(Path.join(dir, "bad.pdf"), @png)
     File.write!(Path.join(dir, "bad.md"), <<255>>)
+    File.write!(Path.join(dir, "bad.txt"), "null\0byte")
+    File.write!(Path.join(dir, "bad.csv"), <<255>>)
+    File.write!(Path.join(dir, "bad.xlsx"), @pdf)
+    File.write!(Path.join(dir, "bad.docx"), "not zipped")
     File.ln_s!("ok.md", Path.join(dir, "link.md"))
 
     File.open!(Path.join(dir, "huge.pdf"), [:write, :binary], fn io ->
@@ -138,6 +182,10 @@ defmodule Aperture.FilesTest do
     for files <- [
           ["ok.md", "bad.pdf"],
           ["bad.md"],
+          ["bad.csv"],
+          ["bad.txt"],
+          ["bad.docx"],
+          ["bad.xlsx"],
           ["huge.pdf"],
           ["link.md"],
           ["../ok.md"],
