@@ -25,6 +25,7 @@ defmodule Aperture.MixProject do
       {:websock_adapter, "~> 0.5"},
       {:exqlite, "~> 0.27"},
       {:mint_web_socket, "~> 1.0"},
+      {:web_push, "== 0.1.0"},
       {:phoenix_pubsub, "~> 2.1"},
       {:phoenix, "~> 1.8"},
       {:phoenix_live_view, "~> 1.2"},

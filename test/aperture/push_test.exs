@@ -1,0 +1,115 @@
+defmodule Aperture.PushTest do
+  use ExUnit.Case, async: false
+  import Phoenix.ConnTest
+  import Phoenix.LiveViewTest
+  alias Aperture.{Chat, Push, Router, Store}
+  alias Aperture.Push.{Sender, Worker}
+  @endpoint Aperture.Web.Endpoint
+
+  setup do
+    path = Path.join(Application.fetch_env!(:aperture, :run_dir), "push-test/vapid")
+    assert :ok = Push.configure("https://example.test/contact", path)
+
+    on_exit(fn ->
+      for id <- ~w(phone laptop) do
+        Push.disable(endpoint(id))
+      end
+
+      Application.delete_env(:web_push, :vapid)
+      Chat.mark_read("atlas")
+    end)
+
+    %{path: path}
+  end
+
+  defp endpoint(id), do: "https://web.push.apple.com/" <> id
+
+  defp sub(id) do
+    %{
+      "endpoint" => endpoint(id),
+      "keys" => %{
+        "p256dh" => WebPush.Vapid.generate_keypair().public_key,
+        "auth" => Base.url_encode64(:crypto.strong_rand_bytes(16), padding: false)
+      }
+    }
+  end
+
+  test "opt-in contact, persistent private keys, no subscription secrets in Phoenix log parameters",
+       %{path: path} do
+    assert Bitwise.band(File.stat!(path).mode, 0o777) == 0o600
+    key = Push.public_key()
+    assert is_binary(key)
+    Application.delete_env(:web_push, :vapid)
+
+    for subject <- [nil, "", "http://insecure.test", "mailto:", "https://user@example.test"] do
+      refute Push.configure(subject, path) == :ok
+      assert is_nil(Push.public_key())
+    end
+
+    assert :ok = Push.configure("mailto:push@example.test", path)
+    assert Push.public_key() == key
+
+    assert %{"subscription" => "[FILTERED]"} =
+             Phoenix.Logger.filter_values(%{"subscription" => sub("phone")})
+  end
+
+  test "authenticated LiveView enables or removes one device, never accepts arbitrary destinations" do
+    {:ok, view, _} = live(build_conn(), "/")
+    assert has_element?(view, "#notifier[data-key]", "Enable notifications")
+    phone = sub("phone")
+
+    for url <- [
+          "http://web.push.apple.com/id",
+          "https://127.0.0.1/x",
+          "https://web.push.apple.com.example.test/a",
+          "https://web.push.apple.com@host.test/a",
+          "https://web.push.apple.com:8443/id",
+          "https://fcm.googleapis.com/other",
+          "https://web.push.apple.com/a#fragment",
+          "https://web.push.apple.com/../id"
+        ] do
+      render_hook(view, "push_enable", %{subscription: %{phone | "endpoint" => url}})
+      assert_reply(view, %{ok: false})
+    end
+
+    assert :error = Push.enable(put_in(phone, ["keys", "p256dh"], "invalid"))
+
+    for device <- [phone, phone, sub("laptop")] do
+      render_hook(view, "push_enable", %{subscription: device})
+      assert_reply(view, %{ok: true})
+    end
+
+    render_hook(view, "push_disable", %{endpoint: endpoint("phone")})
+    assert_reply(view, %{ok: true})
+    assert {:ok, id, _} = Router.send_message("atlas", "operator", "not in payload")
+    now = System.system_time(:second) + 4
+    assert %{endpoint: url, id: ^id} = job = Store.push({:next, now})
+    assert url == endpoint("laptop")
+    assert Sender.payload(job) == %{id: id, agent: "atlas"}
+    assert :ok = Store.push({:finish, job, :ok, now})
+    assert :idle == Store.push({:next, now})
+  end
+
+  test "retry expires, read and archived messages are skipped, stale devices are dropped" do
+    assert :ok = Push.enable(sub("phone"))
+    {:ok, _, _} = Router.send_message("operator", "atlas", "outgoing")
+    {:ok, _, _} = Router.send_message("atlas", "operator", "read")
+    Chat.mark_read("atlas")
+    now = System.system_time(:second) + 4
+    assert :idle == Store.push({:next, now})
+    {:ok, _, _} = Router.send_message("atlas", "operator", "reset")
+    :ok = Chat.reset("atlas")
+    assert :idle == Store.push({:next, now})
+    {:ok, id, _} = Router.send_message("atlas", "operator", "retry")
+    assert %{id: ^id} = job = Store.push({:next, now})
+    :ok = Store.push({:finish, job, :retry, now})
+    assert {:wait, _} = Store.push({:next, now})
+    assert %{id: ^id} = Store.push({:next, now + 60})
+    assert :idle == Store.push({:next, now + 3600})
+    {:ok, _, _} = Router.send_message("atlas", "operator", "expired device")
+    job = Store.push({:next, now})
+    :ok = Store.push({:finish, job, :gone, now})
+    {:ok, _, _} = Router.send_message("atlas", "operator", "no recipients")
+    assert :idle == Store.push({:next, now})
+  end
+end
