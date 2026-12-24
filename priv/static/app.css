@@ -82,7 +82,6 @@ button:disabled { opacity: .45; cursor: default; }
 .modal { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
          box-shadow: 0 20px 60px rgba(0, 0, 0, .4); overflow: hidden; }
 .chat { width: min(1000px, 100%); height: min(760px, 100%); display: grid; grid-template-columns: 220px minmax(0, 1fr); }
-@media (max-width: 700px) { .chat { grid-template-columns: 1fr; } .convos { display: none; } }
 .convos { border-right: 1px solid var(--line); overflow-y: auto; padding: 12px 8px; background: var(--bg); }
 .convo-group + .convo-group { margin-top: 14px; }
 .convo-group h2 { padding: 0 8px; margin-bottom: 6px; }
@@ -150,10 +149,6 @@ button:disabled { opacity: .45; cursor: default; }
 .member .more { font-size: 15px; line-height: 1; padding: 2px 8px; }
 .member.open .more { color: var(--text); border-color: var(--line); }
 .member-controls { padding: 4px 14px 12px 36px; max-width: 560px; }
-@media (max-width: 900px) {
-  .member-row { grid-template-columns: 10px 1fr auto auto; }
-  .m-model, .m-branch, .m-task, .m-state { display: none; }
-}
 
 /* Reset is scoped and confirmed inside the current conversation. */
 .reset-confirm { padding: 12px 14px; border-bottom: 1px solid var(--line); }
@@ -162,3 +157,56 @@ button:disabled { opacity: .45; cursor: default; }
 .reset-confirm input[type="checkbox"] { width: auto; }
 .reset-confirm > div { display: flex; gap: 8px; }
 .thread-head { flex-wrap: wrap; }
+
+/* Show the hidden columns when the existing member controls are expanded. */
+@media (max-width: 900px) {
+  .m-model, .m-branch, .m-task, .m-state { display: none; }
+  .member-row { grid-template-columns: 10px minmax(0, 1fr) auto auto; }
+  .member-row .chat-open { grid-area: 1 / 3; }
+  .member-row .more { grid-area: 1 / 4; }
+  .member.open .member-row { row-gap: 6px; }
+  .member.open .member-row :is(.m-model, .m-branch, .m-task, .m-state) {
+    display: block; grid-column: 2 / -1; white-space: normal; overflow-wrap: anywhere;
+  }
+  .member.open .m-task::before { content: "Task: "; color: var(--muted); }
+}
+
+#chat-picker { display: none; }
+@media (max-width: 700px) {
+  header:not(.thread-head, .team-bar) { flex-wrap: wrap; gap: 8px 12px; padding: 10px 14px; }
+  header .hint { display: none; }
+  .live { margin-right: auto; }
+  #notifier { order: 1; }
+  #notifier:has(button[hidden]) { display: none; }
+  main { padding: 14px; }
+  .agents { grid-template-columns: minmax(0, 1fr); }
+  .card, .team-panel { overflow-wrap: anywhere; }
+  .actions, .team-bar { flex-wrap: wrap; }
+  .team-bar h2 { flex: 1; min-width: 0; }
+  .team-meta { order: 1; flex-basis: 100%; white-space: normal; }
+  .member-controls { padding: 6px 14px 14px; }
+  button, .member .more, .attach, select, .fields input { min-height: 40px; }
+  .member .more, .chat-open, .thread-head .close { min-width: 40px; }
+  select, .fields input, .compose-row textarea { font-size: 16px; }
+
+  body:has(#chat) { overflow: hidden; }
+  .convos { display: none; }
+  .modal-backdrop {
+    top: var(--chat-top, 0); bottom: auto; height: var(--chat-height, 100dvh);
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  .chat { grid-template-columns: minmax(0, 1fr); height: 100%; border: 0; border-radius: 0; }
+  .thread { min-width: 0; }
+  .thread-head { gap: 4px 8px; padding: 8px 12px; }
+  .thread-head strong { display: none; }
+  #chat-picker { display: block; flex: 1; min-width: 0; }
+  #chat-picker select { width: 100%; text-overflow: ellipsis; }
+  .thread-head :is(.state, .note) { order: 1; flex-basis: 100%; padding-left: 18px; }
+  .reset-confirm { max-height: 55%; overflow-y: auto; overflow-wrap: anywhere; }
+  .history { overscroll-behavior: contain; min-height: 0; }
+  .bubble { max-width: 88%; overflow-wrap: anywhere; }
+  .composer { max-height: 45%; overflow-y: auto; }
+  .compose-row textarea { min-width: 0; min-height: 40px; max-height: calc(var(--chat-height, 100dvh) * .25); }
+  .attach { display: grid; place-items: center; min-width: 40px; }
+  .previews { flex-wrap: nowrap; overflow-x: auto; padding: 6px; }
+}

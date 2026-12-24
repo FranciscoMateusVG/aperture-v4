@@ -203,6 +203,43 @@ defmodule Aperture.Web.DashboardLiveTest do
       assert has_element?(view, "#chat")
     end
 
+    test "phone picker switches recipients and cancels a pending Reset" do
+      a = AgentFixtures.define(AgentFixtures.unique("phone"))
+      b = AgentFixtures.define(AgentFixtures.unique("other"))
+      {:ok, _} = Aperture.Store.insert(b, "operator", "waiting for you")
+      {:ok, view, _} = page()
+      open_chat(view, a)
+      assert has_element?(view, "#chat-picker option[value='#{a}'][selected]")
+      assert has_element?(view, "#chat-picker option[value='#{b}']", "1 unread")
+      view |> element("#chat-reset") |> render_click()
+      assert has_element?(view, "#chat-reset-confirm")
+      view |> form("#chat-picker", agent: b) |> render_change()
+      refute has_element?(view, "#chat-reset-confirm")
+      assert has_element?(view, "#chat-input[data-agent='#{b}']")
+      assert has_element?(view, "#chat-history", "waiting for you")
+      view |> form("#chat-form", body: "from mobile") |> render_submit()
+      assert List.last(Aperture.Chat.history(b)).body == "from mobile"
+      assert Aperture.Chat.history(a) == []
+    end
+
+    test "phone rejoin restores the current conversation, never replays a send or stale deep link" do
+      a = AgentFixtures.define(AgentFixtures.unique("first"))
+      b = AgentFixtures.define(AgentFixtures.unique("current"))
+      {:ok, msg} = Aperture.Chat.send(b, "sent before lock")
+
+      for _ <- 1..2 do
+        conn = put_connect_params(build_conn(), %{"resume_chat" => b})
+        {:ok, view, _} = live(conn, "/?chat=#{a}")
+        assert has_element?(view, "#chat-input[data-agent='#{b}']")
+        assert has_element?(view, "#messages-#{msg.id}")
+      end
+
+      assert [^msg] = Aperture.Chat.history(b)
+      conn = put_connect_params(build_conn(), %{"resume_chat" => ""})
+      {:ok, view, _} = live(conn, "/?chat=#{a}")
+      refute has_element?(view, "#chat")
+    end
+
     test "reset requires confirmation, archives just this conversation and updates other tabs" do
       name = AgentFixtures.define(AgentFixtures.unique("reset"))
       other = AgentFixtures.define(AgentFixtures.unique("keep"))

@@ -2,6 +2,7 @@
 // LiveView come as globals from /assets/vendor.
 (() => {
   const Hooks = {};
+  const phone = window.matchMedia("(max-width: 700px)");
 
   // Chat composer: Enter sends (Shift+Enter is a new line), pasted images go
   // to the upload (previewed before sending), the field clears once sent.
@@ -12,8 +13,23 @@
     mounted() {
       this.agent = this.el.dataset.agent;
       this.el.value = drafts[this.agent] || "";
-      this.grow();
-      this.el.focus();
+      this.desktopHint = this.el.placeholder;
+      // The on-screen keyboard can pan and resize only the visual viewport.
+      this.fit = () => {
+        const viewport = window.visualViewport;
+        const style = document.documentElement.style;
+        if (phone.matches && viewport) {
+          style.setProperty("--chat-top", viewport.offsetTop + "px");
+          style.setProperty("--chat-height", viewport.height + "px");
+        }
+        this.el.placeholder = phone.matches ? "Message…" : this.desktopHint;
+        this.grow();
+      };
+      window.visualViewport?.addEventListener("resize", this.fit);
+      window.visualViewport?.addEventListener("scroll", this.fit);
+      phone.addEventListener("change", this.fit);
+      this.fit();
+      if (!phone.matches) this.el.focus();
       this.el.addEventListener("keydown", (e) => {
         if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
           e.preventDefault();
@@ -46,12 +62,20 @@
       this.agent = this.el.dataset.agent;
       this.el.value = drafts[this.agent] || "";
       this.grow();
-      this.el.focus();
+      if (!phone.matches) this.el.focus();
+    },
+    destroyed() {
+      window.visualViewport?.removeEventListener("resize", this.fit);
+      window.visualViewport?.removeEventListener("scroll", this.fit);
+      phone.removeEventListener("change", this.fit);
+      document.documentElement.style.removeProperty("--chat-top");
+      document.documentElement.style.removeProperty("--chat-height");
     },
     grow() {
       this.el.style.height = "auto";
       this.el.style.height = Math.min(this.el.scrollHeight, 160) + "px";
-      this.el.style.overflowY = this.el.scrollHeight > 160 ? "auto" : "hidden";
+      const cap = phone.matches ? this.el.clientHeight : 160;
+      this.el.style.overflowY = this.el.scrollHeight > cap ? "auto" : "hidden";
     },
   };
 
@@ -68,12 +92,18 @@
       });
       this.observer = new MutationObserver(() => this.settle());
       this.observer.observe(this.el, { childList: true, subtree: true });
+      // Keep the latest reply above the keyboard unless reading older history.
+      this.resize = new ResizeObserver(() => {
+        if (phone.matches && this.stick) this.bottom();
+      });
+      this.resize.observe(this.el);
       this.bottom();
       // images load after the patch and push the content down
       this.el.addEventListener("load", () => this.stick && this.bottom(), true);
     },
     destroyed() {
       this.observer.disconnect();
+      this.resize.disconnect();
     },
     settle() {
       if (this.fromBottom !== undefined) {
@@ -149,7 +179,13 @@
 
   const csrf = document.querySelector("meta[name='csrf-token']").getAttribute("content");
   const liveSocket = new LiveView.LiveSocket("/live", Phoenix.Socket, {
-    params: { _csrf_token: csrf },
+    // Rejoin using the visible conversation, not a stale notification URL.
+    // The socket handshake has no view element; never pass a draft or submit.
+    params: (view) => {
+      const params = { _csrf_token: csrf };
+      if (view && phone.matches) params.resume_chat = view.querySelector("#chat-input")?.dataset.agent || "";
+      return params;
+    },
     hooks: Hooks,
   });
   liveSocket.connect();
