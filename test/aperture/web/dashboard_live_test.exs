@@ -85,7 +85,7 @@ defmodule Aperture.Web.DashboardLiveTest do
 
     # switching harness picks that harness's first model
     render_change(view, "config_change", %{"agent" => name, "harness" => "codex"})
-    assert view |> element("#model-#{name} option[selected]") |> render() =~ "gpt-6-astra"
+    assert view |> element("#model-#{name} option[selected]") |> render() =~ "gpt-6.3-astra"
 
     # back on its own harness: its current model again, nothing to apply
     render_change(view, "config_change", %{"agent" => name, "harness" => "claude"})

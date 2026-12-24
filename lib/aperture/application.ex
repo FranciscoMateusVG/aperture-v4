@@ -28,7 +28,23 @@ defmodule Aperture.Application do
       )
     ]
 
+    children = children ++ remote_listener(Application.get_env(:aperture, :remote_ui))
     Supervisor.start_link(children, strategy: :one_for_one, name: Aperture.Supervisor)
+  end
+
+  defp remote_listener(nil), do: []
+
+  defp remote_listener(opts) do
+    [
+      Supervisor.child_spec(
+        {Bandit,
+         plug: {Aperture.Web.Remote, opts},
+         ip: {127, 0, 0, 1},
+         port: Keyword.fetch!(opts, :port),
+         startup_log: false},
+        id: :remote_ui
+      )
+    ]
   end
 
   # The page's session cookie is signed with this; a fresh one per boot keeps
